@@ -1,4 +1,4 @@
-// What the blocks of story.js mean. The scheme shows it in tips and tables.
+// What the blocks of story.js mean. The scheme shows it in tips.
 const SMART = "основной агент, сильная модель";
 const SECOND = "второе мнение, модель другой компании";
 const NO_MODEL = "программа, без модели";
