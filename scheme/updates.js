@@ -1,6 +1,6 @@
 // When the scheme last changed and what changed, in short lines. live.js shows it under the title.
 globalThis.UPDATES = {
-  at: "24.12 14:46",
+  at: "24.12 15:14 МСК",
   lines: [
     "Планировщик смотрит и исполнителей, верит последней строке ответа",
     "Все тесты только после зелёных быстрых, долгие замеры ночью",
