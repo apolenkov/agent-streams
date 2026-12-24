@@ -1,6 +1,7 @@
 // Draws the scheme of story.js, plays its steps and shows notes.js. It opens from the disk, so it is a plain script.
-const { blocks, arrows, labels, windows, parts } = globalThis.STORY;
+const { blocks, arrows, labels, windows, parts, single } = globalThis.STORY;
 const { tips, lessons } = globalThis.NOTES;
+const { SIGNS, HARNESSES } = globalThis.LOOKS;
 const steps = parts.flatMap(({ steps: own }, part) => own.map((step) => ({ ...step, part })));
 
 const INK = "#233645";
@@ -9,14 +10,11 @@ const GREEN = "#2e7d5b";
 const AMBER = "#e0a100";
 const BROWN = "#8a5a00";
 const GREY = "#8496a1";
-const BLUE = "#2f6f9f";
-const VIOLET = "#6b4fa0";
-const OCHRE = "#a85f00";
-const WHITE = "#fff";
-const HEADS = { path: INK, err: RED, msg: GREY };
+const HEADS = { path: INK, err: RED, msg: GREY, gain: GREEN };
 /** The width of the drawing and the distance between two points of the way of the ball. */
 const WIDTH = 1600;
-const HEIGHT = 890;
+/** The part of the drawing on the screen: one window needs only its lower part. */
+const VIEWS = { all: "0 0 1600 890", single: "0 268 1600 610" };
 const STRIDE = 4;
 // Slow by default: a step has to be read. Milliseconds.
 const SLOW = { name: "Скорость: медленно", rest: 5000, base: 1800, perPoint: 22, most: 10_000 };
@@ -60,33 +58,6 @@ Object.entries(HEADS).forEach(([kind, fill]) => {
   const head = { ...HEAD, id: `head-${kind}`, markerUnits: "userSpaceOnUse" };
   shape("path", shape("marker", defs, head), { d: "M0 0 14 6 0 12z", fill });
 });
-// A sign of every kind of harness: the form differs as well as the colour.
-const thick = { fill: "none", stroke: WHITE, "stroke-width": "3" };
-const SIGNS = {
-  main: [
-    { d: "M16 1a15 15 0 1 0 .1 0z", fill: INK },
-    { d: "M16 6l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7L6 13.3l7-.8z", fill: WHITE },
-  ],
-  second: [
-    { d: "M16 0l16 16-16 16L0 16z", fill: VIOLET },
-    { d: "M7 16q9-10 18 0-9 10-18 0z", fill: WHITE },
-    { d: "M16 13a3 3 0 1 0 .1 0z", fill: VIOLET },
-  ],
-  helper: [
-    { d: "M9 2h14l8 14-8 14H9L1 16z", fill: OCHRE },
-    { d: "M10 11h12M10 16h12M10 21h12", ...thick },
-  ],
-  program: [
-    { d: "M7 2h18a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z", fill: BLUE },
-    { d: "M9 16l5 6 10-12", ...thick },
-  ],
-};
-const HARNESSES = {
-  main: "основной харнес",
-  second: "харнес второго мнения",
-  helper: "харнес-исполнитель",
-  program: "программа, без модели",
-};
 Object.entries(SIGNS).forEach(([kind, paths]) => {
   const sign = shape("symbol", defs, { id: `sign-${kind}`, viewBox: "0 0 32 32" });
   paths.forEach((path) => {
@@ -107,8 +78,8 @@ PANELS.forEach(({ id, at, title, name }) => {
 arrows.forEach(({ id, d, kind = "path" }) => {
   shape(`path.${kind}`, svg, { id: `go-${id}`, d, "marker-end": `url(#head-${kind})` });
 });
-labels.forEach(({ at, text, kind = "" }) => {
-  shape(`text ${at}`, svg, { class: `lab ${kind}`, "text-anchor": "middle", text });
+labels.forEach(({ id, at, text, kind = "" }) => {
+  shape(`text ${at}`, svg, { id, class: `lab ${kind}`, "text-anchor": "middle", text });
 });
 const errands = shape("g", svg);
 const ball = shape("g", svg);
@@ -136,6 +107,12 @@ blocks.forEach(({ id, at, title, lines, kind = "", by, guard, soon }) => {
     shape(`text.s ${center} ${base}`, group, { text: line });
   });
 });
+// Everything that one window does without.
+const kept = new Set(single.split(" "));
+svg.querySelectorAll(":scope > :is(.panel, path, text), :scope > g[id]").forEach((part) => {
+  part.classList.toggle("rest", !kept.has(part.id.replace(/^go-/u, "")));
+});
+byId("go-you-plan").classList.add("alone");
 byId("later").hidden = blocks.every(({ soon }) => !soon);
 const badges = shape("g", svg);
 const messages = shape("g", svg);
@@ -172,7 +149,7 @@ const toneColor = ({ tone }, plain) => {
 };
 const stateColor = (state) => {
   if (/ошибка|исправ/u.test(state)) return RED;
-  if (/ждёт|меняет|читает/u.test(state)) return BROWN;
+  if (/ждёт|меняет|памятк/u.test(state)) return BROWN;
   return /идёт|записывает/u.test(state) ? INK : GREEN;
 };
 
@@ -182,7 +159,7 @@ const badge = (id, state) => {
   const [x, y, width, height] = boxOf(id);
   const wide = state.length * LETTER + PLATE.margin;
   // Arrows come to the lower edge of these two.
-  const line = id === "work" || id === "strong" ? y : y + height;
+  const line = id === "work" || id === "opus" ? y : y + height;
   const right = x + width - PLATE.inset;
   const top = line - PLATE.height / 2;
   const plate = `${right - wide} ${top} ${wide} ${PLATE.height}`;
@@ -248,15 +225,25 @@ const mean = (points) =>
   [0, 1].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
 /** How many points on each side round a corner. */
 const ROUND = 7;
-/** The way along the arrow to the middle of the block, with round corners. */
-const wayTo = (from, arrow, to) => {
+/** From farther than this a new signal starts at its arrow. */
+const NEAR = 180;
+const alongArrow = (arrow) => {
   const path = byId(`go-${arrow}`);
   const length = path.getTotalLength();
-  const along = Array.from({ length: Math.ceil(length / STRIDE) + 1 }, (_, index) => {
+  return Array.from({ length: Math.ceil(length / STRIDE) + 1 }, (_, index) => {
     const { x, y } = path.getPointAtLength(Math.min(length, index * STRIDE));
     return [x, y];
   });
-  const raw = [...straight(from, along[0]), ...along, ...straight(along.at(-1), to), to];
+};
+/** Along the arrows, a space between their names, to the middle of the block, with round corners. */
+const wayTo = (from, arrows, to) => {
+  const way = arrows
+    .split(" ")
+    .map(alongArrow)
+    .reduce((done, next) => [...done, ...straight(done.at(-1), next[0]), ...next]);
+  const [x, y] = way[0];
+  const near = Math.hypot(x - from[0], y - from[1]) < NEAR;
+  const raw = [...(near ? straight(from, way[0]) : []), ...way, ...straight(way.at(-1), to), to];
   return raw.map((_, index) => {
     const reach = Math.min(ROUND, index, raw.length - 1 - index);
     return mean(raw.slice(index - reach, index + reach + 1));
@@ -274,7 +261,8 @@ const SIGHT = 110;
 const followDown = (y, share) => {
   const { top, bottom, height } = svg.getBoundingClientRect();
   if (!show.playing || top > innerHeight / 2 || bottom < innerHeight / 2) return;
-  const seen = top + (y / HEIGHT) * height;
+  const { y: from, height: whole } = svg.viewBox.baseVal;
+  const seen = top + ((y - from) / whole) * height;
   globalThis.scrollBy(0, (seen - Math.max(SIGHT, Math.min(innerHeight - SIGHT, seen))) * share);
 };
 /** On a narrow screen the scheme scrolls after the ball. */
@@ -297,8 +285,13 @@ const show = {
   ball: middleOf(steps[start].at),
 };
 
+const isLast = (index) => steps[index].part !== steps[index + 1]?.part;
 const caption = (step) => {
-  byId("num").textContent = `${show.index + 1} из ${steps.length}`;
+  const first = steps.findIndex(({ part }) => part === step.part);
+  byId("num").textContent = `${show.index - first + 1} из ${parts[step.part].steps.length}`;
+  const alone = parts[step.part].single === true;
+  svg.classList.toggle("single", alone);
+  svg.setAttribute("viewBox", alone ? VIEWS.single : VIEWS.all);
   byId("cap").textContent = step.title;
   const note = put(byId("cap"), "small", step.note);
   if (step.soon) put(note, "em", "вводим");
@@ -326,6 +319,11 @@ const land = (to) => {
   placeBall(() => to);
   follow(to, 1);
   if (!show.playing) return;
+  // A part ends with a stop: the reader decides whether to look at the next one.
+  if (isLast(show.index)) {
+    setPlaying(false);
+    return;
+  }
   show.timer = setTimeout(() => {
     move(show.index + 1, true);
   }, show.speed.rest);
@@ -386,7 +384,8 @@ const onClick = (id, action) => {
 };
 onClick("play", () => {
   setPlaying(!show.playing);
-  move(show.index, false);
+  if (show.playing && isLast(show.index)) move(show.index + 1, false);
+  else move(show.index, false);
 });
 onClick("next", () => {
   setPlaying(false);
@@ -407,6 +406,7 @@ parts.forEach(({ name }, part) => {
   button.dataset.part = part;
   button.textContent = name;
   button.addEventListener("click", () => {
+    setPlaying(!calm);
     move(
       steps.findIndex((step) => step.part === part),
       false,
@@ -416,7 +416,7 @@ parts.forEach(({ name }, part) => {
 });
 
 // Small tasks between the main model and its helpers, on the steps that have them.
-const ERRANDS = ["strong-swarm 0s", "swarm-strong -0.9s", "strong-cheap -1.8s", "cheap-strong -2.7s"];
+const ERRANDS = ["opus-ultra 0s", "ultra-opus -0.9s", "opus-oc -1.8s", "oc-opus -2.7s"];
 const PACE = { dur: "3.6s", repeatCount: "indefinite", calcMode: "spline" };
 if (!calm) {
   ERRANDS.forEach((errand) => {
@@ -427,6 +427,11 @@ if (!calm) {
     shape("mpath", motion, { href: `#go-${arrow}` });
   });
 }
+
+const { UPDATES } = globalThis;
+byId("updates").hidden = UPDATES === undefined;
+byId("updated").textContent = `обновлено ${UPDATES?.at} · что изменилось`;
+UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
 
 lessons.forEach(({ was, learned, sign }) => {
   const row = put(byId("lessons"), "tr");

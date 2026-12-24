@@ -120,7 +120,7 @@ svg {
   stroke: none;
 }
 .main .box {
-  stroke: var(--red);
+  stroke: var(--ink);
   stroke-width: 4;
 }
 .t {
@@ -173,6 +173,20 @@ svg {
   font-size: 17px;
   fill: var(--ink);
 }
+.gain {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 3;
+  stroke-dasharray: 10 7;
+}
+/* One window: what it does without is not drawn. */
+.single .rest:not(.alone),
+svg:not(.single) .alone {
+  visibility: hidden;
+}
+.lab.gain-text {
+  fill: var(--ok);
+}
 .lab.r {
   fill: #b50d22;
 }
@@ -205,6 +219,24 @@ svg {
 .roles b {
   display: block;
   font-size: 20px;
+}
+.lead {
+  margin: 0 0 14px;
+  padding-left: 22px;
+  font-size: 20px;
+}
+.updates {
+  color: var(--grey);
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+.updates summary {
+  cursor: pointer;
+}
+.updates ul {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  color: var(--ink);
 }
 .hint {
   color: var(--grey);
@@ -262,30 +294,6 @@ svg {
 .feed {
   display: none;
 }
-.progs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin: 14px 0 6px;
-}
-.prog {
-  border: 2px solid #9fb0bb;
-  border-radius: 14px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 17px;
-}
-.prog b {
-  font-size: 20px;
-}
-.prog em {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--ok);
-  margin-top: 6px;
-}
 .program .box {
   stroke: var(--blue);
   stroke-width: 4;
@@ -341,7 +349,7 @@ svg {
   font-size: 17px;
   color: var(--grey);
 }
-.legend li:not([hidden]) {
+.legend li {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -353,14 +361,6 @@ svg {
   height: 26px;
   margin-right: 8px;
   vertical-align: middle;
-}
-.prog .sign {
-  width: 38px;
-  height: 38px;
-}
-.prog.lit {
-  background: #fff3c9;
-  border-color: var(--amber);
 }
 .cap em {
   margin-left: 10px;
@@ -402,6 +402,16 @@ svg {
   border: 0;
   border-top: 3px dashed var(--red);
   border-radius: 0;
+}
+.legend .gain {
+  height: 0;
+  border: 0;
+  border-top: 3px dashed var(--ok);
+  border-radius: 0;
+}
+.legend .lit {
+  color: var(--ink);
+  font-weight: 600;
 }
 .legend .talk {
   height: 0;
@@ -456,11 +466,6 @@ svg {
   margin-top: 8px;
   color: #ffe08a;
 }
-@media (max-width: 1100px) {
-  .progs {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 @media (max-width: 760px) {
   .feed {
     display: grid;
@@ -471,9 +476,6 @@ svg {
     border: 1.5px solid #c4cfd7;
     border-radius: 10px;
     padding: 9px 12px;
-  }
-  .progs {
-    grid-template-columns: 1fr;
   }
   svg {
     min-width: 1500px;
@@ -527,6 +529,8 @@ svg {
     flex-direction: column;
   }
   h1,
+  .updates,
+  .lead,
   .parts,
   .now,
   .hint:not(.legend ~ .hint),
