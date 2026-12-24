@@ -1,9 +1,6 @@
 // Draws the scheme of story.js, plays its steps and shows notes.js. It opens from the disk, so it is a plain script.
-const { blocks, arrows, labels, windows, parts, single } = globalThis.STORY;
-const { tips } = globalThis.NOTES;
+const { blocks, arrows, labels, windows, steps } = globalThis.STORY;
 const { SIGNS, HARNESSES } = globalThis.LOOKS;
-const steps = parts.flatMap(({ steps: own }, part) => own.map((step) => ({ ...step, part })));
-
 const INK = "#233645";
 const RED = "#d6102a";
 const GREEN = "#2e7d5b";
@@ -13,8 +10,6 @@ const GREY = "#8496a1";
 const HEADS = { path: INK, err: RED, msg: GREY, gain: GREEN };
 /** The width of the drawing and the distance between two points of the way of the ball. */
 const WIDTH = 1600;
-/** The part of the drawing on the screen: one window needs only its lower part. */
-const VIEWS = { all: "0 0 1600 890", single: "0 268 1600 610" };
 const STRIDE = 4;
 // Slow by default: a step has to be read. Milliseconds.
 const SLOW = { name: "Скорость: медленно", rest: 5000, base: 1800, perPoint: 22, most: 10_000 };
@@ -48,7 +43,6 @@ const put = (parent, name, content = "") => {
 
 const svg = byId("scheme");
 const wrap = byId("wrap");
-const tip = byId("tip");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The drawing from the back to the front: panels, arrows, the ball, blocks, badges and messages.
@@ -75,11 +69,15 @@ PANELS.forEach(({ id, at, title, name }) => {
   shape(`rect.box ${at}`, panel, { rx: "16" });
   if (title !== undefined) shape(`text.t ${name}`, panel, { text: title });
 });
-arrows.forEach(({ id, d, kind = "path" }) => {
-  shape(`path.${kind}`, svg, { id: `go-${id}`, d, "marker-end": `url(#head-${kind})` });
-});
+const ways = shape("g", svg);
+const drawArrow = ({ id, d, kind = "path" }) => {
+  const look = { id: `go-${id}`, d, "marker-end": `url(#head-${kind})` };
+  shape(`path.${kind}`, ways, look);
+};
+arrows.forEach(drawArrow);
 labels.forEach(({ id, at, text, kind = "" }) => {
-  shape(`text ${at}`, svg, { id, class: `lab ${kind}`, "text-anchor": "middle", text });
+  const look = { id, class: `lab ${kind}`, "text-anchor": "middle", text };
+  shape(`text ${at}`, ways, look);
 });
 const errands = shape("g", svg);
 const ball = shape("g", svg);
@@ -88,8 +86,23 @@ const SIGN_LIFT = 12;
 const SIGN_STEP = 34;
 /** From the middle of a block up to the base line of its title. */
 const TITLE_RISE = 5;
-blocks.forEach(({ id, at, title, lines, kind = "", by, guard, soon }) => {
-  const group = shape("g", svg, { id, class: soon ? `${kind} soon` : kind });
+const boxes = shape("g", svg);
+/** The marks at the lower corner: the number of a check and the eye of what holds only on attention. */
+const MARK = 34;
+const MARK_DROP = 6;
+const marks = (group, { check, eye }, [x, base]) => {
+  [check, eye ? "!" : undefined]
+    .filter((mark) => mark !== undefined)
+    .forEach((mark, index) => {
+      const center = x + MARK * index;
+      const look = mark === check ? "check" : "eye";
+      shape("circle", group, { class: look, cx: center, cy: base, r: "15" });
+      shape("text", group, { class: `${look}-text`, x: center, y: base + MARK_DROP, text: mark });
+    });
+};
+const drawBlock = (block) => {
+  const { id, at, title, lines, kind = "", by, guard, soon } = block;
+  const group = shape("g", boxes, { id, class: soon ? `${kind} soon` : kind });
   const [x, y, width, height] = numbers(at);
   shape(`rect.box ${at}`, group, { rx: "14" });
   // The harness that does the work, then the program that stops an error here.
@@ -99,6 +112,7 @@ blocks.forEach(({ id, at, title, lines, kind = "", by, guard, soon }) => {
       const shift = `translate(${SIGN_STEP * index - SIGN_LIFT} -${SIGN_LIFT})`;
       shape(`use ${x} ${y} 32 32`, group, { href: `#sign-${sign}`, transform: shift });
     });
+  marks(group, block, [x + SIGN_LIFT, y + height]);
   const center = x + width / 2;
   const first = y + height / 2 - (lines.length * LINE_HEIGHT) / 2 + TITLE_RISE;
   shape(`text.t ${center} ${first}`, group, { text: title });
@@ -106,13 +120,8 @@ blocks.forEach(({ id, at, title, lines, kind = "", by, guard, soon }) => {
     const base = first + (index + 1) * LINE_HEIGHT + TITLE_RISE;
     shape(`text.s ${center} ${base}`, group, { text: line });
   });
-});
-// Everything that one window does without.
-const kept = new Set(single.split(" "));
-svg.querySelectorAll(":scope > :is(.panel, path, text), :scope > g[id]").forEach((part) => {
-  part.classList.toggle("rest", !kept.has(part.id.replace(/^go-/u, "")));
-});
-byId("go-you-plan").classList.add("alone");
+};
+blocks.forEach(drawBlock);
 byId("later").hidden = blocks.every(({ soon }) => !soon);
 const badges = shape("g", svg);
 const messages = shape("g", svg);
@@ -186,7 +195,7 @@ const talk = (last) => {
   [badges, messages, byId("feed")].forEach((place) => {
     place.replaceChildren();
   });
-  const past = steps.slice(0, last + 1).filter(({ part }) => part === steps[last]?.part);
+  const past = steps.slice(0, last + 1);
   const states = new Map(
     past.map((step, index) => [step.at, step.state?.[index === past.length - 1 ? 0 : 1]]),
   );
@@ -285,13 +294,9 @@ const show = {
   ball: middleOf(steps[start].at),
 };
 
-const isLast = (index) => steps[index].part !== steps[index + 1]?.part;
+const isLast = (index) => index === steps.length - 1;
 const caption = (step) => {
-  const first = steps.findIndex(({ part }) => part === step.part);
-  byId("num").textContent = `${show.index - first + 1} из ${parts[step.part].steps.length}`;
-  const alone = parts[step.part].single === true;
-  svg.classList.toggle("single", alone);
-  svg.setAttribute("viewBox", alone ? VIEWS.single : VIEWS.all);
+  byId("num").textContent = `${show.index + 1} из ${steps.length}`;
   byId("cap").textContent = step.title;
   const note = put(byId("cap"), "small", step.note);
   if (step.soon) put(note, "em", "вводим");
@@ -304,9 +309,6 @@ const caption = (step) => {
   });
   byId("now").className = `now ${step.tone ?? ""}`;
   ball.setAttribute("fill", toneColor(step, AMBER));
-  document.querySelectorAll("#parts [data-part]").forEach((button) => {
-    button.setAttribute("aria-pressed", Number(button.dataset.part) === step.part);
-  });
 };
 const light = (step) => {
   [step.at, ...(step.also ?? [])].forEach((id) => {
@@ -319,7 +321,7 @@ const land = (to) => {
   placeBall(() => to);
   follow(to, 1);
   if (!show.playing) return;
-  // A part ends with a stop: the reader decides whether to look at the next one.
+  // The show ends with a stop: the reader decides whether to look again.
   if (isLast(show.index)) {
     setPlaying(false);
     return;
@@ -400,21 +402,6 @@ onClick("speed", () => {
   byId("speed").textContent = show.speed.name;
 });
 byId("speed").textContent = show.speed.name;
-parts.forEach(({ name }, part) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.dataset.part = part;
-  button.textContent = name;
-  button.addEventListener("click", () => {
-    setPlaying(!calm);
-    move(
-      steps.findIndex((step) => step.part === part),
-      false,
-    );
-  });
-  byId("parts").append(button);
-});
-
 // Small tasks between the main model and its helpers, on the steps that have them.
 const ERRANDS = ["opus-ultra 0s", "ultra-opus -0.9s", "opus-oc -1.8s", "oc-opus -2.7s"];
 const PACE = { dur: "3.6s", repeatCount: "indefinite", calcMode: "spline" };
@@ -430,63 +417,11 @@ if (!calm) {
 
 const { UPDATES } = globalThis;
 byId("updates").hidden = UPDATES === undefined;
-byId("updated").textContent = `обновлено ${UPDATES?.at} · что изменилось`;
+byId("updated").textContent = `изменено ${UPDATES?.at.replace(" МСК", "")}`;
 UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
 
-const hide = () => {
-  tip.hidden = true;
-};
-const GAP = 14;
-const hovers = matchMedia("(hover: hover)").matches;
-const EDGE = 8;
-const fillTip = (id, name) => {
-  const { why, who, out, program, rules = [] } = tips[id];
-  tip.replaceChildren();
-  put(tip, "b", name);
-  [why, `Кто: ${who}`, `На выходе: ${out}`].forEach((row) => put(tip, "p", row));
-  if (program !== undefined) put(tip, "p", `Проверяет программа: ${program}`);
-  const list = put(tip, "ul");
-  rules.forEach((rule) => put(list, "li", rule));
-  list.hidden = rules.length === 0;
-  tip.hidden = false;
-};
-const placeTip = (block) => {
-  const { left, width, top, bottom } = block.getBoundingClientRect();
-  tip.classList.toggle("high", top + bottom > innerHeight);
-  const x = Math.min(innerWidth - tip.offsetWidth - EDGE, left + (width - tip.offsetWidth) / 2);
-  const under = bottom + GAP;
-  const over = Math.max(EDGE, top - tip.offsetHeight - GAP);
-  tip.style.setProperty("--x", `${Math.max(EDGE, x)}px`);
-  tip.style.setProperty("--y", `${under + tip.offsetHeight < innerHeight ? under : over}px`);
-};
-[...blocks, PANELS.find(({ id }) => id === "themes")].forEach(({ id, title }) => {
-  const block = byId(id);
-  const open = () => {
-    fillTip(id, title);
-    placeTip(block);
-  };
-  block.setAttribute("tabindex", 0);
-  block.setAttribute("role", "button");
-  block.setAttribute("aria-label", `${title}: ${tips[id].why}`);
-  block.classList.add("tipped");
-  // Under a finger only a touch counts: a tip that covers the block would close itself.
-  (hovers ? ["mouseenter", "focus", "click"] : ["click"]).forEach((event) => {
-    block.addEventListener(event, open);
-  });
-  if (hovers) {
-    ["mouseleave", "blur"].forEach((event) => {
-      block.addEventListener(event, hide);
-    });
-  }
-});
-addEventListener("keydown", (event) => {
-  if (event.key === "Escape") hide();
-});
-// A tip under the finger stays while the page scrolls and closes with a touch beside it.
-if (hovers) addEventListener("scroll", hide, { passive: true });
-addEventListener("click", ({ target }) => {
-  if (target.closest(".tipped, #tip") === null) hide();
-});
+const { wireTip } = globalThis.TIPS;
+[...blocks, PANELS.find(({ id }) => id === "themes")].forEach(wireTip);
 
 setPlaying(show.playing);
 move(show.index, false);
