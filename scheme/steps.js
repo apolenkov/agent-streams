@@ -1,6 +1,7 @@
 // The steps of the one show, in order: from a word of the owner to the finished thing, then what keeps it going.
 // at: block; via: arrow the ball takes; also: blocks lit together; tone: bad or good; errands: helpers get and
-// return small tasks; says: who and what for the feed; state: the badge of the block on this step and later.
+// return small tasks; by: who does it, if not the block; says: who and what for the feed; state: the badge of the
+// block on this step and later.
 {
   const WORKS = "идёт";
   const DONE = "готово";
@@ -171,14 +172,17 @@
       ["Планировщик", "пора: сессии, работа, план"],
       ["будит", DONE],
     ),
-    step(
-      "themes",
-      "clock-themes",
-      "Каждую минуту смотрит окна и исполнителей",
-      "верит последней строке ответа, а не значку окна",
-      ["Планировщик", "все окна идут"],
-      null,
-    ),
+    {
+      ...step(
+        "themes",
+        "clock-themes",
+        "Каждую минуту смотрит окна и исполнителей",
+        "верит последней строке ответа, а не значку окна",
+        ["Планировщик", "все окна идут"],
+        null,
+      ),
+      by: "program",
+    },
     {
       ...step(
         "dis",
@@ -188,6 +192,7 @@
         ["Планировщик → Диспетчеру", "у карточки нет срока"],
         ["ошибка", DONE],
       ),
+      by: "program",
       tone: "bad",
     },
     step(
