@@ -101,12 +101,12 @@ const marks = (group, { check, eye }, [x, base]) => {
     });
 };
 const drawBlock = (block) => {
-  const { id, at, title, lines, kind = "", by, guard, soon } = block;
+  const { id, at, title, lines, kind = "", by, beside, guard, soon } = block;
   const group = shape("g", boxes, { id, class: soon ? `${kind} soon` : kind });
   const [x, y, width, height] = numbers(at);
   shape(`rect.box ${at}`, group, { rx: "14" });
-  // The harness that does the work, then the program that stops an error here.
-  [by, guard ? "program" : undefined]
+  // The harness that does the work, the one that does it too, then the program that stops an error here.
+  [by, beside, guard ? "program" : undefined]
     .filter((sign) => sign !== undefined)
     .forEach((sign, index) => {
       const shift = `translate(${SIGN_STEP * index - SIGN_LIFT} -${SIGN_LIFT})`;
