@@ -300,12 +300,14 @@ const caption = (step) => {
   byId("cap").textContent = step.title;
   const note = put(byId("cap"), "small", step.note);
   if (step.soon) put(note, "em", "вводим");
-  const by = step.by ?? blocks.find(({ id }) => id === step.at)?.by;
+  const block = blocks.find(({ id }) => id === step.at);
+  const by = step.by ?? block?.by;
+  const both = [by, step.by === undefined ? block?.beside : undefined].filter(Boolean);
   byId("by").hidden = by === undefined;
   byId("sign").setAttribute("href", `#sign-${by ?? "main"}`);
-  byId("harness").textContent = HARNESSES[by] ?? "";
+  byId("harness").textContent = both.map((one) => HARNESSES[one] ?? "").join(" и ");
   document.querySelectorAll("[data-by]").forEach((card) => {
-    card.classList.toggle("lit", card.dataset.by === by);
+    card.classList.toggle("lit", both.includes(card.dataset.by));
   });
   byId("now").className = `now ${step.tone ?? ""}`;
   ball.setAttribute("fill", toneColor(step, AMBER));
