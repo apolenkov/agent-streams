@@ -155,7 +155,7 @@ globalThis.STORY = {
     { id: "dis-list", d: "M490 370H550" },
     { id: "list-plan", d: "M760 345H830" },
     { id: "plan-work", d: "M1040 345H1080" },
-    { id: "plan-opus", d: "M1130 290V230" },
+    { id: "plan-opus", d: "M1000 290V260H1130V230" },
     { id: "opus-work", d: "M1160 230V290" },
     { id: "opus-ultra", d: "M1110 145H1040" },
     { id: "ultra-opus", d: "M1040 187H1110" },

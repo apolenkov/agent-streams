@@ -225,15 +225,25 @@ const mean = (points) =>
   [0, 1].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
 /** How many points on each side round a corner. */
 const ROUND = 7;
-/** The way along the arrow to the middle of the block, with round corners. */
-const wayTo = (from, arrow, to) => {
+/** From farther than this a new signal starts at its arrow. */
+const NEAR = 180;
+const alongArrow = (arrow) => {
   const path = byId(`go-${arrow}`);
   const length = path.getTotalLength();
-  const along = Array.from({ length: Math.ceil(length / STRIDE) + 1 }, (_, index) => {
+  return Array.from({ length: Math.ceil(length / STRIDE) + 1 }, (_, index) => {
     const { x, y } = path.getPointAtLength(Math.min(length, index * STRIDE));
     return [x, y];
   });
-  const raw = [...straight(from, along[0]), ...along, ...straight(along.at(-1), to), to];
+};
+/** Along the arrows, a space between their names, to the middle of the block, with round corners. */
+const wayTo = (from, arrows, to) => {
+  const way = arrows
+    .split(" ")
+    .map(alongArrow)
+    .reduce((done, next) => [...done, ...straight(done.at(-1), next[0]), ...next]);
+  const [x, y] = way[0];
+  const near = Math.hypot(x - from[0], y - from[1]) < NEAR;
+  const raw = [...(near ? straight(from, way[0]) : []), ...way, ...straight(way.at(-1), to), to];
   return raw.map((_, index) => {
     const reach = Math.min(ROUND, index, raw.length - 1 - index);
     return mean(raw.slice(index - reach, index + reach + 1));
