@@ -1,6 +1,6 @@
 // Draws the scheme of story.js, plays its steps and shows notes.js. It opens from the disk, so it is a plain script.
 const { blocks, arrows, labels, windows, parts, single } = globalThis.STORY;
-const { tips, lessons } = globalThis.NOTES;
+const { tips } = globalThis.NOTES;
 const { SIGNS, HARNESSES } = globalThis.LOOKS;
 const steps = parts.flatMap(({ steps: own }, part) => own.map((step) => ({ ...step, part })));
 
@@ -433,13 +433,6 @@ byId("updates").hidden = UPDATES === undefined;
 byId("updated").textContent = `обновлено ${UPDATES?.at} · что изменилось`;
 UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
 
-lessons.forEach(({ was, learned, sign }) => {
-  const row = put(byId("lessons"), "tr");
-  put(row, "td", was);
-  put(put(row, "td"), "b", learned);
-  put(row, "td", sign).dataset.name = "Помогло, если";
-});
-
 const hide = () => {
   tip.hidden = true;
 };
@@ -455,11 +448,6 @@ const fillTip = (id, name) => {
   const list = put(tip, "ul");
   rules.forEach((rule) => put(list, "li", rule));
   list.hidden = rules.length === 0;
-  lessons
-    .filter(({ block }) => block === id)
-    .forEach(({ learned }) => {
-      put(tip, "p", `Урок: ${learned}`).className = "learned";
-    });
   tip.hidden = false;
 };
 const placeTip = (block) => {

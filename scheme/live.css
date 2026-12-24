@@ -26,6 +26,10 @@ main {
   margin: auto;
   padding: 24px 28px 56px;
 }
+.home {
+  display: inline-block;
+  padding: 0.6em 0;
+}
 h1 {
   font-size: 36px;
   margin: 0 0 6px;
@@ -461,10 +465,6 @@ svg:not(.single) .alone {
   margin: 8px 0 0;
   padding: 8px 0 0 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.3);
-}
-.tip .learned {
-  margin-top: 8px;
-  color: #ffe08a;
 }
 @media (max-width: 760px) {
   .feed {
