@@ -81,7 +81,7 @@ globalThis.STORY = {
       id: "work",
       check: 1,
       guard: true,
-      by: "helper",
+      by: "main",
       at: "1080 290 210 110",
       title: "Работа",
       lines: ["пишет один,", "принимает другой"],
@@ -109,7 +109,7 @@ globalThis.STORY = {
       by: "second",
       at: "1080 500 210 110",
       title: "Ревью",
-      lines: ["второе мнение,", "своя вкладка"],
+      lines: ["Opus и модель", "другой компании"],
     },
     {
       id: "full",
