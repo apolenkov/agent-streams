@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Как работают потоки агентов</title>
+    <link rel="stylesheet" href="live.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Как работают потоки агентов</h1>
+      <p class="hint">
+        Это живая схема того, как несколько агентов доводят вашу мысль до готового результата: кнопки
+        выбирают часть, стрелки листают шаги.
+      </p>
+      <button id="speed" type="button"></button>
+      <div class="parts" id="parts"></div>
+      <div class="now" id="now">
+        <span class="num" id="num"></span>
+        <span class="by" id="by"
+          ><svg class="sign"><use id="sign"></use></svg><span id="harness"></span
+        ></span>
+        <span class="cap" id="cap"></span>
+        <span class="keys"
+          ><button id="prev" type="button" aria-label="Шаг назад">←</button>
+          <button id="play" type="button">Пауза</button>
+          <button id="next" type="button" aria-label="Шаг вперёд">→</button></span
+        >
+      </div>
+      <p class="hint">Наведите на блок или коснитесь его: зачем он, кто делает и что на выходе.</p>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="wrap" id="wrap">
+        <svg
+          id="scheme"
+          viewBox="0 0 1600 890"
+          role="group"
+          aria-label="Путь задачи: вы, диспетчер, список, план, работа, проверки, приёмка, ревью, публикация, уборка и снова вы"
+        ></svg>
+      </div>
+      <ul class="legend">
+        <li>
+          <svg class="sign"><use href="#sign-program"></use></svg>в углу блока: здесь ошибку должна
+          останавливать программа
+        </li>
+        <li><i class="fix"></i>исправление и улучшение</li>
+        <li><i class="talk"></i>сообщения</li>
+        <li id="later" hidden><i class="later"></i>вводим, ещё не везде работает</li>
+      </ul>
+      <p class="hint">
+        Схема показывает полный порядок, вместе с программами: сторож, очередь, проверка слияния.
+        В самом навыке программ нет: начните с ручных проверок, потом поставьте свои.
+      </p>
+      <div class="feed" id="feed"></div>
+      <h2>Чему научились</h2>
+      <p>Каждый урок вырос из замечания человека. Он виден и в подсказке своего блока.</p>
+      <table class="roles">
+        <thead>
+          <tr>
+            <th>Что было не так</th>
+            <th>Чему научились</th>
+            <th>Как поймём, что помогло</th>
+          </tr>
+        </thead>
+        <tbody id="lessons"></tbody>
+      </table>
+
+      <h2>Какие есть харнесы</h2>
+      <p>Харнес — программа, в которой работает модель.</p>
+      <div class="progs">
+        <div class="prog" data-by="main">
+          <svg class="sign"><use href="#sign-main"></use></svg><b>Основной</b
+          ><span>ведёт, делает и принимает</span><em>например, Claude Code</em>
+        </div>
+        <div class="prog" data-by="second">
+          <svg class="sign"><use href="#sign-second"></use></svg><b>Второе мнение</b
+          ><span>ревью моделью другой компании</span><em>например, Codex, Antigravity</em>
+        </div>
+        <div class="prog" data-by="helper">
+          <svg class="sign"><use href="#sign-helper"></use></svg><b>Исполнитель</b
+          ><span>простое и однотипное, бережёт лимит</span><em>например, OpenCode</em>
+        </div>
+        <div class="prog" data-by="program">
+          <svg class="sign"><use href="#sign-program"></use></svg><b>Программа без модели</b
+          ><span>проверяет одинаково каждый раз</span><em>тесты, очередь, сторож</em>
+        </div>
+      </div>
+      <h2>Кто какую роль берёт</h2>
+      <p>Пример раскладки. Кончился лимит, роль берёт замена.</p>
+      <table class="roles">
+        <thead>
+          <tr>
+            <th>Роль</th>
+            <th>Харнес</th>
+            <th>Модель</th>
+            <th>Если лимит кончился</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Диспетчер</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-main"></use></svg>основной
+            </td>
+            <td data-name="Модель">умная</td>
+            <td data-name="Замена">средняя модель</td>
+          </tr>
+          <tr>
+            <td><b>План и главный в окне</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-main"></use></svg>основной
+            </td>
+            <td data-name="Модель">умная</td>
+            <td data-name="Замена">средняя модель</td>
+          </tr>
+          <tr>
+            <td><b>Поиск и списки</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-helper"></use></svg>исполнитель
+            </td>
+            <td data-name="Модель">недорогая</td>
+            <td data-name="Замена">основной, быстрая модель</td>
+          </tr>
+          <tr>
+            <td><b>Код</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-helper"></use></svg
+              ><svg class="sign"><use href="#sign-main"></use></svg>исполнитель или основной
+            </td>
+            <td data-name="Модель">средняя</td>
+            <td data-name="Замена">второй из этих двух</td>
+          </tr>
+          <tr>
+            <td><b>Однотипная работа</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-helper"></use></svg>исполнитель
+            </td>
+            <td data-name="Модель">недорогая</td>
+            <td data-name="Замена">основной, средняя модель</td>
+          </tr>
+          <tr>
+            <td><b>Приёмка</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-main"></use></svg>основной, другой агент
+            </td>
+            <td data-name="Модель">умная</td>
+            <td data-name="Замена">средняя модель в новом окне</td>
+          </tr>
+          <tr>
+            <td><b>Ревью</b></td>
+            <td data-name="Харнес">
+              <svg class="sign"><use href="#sign-second"></use></svg>второе мнение
+            </td>
+            <td data-name="Модель">другой компании</td>
+            <td data-name="Замена">другой харнес второго мнения</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+    <script src="story.js"></script>
+    <script src="steps.js"></script>
+    <script src="notes.js"></script>
+    <script src="live.js"></script>
+  </body>
+</html>
