@@ -2,7 +2,8 @@
 // folder with these three files changed. live.js draws and plays it.
 
 globalThis.STORY = {
-  // by: the harness (main, second, helper) or program, when no model takes part; guard: a program stops an error here;
+  // by: the harness (main, second, helper) or program, when no model takes part;
+  // beside: one more harness that does it too; guard: a program stops an error here;
   // kind: the look, dark, main, program or goal;
   // soon: does not work everywhere yet, for a block and for a step. check: which of the four checks it is.
   // eye: holds only on attention, no program.
@@ -106,7 +107,8 @@ globalThis.STORY = {
       id: "rev",
       check: 2,
       guard: true,
-      by: "second",
+      by: "main",
+      beside: "second",
       at: "1080 500 210 110",
       title: "Ревью",
       lines: ["Opus и модель", "другой компании"],

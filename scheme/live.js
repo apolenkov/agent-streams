@@ -101,12 +101,12 @@ const marks = (group, { check, eye }, [x, base]) => {
     });
 };
 const drawBlock = (block) => {
-  const { id, at, title, lines, kind = "", by, guard, soon } = block;
+  const { id, at, title, lines, kind = "", by, beside, guard, soon } = block;
   const group = shape("g", boxes, { id, class: soon ? `${kind} soon` : kind });
   const [x, y, width, height] = numbers(at);
   shape(`rect.box ${at}`, group, { rx: "14" });
-  // The harness that does the work, then the program that stops an error here.
-  [by, guard ? "program" : undefined]
+  // The harness that does the work, the one that does it too, then the program that stops an error here.
+  [by, beside, guard ? "program" : undefined]
     .filter((sign) => sign !== undefined)
     .forEach((sign, index) => {
       const shift = `translate(${SIGN_STEP * index - SIGN_LIFT} -${SIGN_LIFT})`;
@@ -300,12 +300,14 @@ const caption = (step) => {
   byId("cap").textContent = step.title;
   const note = put(byId("cap"), "small", step.note);
   if (step.soon) put(note, "em", "вводим");
-  const by = step.by ?? blocks.find(({ id }) => id === step.at)?.by;
+  const block = blocks.find(({ id }) => id === step.at);
+  const by = step.by ?? block?.by;
+  const both = [by, step.by === undefined ? block?.beside : undefined].filter(Boolean);
   byId("by").hidden = by === undefined;
   byId("sign").setAttribute("href", `#sign-${by ?? "main"}`);
-  byId("harness").textContent = HARNESSES[by] ?? "";
+  byId("harness").textContent = both.map((one) => HARNESSES[one] ?? "").join(" и ");
   document.querySelectorAll("[data-by]").forEach((card) => {
-    card.classList.toggle("lit", card.dataset.by === by);
+    card.classList.toggle("lit", both.includes(card.dataset.by));
   });
   byId("now").className = `now ${step.tone ?? ""}`;
   ball.setAttribute("fill", toneColor(step, AMBER));
