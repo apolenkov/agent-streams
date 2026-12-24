@@ -2,9 +2,12 @@
 // folder with these three files changed. live.js draws and plays it.
 
 globalThis.STORY = {
+  /** One window without a dispatcher: the parts marked "single" show only these. */
+  single:
+    "you plan work fast acc rev full pub clean talk you-plan plan-work work-fast fast-acc acc-rev rev-full full-pub pub-clean clean-you rev-work acc-work full-work oops done",
   // by: the harness (main, second, helper) or program, when no model takes part; guard: a program stops an error here;
   // kind: the look, dark, main, program or goal;
-  // soon: not working everywhere yet (optional), for a block and for a step.
+  // soon: does not work everywhere yet, for a block and for a step.
   blocks: [
     {
       id: "you",
@@ -27,7 +30,7 @@ globalThis.STORY = {
       by: "program",
       at: "68 500 180 124",
       title: "Планировщик",
-      lines: ["1 мин · 1 ч · 3 ч", "6 ч · утро, вечер"],
+      lines: ["1 · 5 мин · 1 ч · 3 ч", "6 ч · утро, вечер"],
       kind: "program",
     },
     {
@@ -35,17 +38,17 @@ globalThis.STORY = {
       by: "main",
       at: "550 305 210 130",
       title: "Список",
-      lines: ["карточка в проекте", "своего окна"],
+      lines: ["карточка со сроком", "в проекте окна"],
     },
     {
-      id: "swarm",
+      id: "ultra",
       by: "main",
       at: "830 95 210 135",
       title: "Рой агентов",
       lines: ["быстрые ищут,", "средние пишут"],
     },
     {
-      id: "strong",
+      id: "opus",
       by: "main",
       at: "1110 95 150 135",
       title: "Главный",
@@ -53,7 +56,7 @@ globalThis.STORY = {
       kind: "main",
     },
     {
-      id: "cheap",
+      id: "oc",
       by: "helper",
       at: "1330 95 210 135",
       title: "Исполнитель",
@@ -101,7 +104,7 @@ globalThis.STORY = {
       by: "program",
       at: "830 500 210 110",
       title: "Все тесты",
-      lines: ["один раз, общая", "очередь"],
+      lines: ["после быстрых,", "общая очередь"],
       kind: "program",
     },
     {
@@ -109,7 +112,7 @@ globalThis.STORY = {
       by: "main",
       at: "830 680 210 110",
       title: "Публикация",
-      lines: ["и взгляд на живое"],
+      lines: ["проходим как вы"],
       guard: true,
     },
     {
@@ -122,6 +125,7 @@ globalThis.STORY = {
     },
     {
       id: "goal",
+      soon: true,
       by: "main",
       at: "1330 680 210 110",
       title: "Цель",
@@ -145,16 +149,18 @@ globalThis.STORY = {
     },
   ],
   arrows: [
+    // Drawn only for one window: in the full scheme the dispatcher and the list stand here.
+    { id: "you-plan", d: "M220 345H830" },
     { id: "you-dis", d: "M220 360H280" },
     { id: "dis-list", d: "M490 370H550" },
     { id: "list-plan", d: "M760 345H830" },
     { id: "plan-work", d: "M1040 345H1080" },
-    { id: "plan-strong", d: "M1130 290V230" },
-    { id: "strong-work", d: "M1160 230V290" },
-    { id: "strong-swarm", d: "M1110 145H1040" },
-    { id: "swarm-strong", d: "M1040 187H1110" },
-    { id: "strong-cheap", d: "M1260 145H1330" },
-    { id: "cheap-strong", d: "M1330 187H1260" },
+    { id: "plan-opus", d: "M1130 290V230" },
+    { id: "opus-work", d: "M1160 230V290" },
+    { id: "opus-ultra", d: "M1110 145H1040" },
+    { id: "ultra-opus", d: "M1040 187H1110" },
+    { id: "opus-oc", d: "M1260 145H1330" },
+    { id: "oc-opus", d: "M1330 187H1260" },
     { id: "work-fast", d: "M1290 345H1330" },
     { id: "fast-acc", d: "M1435 400V500" },
     { id: "acc-rev", d: "M1330 555H1290" },
@@ -170,27 +176,27 @@ globalThis.STORY = {
     { id: "clock-dis", d: "M200 500V468H300V435", kind: "msg" },
     { id: "clock-themes", d: "M248 575H280", kind: "msg" },
     { id: "dis-themes", d: "M342 435V500", kind: "msg" },
-    { id: "dis-ret", d: "M385 305V258H130V210", kind: "err" },
-    { id: "ret-mech", d: "M220 155H280", kind: "err" },
-    { id: "mech-rr", d: "M490 155H550", kind: "err" },
-    { id: "rr-all", d: "M760 155H800", kind: "err" },
-    { id: "all-ret", d: "M800 56H130V100", kind: "err" },
+    { id: "dis-ret", d: "M385 305V258H130V210", kind: "gain" },
+    { id: "ret-mech", d: "M220 155H280", kind: "gain" },
+    { id: "mech-rr", d: "M490 155H550", kind: "gain" },
+    { id: "rr-all", d: "M760 155H800", kind: "gain" },
+    { id: "all-ret", d: "M800 56H130V100", kind: "gain" },
   ],
   labels: [
     { at: "250 342", text: "мысль" },
     { at: "250 432", text: "сводка", kind: "g" },
     { at: "455 474", text: "сроки, сбои", kind: "g" },
     { at: "254 490", text: "будит", kind: "g" },
-    { at: "257 247", text: "что пошло плохо", kind: "r" },
-    { at: "455 42", text: "потом меряем: помогло или убираем", kind: "r" },
-    { at: "1146 486", text: "ошибка", kind: "r" },
-    { at: "970 845", text: "готово: ссылка и что смотреть" },
+    { at: "257 247", text: "что пошло плохо", kind: "gain-text" },
+    { at: "455 42", text: "потом меряем: помогло или убираем", kind: "gain-text" },
+    { id: "oops", at: "1146 486", text: "ошибка", kind: "r" },
+    { id: "done", at: "970 845", text: "готово: ссылка и что смотреть" },
   ],
-  // The windows of the themes; the colour is the priority: red high, blue middle, grey low.
+  // The windows of the themes; the colour is the priority: dark high, blue middle, grey low.
   // stages change with the story; the theme without stages is the task on the scheme.
   windows: [
-    { name: "Тема А", color: "#d6102a", stages: ["план", "работа", "ревью", "готово"] },
-    { name: "Тема Б", color: "#d6102a" },
+    { name: "Тема А", color: "#233645", stages: ["план", "работа", "ревью", "готово"] },
+    { name: "Тема Б", color: "#233645" },
     { name: "Тема В", color: "#2f6f9f", stages: ["работа", "ревью", "все тесты"] },
     { name: "Тема Г", color: "#75858f", stages: ["в очереди", "все тесты"] },
     { name: "Тема Д", color: "#75858f", stages: ["поиск", "план"] },
