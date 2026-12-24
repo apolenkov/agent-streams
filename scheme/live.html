@@ -19,8 +19,6 @@
         <li>Принимает работу всегда другой, не тот, кто делал.</li>
         <li>Вы нужны дважды: сказать мысль и посмотреть готовое.</li>
       </ul>
-      <button id="speed" type="button"></button>
-      <div class="parts" id="parts"></div>
       <div class="now" id="now">
         <span class="num" id="num"></span>
         <span class="by" id="by"
@@ -30,26 +28,29 @@
         <span class="keys"
           ><button id="prev" type="button" aria-label="Шаг назад">←</button>
           <button id="play" type="button">Пауза</button>
-          <button id="next" type="button" aria-label="Шаг вперёд">→</button></span
-        >
+          <button id="next" type="button" aria-label="Шаг вперёд">→</button>
+          <button id="speed" type="button"></button
+        ></span>
       </div>
       <ul class="legend">
-        <li data-by="main">
-          <svg class="sign"><use href="#sign-main"></use></svg>основной агент (Claude Code)
+        <li data-by="main" title="Claude Code: ведёт темы, принимает работу">
+          <svg class="sign"><use href="#sign-main"></use></svg>основной
         </li>
-        <li data-by="second">
-          <svg class="sign"><use href="#sign-second"></use></svg>второе мнение, модель другой
-          компании
+        <li data-by="second" title="Модель другой компании">
+          <svg class="sign"><use href="#sign-second"></use></svg>второе мнение
         </li>
-        <li data-by="helper">
-          <svg class="sign"><use href="#sign-helper"></use></svg>недорогой исполнитель
+        <li data-by="helper" title="Недорогой исполнитель: пишет темы средней и низкой важности">
+          <svg class="sign"><use href="#sign-helper"></use></svg>исполнитель
         </li>
-        <li data-by="program">
-          <svg class="sign"><use href="#sign-program"></use></svg>программа без ИИ, с ошибкой не
-          пустит
+        <li data-by="program" title="Программа без ИИ: с ошибкой не пустит">
+          <svg class="sign"><use href="#sign-program"></use></svg>программа
         </li>
         <li><i class="fix"></i>ошибка</li>
         <li><i class="gain"></i>улучшение</li>
+        <li title="Кто проверяет: автор, другая модель, общая проверка, слияние">
+          <i class="mark">①→④</i>проверяют
+        </li>
+        <li title="Держится на внимании, программы нет"><i class="warn">!</i>без программы</li>
         <li><i class="talk"></i>сообщения</li>
         <li id="later" hidden><i class="later"></i>вводим</li>
       </ul>
@@ -60,7 +61,7 @@
           id="scheme"
           viewBox="0 0 1600 890"
           role="group"
-          aria-label="Путь задачи: вы, диспетчер, список, план, работа, проверки, приёмка, ревью, публикация, уборка и снова вы"
+          aria-label="Путь задачи: вы, телефон, диспетчер, список, план, работа, проверки, приёмка, ревью, публикация, уборка и снова вы"
         ></svg>
       </div>
       <p class="hint">
@@ -68,86 +69,14 @@
         живую страницу пока держит внимание модели.
       </p>
       <div class="feed" id="feed"></div>
-      <h2>Кто какую роль берёт</h2>
-      <p>
-        Роли и модели записаны в одном файле. Кончился лимит: роль берёт следующий по списку. Лимит
-        вернулся: вернулась прежняя модель.
-      </p>
-      <table class="roles">
-        <thead>
-          <tr>
-            <th>Роль</th>
-            <th>Кто</th>
-            <th>Модель</th>
-            <th>Следующий по списку</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><b>Диспетчер</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-main"></use></svg>основной
-            </td>
-            <td data-name="Модель">сильная</td>
-            <td data-name="Замена">средняя, новые замыслы ждут</td>
-          </tr>
-          <tr>
-            <td><b>План и главный в окне</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-main"></use></svg>основной
-            </td>
-            <td data-name="Модель">сильная</td>
-            <td data-name="Замена">средняя, только для начатого</td>
-          </tr>
-          <tr>
-            <td><b>Поиск и списки</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-helper"></use></svg>исполнитель
-            </td>
-            <td data-name="Модель">дешёвая</td>
-            <td data-name="Замена">средняя</td>
-          </tr>
-          <tr>
-            <td><b>Код</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-helper"></use></svg
-              ><svg class="sign"><use href="#sign-main"></use></svg>исполнитель или основной
-            </td>
-            <td data-name="Модель">средняя</td>
-            <td data-name="Замена">сильная или средняя другой компании</td>
-          </tr>
-          <tr>
-            <td><b>Однотипная работа</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-helper"></use></svg>исполнитель
-            </td>
-            <td data-name="Модель">дешёвая</td>
-            <td data-name="Замена">средняя</td>
-          </tr>
-          <tr>
-            <td><b>Приёмка</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-main"></use></svg>основной, другой агент
-            </td>
-            <td data-name="Модель">сильная</td>
-            <td data-name="Замена">средняя в новой сессии</td>
-          </tr>
-          <tr>
-            <td><b>Ревью</b></td>
-            <td data-name="Кто">
-              <svg class="sign"><use href="#sign-second"></use></svg>второе мнение
-            </td>
-            <td data-name="Модель">другой компании</td>
-            <td data-name="Замена">третья компания; нет никакой — ждём</td>
-          </tr>
-        </tbody>
-      </table>
+      <footer></footer>
     </main>
     <script src="story.js"></script>
     <script src="steps.js"></script>
     <script src="notes.js"></script>
     <script src="looks.js"></script>
     <script src="updates.js"></script>
+    <script src="live-tips.js"></script>
     <script src="live.js"></script>
   </body>
 </html>

@@ -26,18 +26,20 @@ main {
   margin: auto;
   padding: 24px 28px 56px;
 }
+a {
+  color: #1d5a88;
+}
 .home {
   display: inline-block;
   padding: 0.6em 0;
+}
+.home[hidden] {
+  display: none;
 }
 h1 {
   font-size: 36px;
   margin: 0 0 6px;
   letter-spacing: -0.01em;
-}
-h2 {
-  font-size: 30px;
-  margin: 52px 0 6px;
 }
 p {
   margin: 0 0 14px;
@@ -183,10 +185,47 @@ svg {
   stroke-width: 3;
   stroke-dasharray: 10 7;
 }
-/* One window: what it does without is not drawn. */
-.single .rest:not(.alone),
-svg:not(.single) .alone {
-  visibility: hidden;
+.check {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.eye {
+  fill: #ffd34d;
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+.check-text {
+  font-size: 17px;
+  font-weight: 700;
+  fill: #fff;
+  text-anchor: middle;
+}
+.eye-text {
+  font-size: 19px;
+  font-weight: 800;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.legend .warn {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  background: #ffd34d;
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+.legend .mark {
+  width: auto;
+  height: auto;
+  border: 0;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink);
 }
 .lab.gain-text {
   fill: var(--ok);
@@ -201,28 +240,6 @@ svg:not(.single) .alone {
   fill: #fff;
   stroke: #c4cfd7;
   stroke-width: 1.5;
-}
-.roles {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
-}
-.roles th {
-  font-size: 17px;
-  text-align: left;
-  color: var(--grey);
-  font-weight: 600;
-  padding: 8px 14px 8px 0;
-  border-bottom: 2px solid var(--ink);
-}
-.roles td {
-  vertical-align: top;
-  padding: 14px 18px 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-.roles b {
-  display: block;
-  font-size: 20px;
 }
 .lead {
   margin: 0 0 14px;
@@ -251,7 +268,7 @@ svg:not(.single) .alone {
   position: fixed;
   left: var(--x);
   top: var(--y);
-  z-index: 5;
+  z-index: 40;
   width: min(380px, calc(100vw - 16px));
   background: var(--ink);
   color: #fff;
@@ -309,44 +326,10 @@ svg:not(.single) .alone {
 .soon .box {
   stroke-dasharray: 9 7;
 }
-.parts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 14px 0 0;
-}
-.parts button,
-#speed {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1;
-  font-family: inherit;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid #9fb0bb;
-  border-radius: 10px;
-  min-height: 44px;
-  padding: 0 16px;
-  cursor: pointer;
-}
-.parts button[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-.parts button:focus-visible,
-#speed:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 2px;
-}
-#speed {
-  float: right;
-  margin-top: 8px;
-}
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 26px;
+  gap: 6px 12px;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -357,6 +340,9 @@ svg:not(.single) .alone {
   display: flex;
   align-items: center;
   gap: 9px;
+}
+.legend .sign {
+  margin-right: 0;
 }
 .sign {
   display: inline-block;
@@ -390,6 +376,7 @@ svg:not(.single) .alone {
 }
 .keys {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .by[hidden] {
@@ -486,9 +473,6 @@ svg:not(.single) .alone {
   h1 {
     font-size: 28px;
   }
-  h2 {
-    font-size: 25px;
-  }
   .now {
     flex-wrap: wrap;
     gap: 10px;
@@ -498,32 +482,6 @@ svg:not(.single) .alone {
     order: -1;
     font-size: 20px;
   }
-  .roles thead {
-    display: none;
-  }
-  .roles,
-  .roles tbody,
-  .roles tr,
-  .roles td {
-    display: block;
-    width: auto;
-  }
-  .roles tr {
-    border-bottom: 1px solid var(--line);
-    padding: 12px 0;
-  }
-  .roles td {
-    border: 0;
-    padding: 3px 0;
-  }
-  .roles td[data-name]::before {
-    content: attr(data-name) ": ";
-    color: var(--grey);
-  }
-  .parts button {
-    padding: 0 11px;
-  }
-  /* The speed goes under the scheme: the first screen is for the story. */
   main {
     display: flex;
     flex-direction: column;
@@ -531,15 +489,10 @@ svg:not(.single) .alone {
   h1,
   .updates,
   .lead,
-  .parts,
   .now,
   .hint:not(.legend ~ .hint),
   .wrap {
     order: -1;
-  }
-  #speed {
-    align-self: flex-start;
-    margin-top: 10px;
   }
 }
 
@@ -547,11 +500,81 @@ svg:not(.single) .alone {
   .tip {
     inset: auto 8px 8px;
     width: auto;
-    max-height: 55vh;
+    max-height: calc(100vh - 16px);
     overflow-y: auto;
     pointer-events: auto;
   }
   .tip.high {
     inset: 8px 8px auto;
+  }
+}
+/* What the console adds to the page: remarks and their buttons. */
+.nf textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  border: 2px solid #9fb0bb;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.wipe,
+.back,
+.copy,
+#does button,
+.foldall,
+.quick button {
+  min-height: 44px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1d5a88;
+  background: #fff;
+  border: 2px solid #9fb0bb;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.copy,
+#does button.copy,
+.quick button.copy {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+footer {
+  margin-top: 30px;
+}
+@media (max-width: 760px) {
+  main > header,
+  .whole {
+    order: -1;
+  }
+}
+/* The thin band under the scheme: what holds the process. mac-parts.js draws it. */
+.holds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 16px;
+}
+.holds b {
+  margin-right: 6px;
+}
+.holds button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 0;
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  cursor: help;
+}
+@media (max-width: 760px) {
+  .holds {
+    order: -1;
   }
 }
