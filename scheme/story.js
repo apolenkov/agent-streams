@@ -84,7 +84,7 @@ globalThis.STORY = {
       by: "helper",
       at: "1080 290 210 110",
       title: "Работа",
-      lines: ["пишет исполнитель,", "главный принимает"],
+      lines: ["пишет один,", "принимает другой"],
     },
     {
       id: "fast",
@@ -140,7 +140,6 @@ globalThis.STORY = {
     },
     {
       id: "goal",
-      soon: true,
       by: "main",
       at: "1330 680 210 110",
       title: "Цель",
