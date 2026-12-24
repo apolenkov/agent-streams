@@ -1,4 +1,4 @@
-// The drawing of the scheme. Its steps are in steps.js, tips and lessons in notes.js: a new scheme is a copy of this
+// The drawing of the scheme. Its steps are in steps.js, tips in notes.js: a new scheme is a copy of this
 // folder with these three files changed. live.js draws and plays it.
 
 globalThis.STORY = {
