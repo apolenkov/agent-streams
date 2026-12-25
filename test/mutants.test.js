@@ -1,13 +1,21 @@
 // The checks have to fail on a spoiled scheme: each mutant breaks one place of one script.
 const assert = require("node:assert/strict");
-const { test } = require("node:test");
+const { afterEach, test } = require("node:test");
 const checks = require("./checks.js");
-const { open } = require("./page.js");
+const { open, close } = require("./page.js");
+
+afterEach(close);
 
 const MUTANTS = [
   ["steps lead to a missing arrow", "data", "steps.js", '"you-phone"', '"you-fone"'],
-  ["a block has no tip", "data", "notes.js", "    mech: {", "    lost: {"],
-  ["a window has no place", "data", "story.js", "windows: [", 'windows: [{ name: "X" },'],
+  [
+    "a tip says nothing",
+    "data",
+    "notes.js",
+    'why: "Правило действует',
+    'why: "", old: "Правило действует',
+  ],
+  ["a window is not drawn", "data", "live.js", "windows.map(", "windows.slice(1).map("],
   [
     "back does not wrap",
     "navigation",
@@ -37,7 +45,8 @@ MUTANTS.forEach(([title, check, file, from, to]) => {
       spoiled = true;
       return source.replace(from, () => to);
     };
-    assert.throws(() => checks[check](open({ change })));
+    const page = open({ change });
     assert.ok(spoiled);
+    assert.throws(() => checks[check](page), assert.AssertionError);
   });
 });

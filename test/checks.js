@@ -65,9 +65,11 @@ const tips = (page) => {
   page.page.emit("keydown", { key: "Escape" });
   assert.equal(tip.hidden, true);
   block.emit("focus");
+  assert.equal(tip.hidden, false);
   block.emit("blur");
   assert.equal(tip.hidden, true);
   block.emit("mouseenter");
+  assert.equal(tip.hidden, false);
   page.page.emit("click", { target: page.body });
   assert.equal(tip.hidden, true);
 };

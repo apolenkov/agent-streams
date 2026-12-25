@@ -124,6 +124,18 @@ const readMarkup = (body) => {
   });
 };
 
+/** The names open() replaces, as they were before the first page. */
+const real = new Map();
+
+/** Puts the replaced globals back, so that real timers and clocks work again. */
+const close = () => {
+  real.forEach((descriptor, name) => {
+    if (descriptor === undefined) delete globalThis[name];
+    else Object.defineProperty(globalThis, name, descriptor);
+  });
+  real.clear();
+};
+
 /**
  * Opens the page. calm: the reader asked for less motion; hovers: there is a mouse;
  * hash: the address after #; change: (file name, source) => source, to spoil a script on purpose.
@@ -166,6 +178,7 @@ const open = ({ calm = false, hovers = true, hash = "", change } = {}) => {
     TIPS: undefined,
   };
   Object.entries(globals).forEach(([name, value]) => {
+    if (!real.has(name)) real.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
     Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   });
   SCRIPTS.forEach((name) => {
@@ -197,4 +210,4 @@ const open = ({ calm = false, hovers = true, hash = "", change } = {}) => {
   return { find, page, body, tick, run, timers, scrolls, story: globalThis.STORY };
 };
 
-module.exports = { open, SCRIPTS, SCHEME };
+module.exports = { open, close, SCRIPTS, SCHEME };

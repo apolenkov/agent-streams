@@ -1,9 +1,11 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { test } = require("node:test");
+const { afterEach, test } = require("node:test");
 const checks = require("./checks.js");
-const { open, SCRIPTS, SCHEME } = require("./page.js");
+const { open, close, SCRIPTS, SCHEME } = require("./page.js");
+
+afterEach(close);
 
 test("the page asks only for files that exist", () => {
   [...SCRIPTS, "live.css"].forEach((name) =>
@@ -78,4 +80,15 @@ test("the line about the last change is shown", () => {
     change: (name, source) => (name === "updates.js" ? "" : source),
   });
   assert.equal(none.find("updates").hidden, true);
+});
+
+test("closing the page gives the real timers and clock back", () => {
+  const { setTimeout: timeout, clearTimeout: clear, performance: clock } = globalThis;
+  open();
+  open();
+  close();
+  assert.equal(globalThis.setTimeout, timeout);
+  assert.equal(globalThis.clearTimeout, clear);
+  assert.equal(globalThis.performance, clock);
+  assert.equal("document" in globalThis, false);
 });
