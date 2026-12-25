@@ -13,10 +13,10 @@ The idea is simple: one topic — one window — one lead session, and it drives
 ## How it works
 
 ```text
-               Owner: goal, priorities
-                          |
-                     Dispatcher -------- Mechanic
-                          |               (rules)
+                Owner: goal, priorities
+                           |
+                      Dispatcher -------- Mechanic
+                           |               (rules)
            +---------------+---------------+
            |               |               |
         Stream A         Stream B         Stream C

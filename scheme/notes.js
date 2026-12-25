@@ -41,7 +41,7 @@ globalThis.NOTES = {
       out: "the “time to” signal",
       rules: [
         "Every minute: windows and workers. Trusts the last line of an answer, not the window icon.",
-        "Every 5 minutes: refresh the dashboard, the page with all topics. Real life differs shows red.",
+        "Every 5 minutes: refresh the dashboard, the page with all topics. A mismatch with reality shows in red.",
         "Retro every hour: sessions, work, plan, corrections.",
         "Every 3 hours: remind the windows of their task and rules.",
         "The deep review at 02:35, 08:35, 14:35, 20:30 MSK: no more than one fix for the Mechanic.",
