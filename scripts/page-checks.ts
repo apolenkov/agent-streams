@@ -102,7 +102,7 @@ function shows(page: OpenPage, step: Step): void {
 /** What a reader sees on a step: its title, who says what, its light and who does it. */
 const content: Check = (page) => {
   shows(page, stepAt(page, 0));
-  assert.equal(newest(page).children[0]?.style.color, globalThis.COLORS.ink);
+  assert.equal(newest(page).children[0]?.style.color, "var(--ink)");
   assert.deepEqual(lit(page), []);
   stepForward(page, 1);
   shows(page, stepAt(page, 1));

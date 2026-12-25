@@ -1,11 +1,10 @@
 // Checks an installed copy of the skill: the header of SKILL.md and every file it leads to.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-const ROOT = join(import.meta.dirname, "..");
-const read = (file: string): string => readFileSync(join(ROOT, file), "utf8");
+import { read, ROOT } from "./files.ts";
 
 /** The local files a Markdown file links to, as paths from the root of the skill; another file links to none. */
 const linked = (file: string): string[] =>

@@ -1,8 +1,9 @@
 // What the blocks of story.js mean: the scheme shows it in tips. What every field means is in
 // scripts/scheme-types.ts.
 {
+  const RULES = globalThis.RULES;
   const SMART = "main agent, strong model";
-  const SECOND = "second opinion, a model from another vendor";
+  const SECOND = `second opinion, ${RULES.vendor}`;
   const NO_MODEL = "a program, no model";
 
   /** @type {{ tips: Record<TipId, Tip> }} */
@@ -42,14 +43,14 @@
         who: NO_MODEL,
         out: "the “time to” signal",
         rules: [
-          "Every minute: windows and workers. Trusts the last line of an answer, not the window icon.",
+          `Every minute: windows and workers. Trusts ${RULES.lastLineOnly}.`,
           "Every 5 minutes: refresh the dashboard, the page with all topics. A mismatch with reality shows in red.",
-          "Retro every hour: sessions, work, plan, corrections.",
+          `${RULES.retro}: ${RULES.retroLooksAt}.`,
           "Every 3 hours: remind the windows of their task and rules.",
-          "The deep review at 02:35, 08:35, 14:35, 20:30 MSK: no more than one fix for the Mechanic.",
-          "A digest to you at 09:20 and 20:30 MSK.",
-          "At night: long measurements, the Dispatcher decides. After 02:15 MSK we schedule no full checks.",
-          "Every window works toward its own goal with an end hour.",
+          `The deep review at ${RULES.deepReview.early}, ${RULES.deepReview.last}: no more than one fix for the Mechanic.`,
+          `A digest to you at ${RULES.digest.morning} and ${RULES.digest.evening} MSK.`,
+          `At night: long measurements, the Dispatcher decides. After ${RULES.noFullChecks}.`,
+          `Every ${RULES.ownGoal} with an end hour.`,
           "Runs while the Dispatcher window is open. Missed an hour: it catches up on the next.",
         ],
       },
@@ -60,7 +61,7 @@
         rules: [
           "The path of a word: you → helper → Dispatcher → topic window → the answer back to your phone.",
           "The helper answers status questions at once.",
-          "Mac asleep or no network — the phone stays quiet.",
+          `${RULES.phoneQuiet}.`,
         ],
       },
       list: {
@@ -139,9 +140,9 @@
         ],
       },
       rev: {
-        why: "Fresh eyes notice what the author missed: Opus that did not write it, and a model from another vendor.",
-        who: "Opus, not the author, and a model from another vendor",
-        out: "a score out of 1000 and the exact places",
+        why: `Fresh eyes notice what the author missed: ${RULES.reviewers}.`,
+        who: `Opus, not the author, and ${RULES.vendor}`,
+        out: `${RULES.score} and the exact places`,
         check: "both “passed” are needed",
         program: "without “passed” the merge is refused",
         rules: [
@@ -156,7 +157,7 @@
         check: "the third is the shared check",
         program: "the queue admits one check at a time and writes its result",
         rules: [
-          "High priority goes first. Low — once in the evening, all finished work at once.",
+          `High priority goes first. Low — ${RULES.eveningTests}.`,
           "Into the queue only after green fast checks on the same set of changes.",
           "Retrying reds only with a reason. Long measurements at night.",
           "Over 20 minutes: only with your consent.",
@@ -164,11 +165,11 @@
       },
       pub: {
         why: "We publish it and try it like a user: sign in, open, come back.",
-        who: "the window; your “yes” — first publish, letters to people, money, access",
+        who: `the window; your “yes” — ${RULES.yourYes}`,
         out: "a live link, checked on the computer and on a phone",
-        check: "the fourth is the merge: only the home window merges",
+        check: `the fourth is the merge: ${RULES.whoMerges}`,
         eye: "no program will force opening the live page",
-        program: "no merge without “passed” from review and green tests",
+        program: `no merge ${RULES.mergeNeeds}`,
         rules: [
           "Only you send letters to people.",
           "At night the dispatcher decides, in the morning the digest.",
@@ -209,7 +210,7 @@
       rr: {
         why: "A rule acts on every window, so the rule gets checked too.",
         who: SECOND,
-        out: "“accepted” or “dropped”, a score out of 1000",
+        out: `“accepted” or “dropped”, ${RULES.score}`,
       },
       themes: {
         why: "The topic windows carry the work from plan to the end. One window, one topic.",

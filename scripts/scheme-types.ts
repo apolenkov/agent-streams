@@ -1,11 +1,11 @@
-// The contract of the scheme page in one place: what the data files (colors.js, story.js, steps.js,
-// notes.js, looks.js, updates.js) may hold, and what draw.js, play.js and live-tips.js hand to each other.
+// The contract of the scheme page in one place: what the data files (rules.js, story.js, steps.js,
+// notes.js, looks.js, updates.js) may hold, and what page.js, live-tips.js and draw.js give to the others.
 // The page never loads this file: only the type check reads it, and it turns red on a misspelled or
 // missing field.
 //
-// The page also opens from the disk, so its scripts stay plain and share globals. A data file reads no
-// other file, so the data files may stand in any order. live-tips.js, draw.js and play.js read what the
-// scripts above them fill: scheme.test.ts checks the order of their tags in live.html.
+// The page also opens from the disk, so its scripts stay plain and share globals. A data file reads
+// nothing but rules.js, so below it the data files may stand in any order. live-tips.js, draw.js and play.js
+// read what the scripts above them fill: scheme.test.ts checks the order of their tags in live.html.
 
 declare global {
   /**
@@ -115,25 +115,36 @@ declare global {
     windows: Theme[];
   }
 
-  /**
-   * The whole palette: colors.js names them, live.css repeats the ones the CSS needs, and
-   * scheme.test.ts checks that the two agree.
-   */
-  interface Palette {
-    ink: string;
-    red: string;
-    green: string;
-    amber: string;
-    brown: string;
-    grey: string;
-    blue: string;
-    violet: string;
-    ochre: string;
-    slate: string;
-    white: string;
-  }
+  /** The colors that the data and the scripts name: variables of :root in live.css. */
+  type ColorName =
+    | ("ink" | "paper" | "blue" | "violet" | "ochre" | "slate")
+    | ("red" | "ok" | "amber" | "brown" | "msg");
 
-  type ColorName = keyof Palette;
+  /** The words that several data files say. */
+  interface Rules {
+    vendor: string;
+    reviewers: string;
+    writers: string;
+    score: string;
+    /** What a merge does not happen without. */
+    mergeNeeds: string;
+    whoMerges: string;
+    /** What waits for the word of the owner. */
+    yourYes: string;
+    /** What tells that a worker has finished. */
+    lastLine: string;
+    lastLineOnly: string;
+    phoneQuiet: string;
+    ownGoal: string;
+    evening: string;
+    eveningTests: string;
+    retro: string;
+    retroLooksAt: string;
+    /** The hours of the deep review: all but the last, and the last. */
+    deepReview: { early: string; last: string };
+    digest: { morning: string; evening: string };
+    noFullChecks: string;
+  }
 
   /** What the tip of a block says. */
   interface Tip {
@@ -161,9 +172,9 @@ declare global {
   /** One path of a sign; a sign is a list of them, drawn one over the next. */
   interface SignPath {
     d: string;
-    fill?: ColorName | "none";
-    stroke?: ColorName;
-    "stroke-width"?: string;
+    color: ColorName;
+    /** The width of a line; without it the path is filled. */
+    width?: string;
   }
 
   /** A titled box of the drawing. */
@@ -191,14 +202,21 @@ declare global {
   /** A block or a panel that can tell what it is for. */
   type TipId = BlockId | "themes";
 
-  /** What live-tips.js hands to draw.js and play.js. */
-  interface Tips {
+  /** What page.js gives to every script below it. */
+  interface PageTools {
     /** Any element of the page by its id; an error when it is missing. */
     element: (id: PageId | Place | `go-${ArrowId}`) => Element;
     /** The same for an element beside the drawing. */
     byId: (id: PageId) => HTMLElement;
-    wireTip: (block: { id: TipId; title: string }) => void;
     put: (parent: Element, name: string, content?: string) => HTMLElement;
+    /** The value of a color for an attribute or a style. */
+    paint: (color: ColorName) => string;
+    clamp: (value: number, least: number, most: number) => number;
+  }
+
+  /** What live-tips.js gives to play.js. */
+  interface Tips {
+    wireTip: (block: { id: TipId; title: string }) => void;
   }
 
   /** The attributes that the drawing uses. */
@@ -249,8 +267,9 @@ declare global {
     pointAt: (way: readonly Point[], position: number) => Point;
   }
 
-  // The shared globals of the page: every data file fills one, live-tips.js fills TIPS, draw.js fills DRAW.
-  var COLORS: Palette;
+  // The shared globals of the page: every file but play.js fills one.
+  var PAGE: PageTools;
+  var RULES: Rules;
   var STORY: Story;
   var STEPS: Step[];
   var NOTES: { tips: Record<TipId, Tip> };

@@ -61,7 +61,14 @@ const MUTANTS: readonly Mutant[] = [
     "both.some((one) => one === card.dataset.by)",
     "false",
   ],
-  ["the ink is not shared", "content", "play.js", "INK = globalThis.COLORS.ink", "INK = undefined"],
+  [
+    "the words lose their ink",
+    "content",
+    "play.js",
+    'toneColor(step, "ink")',
+    'toneColor(step, "red")',
+  ],
+  ["a color has no variable", "content", "page.js", "`var(--", "`(--"],
   ["a tip drops the program line", "tips", "live-tips.js", '["A program checks", program],', ""],
   [
     "a tip stays after the mouse left",

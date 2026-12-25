@@ -21,7 +21,7 @@ Every work window gets a `/goal`: 3–6 checkable items, proof in the answer, an
 ## Acceptance and review
 
 - Acceptance is done by someone who didn't write the code: against the criteria, with a run.
-- Then two reviews: a model from another vendor and another strong model that isn't the author. Acceptance doesn't replace them.
+- Then two reviews; who does them — [roles.md](roles.md). Acceptance doesn't replace them.
 - The score is out of 1000. Before the work, split the 1000 across criteria. Every point taken off comes with proof.
 - 950 or above — merge. 900–949 — refine. Below 900 — redo.
 - No more than two rounds. Second round failed — don't merge: cut the work or redo the plan, then start the review over. Nits that don't block a PASS go into a task.

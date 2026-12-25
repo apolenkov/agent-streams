@@ -5,7 +5,8 @@
   const { blocks } = globalThis.STORY;
   const steps = globalThis.STEPS;
   const { HARNESSES } = globalThis.LOOKS;
-  const { element, byId, put, wireTip } = globalThis.TIPS;
+  const { element, byId, put, paint, clamp } = globalThis.PAGE;
+  const { wireTip } = globalThis.TIPS;
   const {
     badges,
     ball,
@@ -24,11 +25,6 @@
     WIDTH,
     wrap,
   } = globalThis.DRAW;
-  const INK = globalThis.COLORS.ink;
-  const RED = globalThis.COLORS.red;
-  const GREEN = globalThis.COLORS.green;
-  const BROWN = globalThis.COLORS.brown;
-  const AMBER = globalThis.COLORS.amber;
   // Slow by default: a step has to be read. Milliseconds.
   const SLOW = { name: "Speed: slow", rest: 5000, base: 1800, perPoint: 22, most: 10_000 };
   const USUAL = { name: "Speed: usual", rest: 3200, base: 1000, perPoint: 11, most: 5500 };
@@ -37,18 +33,18 @@
    * The color of a step's words and its ball: red for a mistake, green for success, and the
    * plain color otherwise. A badge takes its color from the state, not from the tone.
    * @param {Step} step
-   * @param {string} plain
+   * @param {ColorName} plain
    * @returns {string}
    */
   const toneColor = ({ tone }, plain) => {
-    if (tone === undefined) return plain;
-    return tone === "bad" ? RED : GREEN;
+    if (tone === undefined) return paint(plain);
+    return paint(tone === "bad" ? "red" : "ok");
   };
   /** @param {string} state @returns {string} */
   const stateColor = (state) => {
-    if (/error|fix/u.test(state)) return RED;
-    if (/wait|swap/u.test(state)) return BROWN;
-    return /working|logging/u.test(state) ? INK : GREEN;
+    if (/error|fix/u.test(state)) return paint("red");
+    if (/wait|swap/u.test(state)) return paint("brown");
+    return /working|logging/u.test(state) ? paint("ink") : paint("ok");
   };
 
   const LETTER = 8.6;
@@ -70,7 +66,7 @@
   /** @param {Step} step @param {number} age */
   const message = (step, age) => {
     const [who, what] = step.says;
-    const color = toneColor(step, INK);
+    const color = toneColor(step, "ink");
     const fade = { class: age === 0 ? "fresh" : "", opacity: FADES[age], color };
     const line = shape("g", messages, fade);
     shape(`rect.card 176 ${ROWS[age]} 568 38`, line, { rx: "10" });
@@ -112,14 +108,14 @@
     if (!show.playing || top > innerHeight / 2 || bottom < innerHeight / 2) return;
     const { y: from, height: whole } = svg.viewBox.baseVal;
     const seen = top + ((y - from) / whole) * height;
-    globalThis.scrollBy(0, (seen - Math.max(SIGHT, Math.min(innerHeight - SIGHT, seen))) * share);
+    globalThis.scrollBy(0, (seen - clamp(seen, SIGHT, innerHeight - SIGHT)) * share);
   };
   /** On a narrow screen the scheme scrolls after the ball. @param {Point} at @param {number} share */
   const follow = ([x, y], share) => {
     const room = wrap.scrollWidth - wrap.clientWidth;
     if (room <= 0) return;
     const wanted = (x / WIDTH) * wrap.scrollWidth - wrap.clientWidth / 2;
-    wrap.scrollLeft += (Math.max(0, Math.min(room, wanted)) - wrap.scrollLeft) * share;
+    wrap.scrollLeft += (clamp(wanted, 0, room) - wrap.scrollLeft) * share;
     followDown(y, share);
   };
 
@@ -166,7 +162,7 @@
       );
     });
     byId("now").className = `now ${step.tone ?? ""}`;
-    ball.setAttribute("fill", toneColor(step, AMBER));
+    ball.setAttribute("fill", toneColor(step, "amber"));
   };
   /** @param {Step} step */
   const light = (step) => {
@@ -199,7 +195,7 @@
     const seen = { lit: false };
     /** @param {number} now */
     const draw = (now) => {
-      const share = Math.max(0, Math.min(1, (now - began) / duration));
+      const share = clamp((now - began) / duration, 0, 1);
       const position = ((1 - Math.cos(Math.PI * share)) / 2) * (way.length - 1);
       placeBall((behind) => pointAt(way, position - behind));
       show.ball = pointAt(way, position);

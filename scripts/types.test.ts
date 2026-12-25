@@ -6,7 +6,8 @@ import { test } from "node:test";
 
 import ts from "typescript";
 
-const ROOT = join(import.meta.dirname, "..");
+import { read, ROOT } from "./files.ts";
+
 const SCHEME = join(ROOT, "scheme");
 
 const { config } = ts.readConfigFile(join(ROOT, "tsconfig.scheme.json"), (path) =>
@@ -22,10 +23,10 @@ const parsed = new Map<string, ts.SourceFile | undefined>();
 /** The messages of the type check when this text stands in place of one script. */
 function typeErrors(spoiledFile = "", text = ""): string[] {
   const host = ts.createCompilerHost(options);
-  const read = host.getSourceFile.bind(host);
+  const parse = host.getSourceFile.bind(host);
   host.getSourceFile = (name, languageVersion) => {
     if (name === spoiledFile) return ts.createSourceFile(name, text, languageVersion);
-    if (!parsed.has(name)) parsed.set(name, read(name, languageVersion));
+    if (!parsed.has(name)) parsed.set(name, parse(name, languageVersion));
     return parsed.get(name);
   };
   const program = ts.createProgram({ rootNames: fileNames, options, host });
@@ -37,7 +38,8 @@ function typeErrors(spoiledFile = "", text = ""): string[] {
 type Typo = readonly [file: string, right: string, wrong: string];
 
 const TYPOS: readonly Typo[] = [
-  ["colors.js", "ochre:", "ocher:"],
+  ["page.js", "found === null", "fuond === null"],
+  ["rules.js", "phoneQuiet:", "phoneQuite:"],
   ["story.js", 'title: "You"', 'titel: "You"'],
   ["story.js", 'id: "phone"', 'id: "phoen"'],
   ["story.js", "stages: [", "staegs: ["],
@@ -47,9 +49,10 @@ const TYPOS: readonly Typo[] = [
   ["steps.js", "errands:", "erands:"],
   ["steps.js", '"plan-opus"', '"plan-opsu"'],
   ["steps.js", 'tone: "bad"', 'tone: "bda"'],
+  ["steps.js", "RULES.writers", "RULES.writes"],
   ["notes.js", "program:", "progam:"],
   ["notes.js", " dis: {", " dsi: {"],
-  ["looks.js", 'fill: "violet"', 'fill: "voilet"'],
+  ["looks.js", 'color: "violet"', 'color: "voilet"'],
   ["updates.js", "lines:", "lins:"],
   ["live-tips.js", "tips[id].why", "tips[id].whi"],
   ["draw.js", "guard, soon }", "gaurd, soon }"],
@@ -71,7 +74,7 @@ test("the type check reads every script of scheme/ and finds nothing wrong", () 
 for (const [file, right, wrong] of TYPOS) {
   test(`the type check catches ${wrong} in ${file}`, () => {
     const path = join(SCHEME, file);
-    const source = ts.sys.readFile(path) ?? "";
+    const source = read(join("scheme", file));
     assert.ok(source.includes(right), `${right} is not in ${file}`);
     assert.notDeepEqual(typeErrors(path, source.replace(right, wrong)), []);
   });

@@ -1,14 +1,15 @@
 // A small stand-in for the browser: enough of the DOM to run scheme/live.html in Node without packages.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInThisContext } from "node:vm";
 
 import { type FakeElement, fakeElement } from "./fake-element.ts";
+import { read, ROOT } from "./files.ts";
 
-export const PAGE = join(import.meta.dirname, "..", "scheme");
-const HTML = readFileSync(join(PAGE, "live.html"), "utf8");
+/** The folder of the page, from the root. */
+export const SCHEME = "scheme";
+const HTML = read(join(SCHEME, "live.html"));
 /** The scripts in the order of the page. */
 export const SCRIPTS = [...HTML.matchAll(/<script src="(?<name>[^"]+)"/gu)].map(
   ({ groups }) => groups?.name ?? "",
@@ -151,14 +152,15 @@ function fakeDocument(body: FakeElement): Readonly<Record<string, unknown>> {
 }
 
 /** What the scripts of the page share: empty before the first of them runs. */
-const SHARED = ["COLORS", "STORY", "STEPS", "LOOKS", "NOTES", "UPDATES", "TIPS", "DRAW"];
+const SHARED = ["PAGE", "RULES", "STORY", "STEPS", "LOOKS", "NOTES", "UPDATES", "TIPS", "DRAW"];
 
 function runScripts(order: readonly string[], change: Change | undefined): void {
   for (const name of order) {
-    const file = join(PAGE, name);
-    const source = readFileSync(file, "utf8");
+    const file = join(SCHEME, name);
+    const source = read(file);
     // A real script runs under its address, so that the coverage of the tests sees it; a spoiled one does not.
-    if (change === undefined) runInThisContext(source, { filename: pathToFileURL(file).href });
+    if (change === undefined)
+      runInThisContext(source, { filename: pathToFileURL(join(ROOT, file)).href });
     else runInThisContext(change(name, source));
   }
 }

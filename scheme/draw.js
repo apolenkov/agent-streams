@@ -4,9 +4,9 @@
 {
   const { blocks, arrows, labels, windows } = globalThis.STORY;
   const { SIGNS } = globalThis.LOOKS;
-  const { element, byId, put } = globalThis.TIPS;
-  const COLORS = globalThis.COLORS;
-  const HEADS = { path: COLORS.ink, err: COLORS.red, msg: COLORS.grey, gain: COLORS.green };
+  const { element, byId, put, paint, clamp } = globalThis.PAGE;
+  /** @type {Record<ArrowKind, ColorName>} */
+  const HEADS = { path: "ink", err: "red", msg: "msg", gain: "ok" };
   /** The width of the drawing and the distance between two points of the way of the ball. */
   const WIDTH = 1600;
   const STRIDE = 4;
@@ -42,16 +42,15 @@
   // The drawing from the back to the front: panels, arrows, the ball, blocks, badges and messages.
   const HEAD = { markerWidth: "14", markerHeight: "12", refX: "11", refY: "6", orient: "auto" };
   const defs = shape("defs", svg);
-  Object.entries(HEADS).forEach(([kind, fill]) => {
+  Object.entries(HEADS).forEach(([kind, color]) => {
     const head = { ...HEAD, id: `head-${kind}`, markerUnits: "userSpaceOnUse" };
-    shape("path", shape("marker", defs, head), { d: "M0 0 14 6 0 12z", fill });
+    shape("path", shape("marker", defs, head), { d: "M0 0 14 6 0 12z", fill: paint(color) });
   });
-  /** The color by its name; "none" and no color at all stay as they are. @param {SignPath["fill"]} name */
-  const paint = (name) => (name === undefined || name === "none" ? name : COLORS[name]);
   Object.entries(SIGNS).forEach(([kind, paths]) => {
     const sign = shape("symbol", defs, { id: `sign-${kind}`, viewBox: "0 0 32 32" });
-    paths.forEach((path) => {
-      shape("path", sign, { ...path, fill: paint(path.fill), stroke: paint(path.stroke) });
+    paths.forEach(({ color, width, d }) => {
+      const line = { fill: "none", stroke: paint(color), "stroke-width": width };
+      shape("path", sign, { d, ...(width === undefined ? { fill: paint(color) } : line) });
     });
   });
 
@@ -137,7 +136,7 @@
     if (place === undefined) throw new Error(`no place for the window ${name}`);
     const chip = shape("g", element("themes"), { transform: `translate(${place})` });
     shape("rect.chip 0 0 212 32", chip, { rx: "16" });
-    shape("circle", chip, { cx: "18", cy: "16", r: "7", fill: COLORS[color] });
+    shape("circle", chip, { cx: "18", cy: "16", r: "7", fill: paint(color) });
     const words = shape("text.chipname 32 22", chip, { text: `${name} · ` });
     return { own, word: shape("tspan", words, { text: "shown here" }) };
   });
@@ -246,7 +245,7 @@
   };
   /** @param {readonly Point[]} way @param {number} position @returns {Point} */
   const pointAt = (way, position) => {
-    const inside = Math.max(0, Math.min(way.length - 1, position));
+    const inside = clamp(position, 0, way.length - 1);
     const [x1, y1] = pointOf(way, Math.floor(inside));
     const [x2, y2] = pointOf(way, Math.ceil(inside));
     const share = inside % 1;
@@ -259,7 +258,7 @@
   if (!calm) {
     ERRANDS.forEach((errand) => {
       const [arrow, begin] = errand.split(" ");
-      const dot = shape("circle", errands, { r: "7", fill: COLORS.amber });
+      const dot = shape("circle", errands, { r: "7", fill: paint("amber") });
       const ease = { keyTimes: "0;1", keySplines: ".45 0 .55 1" };
       const motion = shape("animateMotion", dot, { ...PACE, ...ease, begin });
       shape("mpath", motion, { href: `#go-${arrow}` });

@@ -1,26 +1,8 @@
 // The tips of the blocks: what a block is for, who does it, what comes out and what checks it.
 {
+  const { element, byId, put } = globalThis.PAGE;
   const { tips } = globalThis.NOTES;
-  /**
-   * An element that live.html or draw.js puts on the page: without it nothing can be drawn.
-   * @type {Tips["element"]}
-   */
-  const element = (id) => {
-    const found = document.querySelector(`#${id}`);
-    if (found === null) throw new Error(`no element ${id}`);
-    return found;
-  };
-  /** An element of live.html beside the drawing. @type {Tips["byId"]} */
-  const byId = (id) => /** @type {HTMLElement} */ (element(id));
   const tip = byId("tip");
-  /** Adds a child element with this tag and text to a parent, and returns it. @type {Tips["put"]} */
-  const put = (parent, name, content = "") => {
-    const child = document.createElement(name);
-    child.textContent = content;
-    parent.append(child);
-    return child;
-  };
-
   const hide = () => {
     tip.hidden = true;
   };
@@ -87,5 +69,5 @@
     const target = /** @type {Element} */ (event.target);
     if (target.closest(".tipped, #tip") === null) hide();
   });
-  globalThis.TIPS = { element, byId, put, wireTip };
+  globalThis.TIPS = { wireTip };
 }

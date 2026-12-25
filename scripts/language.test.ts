@@ -1,11 +1,11 @@
 // This repository is open and written in English. Cyrillic may live only in the files of the allow list below.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { test } from "node:test";
 
-const ROOT = join(import.meta.dirname, "..");
+import { read, ROOT } from "./files.ts";
 
 // Paths where Cyrillic is allowed; one line with the reason for each.
 const ALLOWED = new Map<string, string>([
@@ -67,8 +67,6 @@ const scan = (files: readonly string[], textOf: TextOf, allowed: Allowed): strin
     ...unused,
   ];
 };
-
-const read: TextOf = (file) => readFileSync(join(ROOT, file), "utf8");
 
 test("no Cyrillic in the tracked files outside the allow list", () => {
   const bad = scan(tracked(), read, ALLOWED);

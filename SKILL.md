@@ -9,15 +9,15 @@ A stream is one topic: its own window, its own lead session, its own state file.
 
 ## Roles
 
-| Role                                                                                  | What it does                                                                         | What it doesn't do                     |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------- |
-| Owner, the human the work is for                                                      | sets the goal and priorities, does what an agent physically cannot                   | doesn't relay messages between windows |
-| Dispatcher, one                                                                       | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code, merges nothing         |
-| Mechanic                                                                              | changes the rules based on retro results                                             | takes no tasks from topics             |
-| Lead session of a stream                                                              | drives a topic to the end: plan, work, merge, cleanup                                | doesn't take on someone else's work    |
-| Worker                                                                                | one assignment from a brief                                                          | doesn't widen the scope, doesn't merge |
-| Reviewers, two: a strong model that isn't the author, and a model from another vendor | check and score; both are required                                                   | don't edit someone else's work         |
-| Watchdog                                                                              | notices when someone is stuck                                                        | makes no decisions                     |
+| Role                             | What it does                                                                         | What it doesn't do                     |
+| -------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------- |
+| Owner, the human the work is for | sets the goal and priorities, does what an agent physically cannot                   | doesn't relay messages between windows |
+| Dispatcher, one                  | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code, merges nothing         |
+| Mechanic                         | changes the rules based on retro results                                             | takes no tasks from topics             |
+| Lead session of a stream         | drives a topic to the end: plan, work, merge, cleanup                                | doesn't take on someone else's work    |
+| Worker                           | one assignment from a brief                                                          | doesn't widen the scope, doesn't merge |
+| Reviewers, two                   | check and score; both are required                                                   | don't edit someone else's work         |
+| Watchdog                         | notices when someone is stuck                                                        | makes no decisions                     |
 
 You need a dispatcher, a mechanic and a watchdog with several streams. With one stream, the owner plays these roles.
 
@@ -27,7 +27,7 @@ Which model to take for a role — [roles.md](roles.md).
 
 ## Startup
 
-1. Assign a repository to each topic. A repository belongs to one stream: only that stream's lead session writes to the main branch.
+1. Assign a repository to each topic. A repository belongs to one stream.
 2. Create a stream file from the [template](templates/stream.md). All stream files live in one folder outside the repository. Record temporary prohibitions in the stream file, under “Not doing now”.
 3. Open a window with a strong model.
 4. Set the [window goal](rules.md). First message: “You are the lead session of this stream. Read the streams skill and your file, and see the stream through to the end.”

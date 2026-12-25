@@ -1,15 +1,19 @@
 // Runs the real scripts of scheme/ in the stand-in browser: the page draws, plays and answers the reader.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
 
-import { close, open, PAGE, SCRIPTS } from "./page.ts";
+import type { FakeElement } from "./fake-element.ts";
+import { read, ROOT } from "./files.ts";
+import { close, open, SCHEME, SCRIPTS } from "./page.ts";
 import { checks } from "./page-checks.ts";
+
+const readScheme = (name: string): string => read(join(SCHEME, name));
 
 /** live.css in two parts: the inside of :root and everything after it. */
 function readCss(): { root: string; rest: string } {
-  const css = readFileSync(join(PAGE, "live.css"), "utf8");
+  const css = readScheme("live.css");
   const { groups } = /:root\s*\{(?<root>[^}]*)\}(?<rest>[\s\S]*)/u.exec(css) ?? {};
   assert.ok(groups, "live.css has no :root");
   return { root: groups.root ?? "", rest: groups.rest ?? "" };
@@ -18,39 +22,57 @@ function readCss(): { root: string; rest: string } {
 afterEach(close);
 
 test("the page asks only for files that exist", () => {
-  for (const name of [...SCRIPTS, "live.css"]) assert.ok(existsSync(join(PAGE, name)), name);
+  for (const name of [...SCRIPTS, "live.css"])
+    assert.ok(existsSync(join(ROOT, SCHEME, name)), name);
 });
 
-test("the colors in the CSS agree with the palette in colors.js", () => {
-  open();
-  const vars = Object.fromEntries(
-    [...readCss().root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]+);/gu)].map(([, name = "", hex]) => [
-      name,
-      hex,
-    ]),
-  );
-  const { COLORS } = globalThis;
-  assert.equal(vars.ink, COLORS.ink);
-  assert.equal(vars.red, COLORS.red);
-  assert.equal(vars.blue, COLORS.blue);
-  assert.equal(vars.ok, COLORS.green);
-  assert.equal(vars.amber, COLORS.amber);
-  assert.equal(vars.msg, COLORS.grey);
-});
+const COLOR = /#[0-9a-fA-F]{3,8}\b|rgba?\(/u;
 
-test("live.css keeps every color in :root, and every variable used", () => {
+/** The variables that a text reads. */
+const variablesOf = (text: string): string[] =>
+  [...text.matchAll(/var\(--(?<name>[a-z-]+)\)/gu)].map(({ groups }) => groups?.name ?? "");
+
+/** The variables that the scripts put on the page over the whole show. */
+function paintedVariables(): string[] {
+  const page = open();
+  const painted = (element: FakeElement): string =>
+    [...Object.values(element.attributes), element.style.color ?? ""].join(" ");
+  return page.steps.flatMap(() => {
+    page.find("next").emit("click");
+    page.run();
+    return page.body.all().flatMap((element) => variablesOf(painted(element)));
+  });
+}
+
+test("live.css is the only place with colors, and every variable is used", () => {
   const { root, rest } = readCss();
-  assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/u.test(rest), false, "a color outside :root");
-  for (const [, name = ""] of root.matchAll(/--([a-z-]+):/gu)) {
-    assert.ok(rest.includes(`var(--${name})`), `--${name} is declared but nobody reads it`);
+  assert.doesNotMatch(rest, COLOR, "a color outside :root");
+  for (const name of [...SCRIPTS, "live.html"]) assert.doesNotMatch(readScheme(name), COLOR, name);
+  const declared = [...root.matchAll(/--(?<name>[a-z-]+):/gu)].map(({ groups }) => groups?.name);
+  const used = new Set([...variablesOf(rest), ...paintedVariables()]);
+  // x and y are the place of a tip: live-tips.js sets them.
+  assert.deepEqual([...used].toSorted(), [...declared, "x", "y"].toSorted());
+});
+
+test("a text of rules.js is written in no other file", () => {
+  open();
+  const texts = Object.values(globalThis.RULES).flatMap((text: string | object) =>
+    typeof text === "string" ? [text] : Object.values(text).map(String),
+  );
+  assert.ok(texts.length > 0);
+  for (const name of SCRIPTS.filter((script) => script !== "rules.js")) {
+    const source = readScheme(name);
+    assert.deepEqual(
+      texts.filter((text) => source.includes(text)),
+      [],
+      name,
+    );
   }
 });
 
-const readScript = (name: string): string => readFileSync(join(PAGE, name), "utf8");
-
 /** The shared names a script fills and the ones it reads. */
 function globalsOf(name: string): { fills: string[]; reads: string[] } {
-  const uses = [...readScript(name).matchAll(/globalThis\.(?<shared>[A-Z]+)(?<fill> = )?/gu)];
+  const uses = [...readScheme(name).matchAll(/globalThis\.(?<shared>[A-Z]+)(?<fill> = )?/gu)];
   const names = (filled: boolean): string[] =>
     uses
       .filter(({ groups }) => (groups?.fill !== undefined) === filled)
@@ -76,13 +98,16 @@ test("every script of the page reads only what the scripts above it fill", () =>
   assert.deepEqual(readTooEarly(late), ["draw.js: STORY", "play.js: STORY"]);
 });
 
-const DATA_FILES = ["colors.js", "looks.js", "notes.js", "steps.js", "story.js", "updates.js"];
+const DATA_FILES = ["looks.js", "notes.js", "steps.js", "story.js", "updates.js"];
 
-test("the data files read no other file, so they may stand in any order", () => {
-  for (const name of DATA_FILES) assert.deepEqual(globalsOf(name).reads, [], name);
-  const code = SCRIPTS.filter((name) => !DATA_FILES.includes(name));
-  const order = [...DATA_FILES.toReversed(), ...code];
-  assert.equal(order.length, SCRIPTS.length);
+test("the data files read only rules.js, so below it they may stand in any order", () => {
+  for (const name of DATA_FILES) {
+    const other = globalsOf(name).reads.filter((shared) => shared !== "RULES");
+    assert.deepEqual(other, [], name);
+  }
+  const code = SCRIPTS.filter((name) => !DATA_FILES.includes(name) && name !== "rules.js");
+  const order = ["rules.js", ...DATA_FILES.toReversed(), ...code];
+  assert.deepEqual(order.toSorted(), SCRIPTS.toSorted());
   assert.doesNotThrow(() => {
     checks.data(open({ order }));
     checks.content(open({ order }));

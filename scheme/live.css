@@ -1,6 +1,6 @@
 :root {
-  /* A hand-copied echo of the palette in scheme/colors.js: CSS cannot read a script.
-     test/scheme.test.ts checks that the two agree and that this is the only place with colors. */
+  /* The only place with colors: the scripts name a variable of this list, and scheme.test.ts checks
+     that no other file holds a color and that every variable is used. */
   --ink: #233645;
   --red: #d6102a;
   --blue: #2f6f9f;
@@ -9,7 +9,10 @@
   --ok: #2e7d5b;
   --amber: #e0a100;
   --msg: #8496a1;
-  /* the shades the palette does not name, in one place all the same */
+  --brown: #8a5a00; /* waiting */
+  --violet: #6b4fa0; /* the second opinion sign */
+  --ochre: #a85f00; /* the helper sign */
+  --slate: #75858f; /* the low-priority themes */
   --paper: #fff; /* backgrounds, white strokes and text */
   --link: #1d5a88;
   --edge: #9fb0bb; /* box outline, and the mark of what is rolling out */
