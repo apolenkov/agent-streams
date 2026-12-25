@@ -15,6 +15,8 @@ const ADDRESS = pathToFileURL(join(ROOT, SCHEME, "live.html")).href;
 /** Not in Git: the run on GitHub keeps the pictures for a week. */
 const PICTURES = join(ROOT, "screenshots");
 const WIDTHS = [1440, 360];
+/** Narrower than this the reader holds a phone: a finger instead of a mouse. */
+const PHONE = 760;
 
 const shared: { browser?: Browser } = {};
 
@@ -35,7 +37,14 @@ interface Opened {
 
 async function openPage(width: number, reducedMotion: "reduce" | "no-preference"): Promise<Opened> {
   assert.ok(shared.browser, "Chrome did not start");
-  const page = await shared.browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
+  const phone = width < PHONE;
+  const viewport = { width, height: 900 };
+  const page = await shared.browser.newPage({
+    viewport,
+    reducedMotion,
+    hasTouch: phone,
+    isMobile: phone,
+  });
   const problems: string[] = [];
   page.on("console", (message) => {
     if (["error", "warning"].includes(message.type())) problems.push(message.text());
@@ -47,11 +56,10 @@ async function openPage(width: number, reducedMotion: "reduce" | "no-preference"
 }
 
 /** By how many pixels the page is wider than the window. */
-const sideways = (page: Page): Promise<number> =>
-  page.evaluate(() => {
-    const { scrollWidth, clientWidth } = document.documentElement;
-    return scrollWidth - clientWidth;
-  });
+async function sideways(page: Page): Promise<number> {
+  const taken = await page.evaluate(() => document.documentElement.scrollWidth);
+  return taken - (page.viewportSize()?.width ?? 0);
+}
 
 /** Drawn elements whose color is not the one their variable names. */
 const wrongColors = (page: Page): Promise<string[]> =>
@@ -85,7 +93,9 @@ for (const width of WIDTHS) {
     const { page, problems } = await openPage(width, "no-preference");
     await page.locator("#next").click();
     await page.locator("#phone.on").waitFor();
-    await page.locator("#you").click();
+    const block = page.locator("#you");
+    await (width < PHONE ? block.tap() : block.click());
+    await page.locator("#tip").waitFor();
     const tip = await page.locator("#tip").boundingBox();
     assert.ok(tip, "the tip did not open");
     assert.ok(
@@ -101,7 +111,8 @@ for (const width of WIDTHS) {
 test("the checks above notice a wide page, a wrong color and an error", async () => {
   const { page, problems } = await openPage(360, "reduce");
   await page.evaluate(() => {
-    document.body.appendChild(document.createElement("div")).style.width = "2000px";
+    document.body.appendChild(document.createElement("div")).style.cssText =
+      "width: 2000px; height: 1px";
     document.querySelector("#scheme [fill]")?.setAttribute("fill", "var(--no-such-color)");
     console.error("spoiled on purpose");
   });
