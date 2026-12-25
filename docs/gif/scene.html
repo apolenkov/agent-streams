@@ -153,7 +153,7 @@
         flex-direction: column;
         justify-content: center;
         gap: 12px;
-        flex: 1;
+        flex: 1.25;
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 12px;
@@ -168,6 +168,7 @@
         font-size: 88px;
         font-weight: 800;
         line-height: 1;
+        white-space: nowrap;
       }
       .bignum small {
         font-size: 34px;
@@ -299,7 +300,7 @@
             <h3>Что видно в любой момент</h3>
             <div class="ln show now"><span class="hl">сделано</span> <span class="note">— принято не автором, карточка закрыта</span></div>
             <div class="ln show now"><span class="hl">в работе</span> <span class="note">— в каком потоке и на каком шаге</span></div>
-            <div class="ln show now"><span class="hl">ждёт тебя</span> <span class="note">— зависло и всплывёт само</span></div>
+            <div class="ln show now"><span class="hl">ждёт тебя</span> <span class="note">— видно, что нужно и до какого часа</span></div>
             <div class="ln small note show now">всё это записано в файле темы, а не в переписке</div>
           </div>
           <div class="panel tall">
@@ -349,7 +350,7 @@
         <div class="cols">
           <div class="stats">
             <div class="kicker show now">Перед слиянием работу проверяют</div>
-            <div class="bignum show now">×2 <small>независимых ревью</small></div>
+            <div class="bignum show now">2 <small>независимых ревью</small></div>
             <div class="sub show now">модели разных компаний</div>
           </div>
           <div class="panel tall">
@@ -373,14 +374,13 @@
             <h3>Что остаётся после потока</h3>
             <ul class="files">
               <li class="show now"><b>карточка темы</b> <span>· закрыта, срок соблюдён</span></li>
-              <li class="show"><b>ветки и рабочая копия</b> <span>· убраны</span></li>
-              <li class="show"><b>квитанции двух ревью</b> <span>· с оценками</span></li>
-              <li class="show"><b>разбор потока</b> <span>· что улучшить в следующий раз</span></li>
+              <li class="show now"><b>ветки и рабочая копия</b> <span>· убраны</span></li>
+              <li class="show now"><b>оценки двух ревью</b> <span>· из 1000</span></li>
+              <li class="show now"><b>разбор потока</b> <span>· что улучшить в следующий раз</span></li>
             </ul>
           </div>
         </div>
-        <div class="ok show">ни одно поручение не потеряно</div>
-        <div class="fine show">больше потоков — больше дел без потерь</div>
+        <div class="ok show now">ни одно поручение не потеряно</div>
       </section>
     </main>
     <footer id="dots"><i></i><i></i><i></i><i></i></footer>

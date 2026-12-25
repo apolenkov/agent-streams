@@ -3,14 +3,30 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { afterEach, test } = require("node:test");
 const checks = require("./checks.js");
-const { open, close, SCRIPTS, SCHEME } = require("./page.js");
+const { open, close, SCRIPTS, PAGE } = require("./page.js");
 
 afterEach(close);
 
 test("the page asks only for files that exist", () => {
   [...SCRIPTS, "live.css"].forEach((name) =>
-    assert.ok(fs.existsSync(path.join(SCHEME, name)), name),
+    assert.ok(fs.existsSync(path.join(PAGE, name)), name),
   );
+});
+
+test("the colours in the CSS agree with the palette in colors.js", () => {
+  open();
+  const css = fs.readFileSync(path.join(PAGE, "live.css"), "utf8");
+  const [, root] = /:root\s*\{([^}]*)\}/.exec(css);
+  const vars = Object.fromEntries(
+    [...root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]+);/g)].map(([, name, hex]) => [name, hex]),
+  );
+  const { COLORS } = globalThis;
+  assert.equal(vars.ink, COLORS.ink);
+  assert.equal(vars.red, COLORS.red);
+  assert.equal(vars.blue, COLORS.blue);
+  assert.equal(vars.ok, COLORS.green);
+  assert.equal(vars.amber, COLORS.amber);
+  assert.equal(vars.msg, COLORS.grey);
 });
 
 test("steps, arrows, blocks and tips agree with each other", () => checks.data(open()));

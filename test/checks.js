@@ -79,7 +79,7 @@ const content = (page) => {
     assert.equal(page.find("feed").children[0].textContent, `${who}: ${what}`);
   };
   shows(steps[0]);
-  assert.equal(page.find("feed").children[0].children[0].style.color, "#233645");
+  assert.equal(page.find("feed").children[0].children[0].style.color, globalThis.COLORS.ink);
   assert.deepEqual(lit(page), []);
   stepForward(page, 1);
   shows(steps[1]);

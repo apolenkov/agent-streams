@@ -214,13 +214,13 @@ globalThis.STORY = {
     { id: "oops", at: "1146 486", text: "ошибка", kind: "r" },
     { id: "done", at: "970 845", text: "готово: ссылка и что смотреть" },
   ],
-  // The windows of the themes; the colour is the priority: dark high, blue middle, grey low.
+  // The windows of the themes; the colour of COLORS is the priority: ink high, blue middle, slate low.
   // stages change with the story; the theme without stages is the task on the scheme.
   windows: [
-    { name: "Тема А", color: "#233645", stages: ["план", "работа", "ревью", "готово"] },
-    { name: "Тема Б", color: "#233645" },
-    { name: "Тема В", color: "#2f6f9f", stages: ["работа", "ревью", "все тесты"] },
-    { name: "Тема Г", color: "#75858f", stages: ["в очереди", "все тесты"] },
-    { name: "Тема Д", color: "#75858f", stages: ["поиск", "план"] },
+    { name: "Тема А", color: COLORS.ink, stages: ["план", "работа", "ревью", "готово"] },
+    { name: "Тема Б", color: COLORS.ink },
+    { name: "Тема В", color: COLORS.blue, stages: ["работа", "ревью", "все тесты"] },
+    { name: "Тема Г", color: COLORS.slate, stages: ["в очереди", "все тесты"] },
+    { name: "Тема Д", color: COLORS.slate, stages: ["поиск", "план"] },
   ],
 };

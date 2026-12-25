@@ -1,4 +1,6 @@
 :root {
+  /* A hand-copied echo of the palette in scheme/colors.js: CSS cannot read a script.
+     test/scheme.test.js checks that the two agree. */
   --ink: #233645;
   --red: #d6102a;
   --blue: #2f6f9f;
@@ -7,6 +9,7 @@
   --panel: #eef2f5;
   --ok: #2e7d5b;
   --amber: #e0a100;
+  --msg: #8496a1;
 }
 * {
   box-sizing: border-box;
@@ -171,7 +174,7 @@ svg {
 }
 .msg {
   fill: none;
-  stroke: #8496a1;
+  stroke: var(--msg);
   stroke-width: 3;
   stroke-dasharray: 3 7;
 }
@@ -407,7 +410,7 @@ svg {
 .legend .talk {
   height: 0;
   border: 0;
-  border-top: 3px dotted #8496a1;
+  border-top: 3px dotted var(--msg);
   border-radius: 0;
 }
 .legend .later {

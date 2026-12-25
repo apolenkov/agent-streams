@@ -1,10 +1,10 @@
 // The signs of the scheme: who does the work of a block, in form, colour and words.
 {
-  const INK = "#233645";
-  const BLUE = "#2f6f9f";
-  const VIOLET = "#6b4fa0";
-  const OCHRE = "#a85f00";
-  const WHITE = "#fff";
+  const INK = COLORS.ink;
+  const BLUE = COLORS.blue;
+  const VIOLET = COLORS.violet;
+  const OCHRE = COLORS.ochre;
+  const WHITE = COLORS.white;
   // A sign of every kind of harness: the form differs as well as the colour.
   const thick = { fill: "none", stroke: WHITE, "stroke-width": "3" };
   const SIGNS = {
