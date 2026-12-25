@@ -12,8 +12,8 @@ const MUTANTS = [
     "a tip says nothing",
     "data",
     "notes.js",
-    'why: "Правило действует',
-    'why: "", old: "Правило действует',
+    'why: "A rule acts',
+    'why: "", old: "A rule acts',
   ],
   ["a window is not drawn", "data", "live.js", "windows.map(", "windows.slice(1).map("],
   [
@@ -51,7 +51,7 @@ const MUTANTS = [
   ["a bad step is not red", "content", "live.js", '"bad" ? "onbad" : "on"', '"bad" ? "on" : "on"'],
   ["the doer is not lit", "content", "live.js", "both.includes(card.dataset.by)", "false"],
   ["the ink is not shared", "content", "looks.js", "HARNESSES, INK }", "HARNESSES }"],
-  ["a tip drops the program line", "tips", "live-tips.js", '["Проверяет программа", program],', ""],
+  ["a tip drops the program line", "tips", "live-tips.js", '["A program checks", program],', ""],
   [
     "a tip stays after the mouse left",
     "tips",
