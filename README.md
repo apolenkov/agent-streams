@@ -1,6 +1,6 @@
 # Agent streams
 
-![Cover: “Many jobs at once, none lost” — on screen the statuses done, in progress, needs you, and next to them a “without streams” list; then “One topic, one window, one lead session”, three topics side by side; then “The path of one task”: plan, work, acceptance, two independent reviews, “mistakes are fixed before merge”; finally “All done, and you can see it”: card closed, branches cleaned up, review receipts filed](docs/gif/overview.gif)
+![Four frames: many jobs at once, none lost (done, in progress, needs you); one topic, one window, one lead session; acceptance by another agent and two independent reviews before each merge; visible completion (task card closed, branches cleaned up, review receipts filed, stream retro recorded)](docs/gif/overview.gif)
 
 A skill for Claude Code. It helps you run several jobs at once through agents and never lose one.
 

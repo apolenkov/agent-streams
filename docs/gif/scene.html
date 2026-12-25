@@ -1,46 +1,24 @@
 <!doctype html>
 <!--
-  README cover scene (overview.gif). The story in four beats: why the skill
-  exists (many jobs at once, the status of each one visible) -> how streams
-  are built (one topic, one window, one lead session) -> how a task passes
-  acceptance and two reviews before a merge -> the outcome for a person (big).
-  Every thought is said once: lost jobs, acceptance by someone else and two
-  reviews each get exactly one place in the whole story.
-
-  Wide layout 960x540: every beat is filled with panels from header to footer.
-  Each frame shows whole, with no step-by-step reveal: no empty columns and
-  no empty halves — columns stretch top to bottom, cards start at the top.
-  The last beat is the outcome in big type: a full-width list, nothing under 22px.
-
-  Deterministic: window.seek(k) draws frame k without animations. As many
-  frames as beats: four different dense frames, never the same twice in a row.
-  Frames hold their ms from SHOW: a dense one 2.5-3 s, the last no longer than
-  3.5 s, the whole story at most 15 s, no frame shorter than 250 ms.
-  Capture with your own browser in your own session, one load per frame:
-    agent-browser --session <your-session> set viewport 960 540
-    agent-browser --session <your-session> open "file://$PWD/docs/gif/scene.html?k=K"   # K = 0..3
-    agent-browser --session <your-session> screenshot frame-K.png
-  Stitching — ffmpeg in VFR: every captured frame exactly once, each holding
-  its ms (a concat file with durations without repeating the last file,
-  palettegen + paletteuse, -fps_mode vfr, and -final_delay 340 — otherwise the
-  mixer cuts the last frame's duration; the delay is in hundredths of a second).
-  Do not keep frames or temporary files in the repository.
-  Check: ffprobe -show_entries packet=duration_time — no pause under 0.25.
-  Live preview: open the file with ?auto — it plays on the real schedule.
+  README cover scene (overview.gif): four beats, each holding a single idea.
+  The 960 x 540 canvas scales to 360 x 203 without losing the large text.
+  Capture at 960 x 540: open this file with ?k=0, ?k=1, ?k=2 and ?k=3
+  in a browser and take one screenshot for each frame.
+  Stitch the four screenshots with a delay of 3.4 seconds for each frame,
+  looping forever. Check the result at 360 pixels wide; do not commit captures.
+  Live preview: open the file with ?auto.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Agent Streams — scene for the cover gif</title>
+    <title>Agent Streams — scene for the cover GIF</title>
     <style>
       :root {
         --bg: #0b1220;
-        --panel: #131c2e;
-        --line: #24334d;
+        --panel: #18253a;
+        --line: #365274;
         --ink: #eef3fb;
-        --dim: #9db0cc;
-        --accent: #6ea8fe;
-        --red: #ff6b6b;
+        --accent: #81b5ff;
         --green: #4ade80;
         --amber: #fbbf24;
       }
@@ -59,239 +37,105 @@
         background: var(--bg);
         color: var(--ink);
         font:
-          16px/1.35 system-ui,
+          40px/1.2 system-ui,
           -apple-system,
           "Segoe UI",
           sans-serif;
-        -webkit-font-smoothing: antialiased;
       }
       header {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
-        padding: 12px 28px 9px;
+        padding: 12px 32px;
         border-bottom: 2px solid var(--line);
+        font-size: 38px;
+        font-weight: 700;
       }
-      header .name {
-        font-size: 21px;
-        font-weight: 800;
-      }
-      header .name em {
-        font-style: normal;
+      header strong,
+      .accent {
         color: var(--accent);
       }
-      header .beatno {
-        font-size: 13px;
-        color: var(--dim);
-        font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      }
-      main {
-        position: relative;
-        height: 478px;
-      }
       section {
-        position: absolute;
-        inset: 0;
-        padding: 20px 28px 40px;
         display: none;
+        height: 432px;
+        padding: 16px 32px;
         flex-direction: column;
-        gap: 16px;
+        justify-content: space-evenly;
+        gap: 14px;
       }
       section.live {
         display: flex;
       }
       h2 {
+        font-size: 64px;
+        line-height: 1.12;
+        font-weight: 800;
+      }
+      .cards {
+        display: flex;
+        gap: 12px;
+      }
+      .card {
+        flex: 1;
+        padding: 16px 12px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+        text-align: center;
         font-size: 40px;
-        line-height: 1.15;
-        font-weight: 800;
-      }
-      h2 .hl {
-        color: var(--accent);
-      }
-      .cols {
-        display: flex;
-        gap: 16px;
-        flex: 1;
-        min-height: 0;
-      }
-      .panel {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 16px 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-width: 0;
-      }
-      .panel.wide {
-        flex: 1.15;
-      }
-      .panel.tall {
-        flex: 1;
-      }
-      /* Panel and list stretch top to bottom: nothing empty at the bottom. */
-      .panel.spread,
-      .rowlist.spread {
-        justify-content: space-between;
-      }
-      .panel h3 {
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--dim);
-      }
-      .panel .star {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--accent);
-        margin-bottom: 2px;
-      }
-      .ln {
-        font-size: 18px;
-        line-height: 1.65;
-        white-space: nowrap;
-      }
-      .ln .hl {
-        color: var(--accent);
-      }
-      .ln .note {
-        color: var(--dim);
-      }
-      .ln.small {
-        font-size: 14px;
-      }
-      .stats {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 12px;
-        flex: 1.25;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 20px 28px;
-      }
-      .kicker {
-        font-size: 22px;
-        color: var(--dim);
         font-weight: 700;
       }
-      .bignum {
-        font-size: 88px;
-        font-weight: 800;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      .bignum small {
-        font-size: 34px;
-        font-weight: 800;
-      }
-      .sub {
-        font-size: 26px;
-        color: var(--dim);
-        font-weight: 700;
-      }
-      .rowlist {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .rowlist.tight {
-        gap: 8px;
-      }
-      .row {
-        background: #16223a;
-        border: 1px solid var(--line);
-        border-left: 4px solid var(--dim);
-        border-radius: 8px;
-        padding: 10px 14px;
-      }
-      .tight .row {
-        padding: 7px 14px;
-      }
-      .row.red {
-        border-left-color: var(--red);
-      }
-      .row.blue {
-        border-left-color: var(--accent);
-      }
-      .row.amber {
-        border-left-color: var(--amber);
-      }
-      .row.green {
-        border-left-color: var(--green);
-      }
-      .row .kind {
-        font-size: 16px;
-        font-weight: 700;
-      }
-      .row .loc {
-        font-size: 13px;
-        color: var(--dim);
-        margin-top: 1px;
-      }
-      .row.red .kind {
-        color: var(--red);
-      }
-      .row.green .kind {
+      .green {
         color: var(--green);
       }
-      .fine {
-        font-size: 14px;
-        color: var(--dim);
+      .amber {
+        color: var(--amber);
       }
-      /* The outcome of the last beat: a full-width list, big, no empty field. */
-      .big {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-      .brow {
-        display: flex;
-        align-items: baseline;
-        gap: 16px;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-left: 6px solid var(--green);
-        border-radius: 12px;
-        padding: 20px 26px;
-      }
-      .brow .tick {
-        color: var(--green);
-        font-size: 26px;
-        font-weight: 800;
-      }
-      .brow b {
-        font-size: 26px;
-        font-weight: 800;
-      }
-      .brow .what {
-        margin-left: auto;
-        font-size: 24px;
-        color: var(--dim);
-        white-space: nowrap;
-      }
-      footer {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 34px;
+      .review {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 0 28px;
+        gap: 24px;
+      }
+      .number {
+        color: var(--green);
+        font-size: 164px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .review strong {
+        font-size: 66px;
+        line-height: 1.1;
+      }
+      .review p {
+        font-size: 44px;
+      }
+      .done {
+        display: grid;
+        gap: 10px;
+        list-style: none;
+        font-size: 40px;
+        font-weight: 650;
+      }
+      .done li {
+        background: var(--panel);
+        border-left: 6px solid var(--green);
+        padding: 10px 18px;
+        border-radius: 10px;
+      }
+      .done li::before {
+        content: "✓ ";
+        color: var(--green);
+      }
+      footer {
+        display: flex;
+        gap: 8px;
+        padding: 9px 32px;
       }
       footer i {
+        height: 9px;
         flex: 1;
-        height: 5px;
-        border-radius: 3px;
         background: var(--line);
+        border-radius: 6px;
       }
       footer i.hot {
         background: var(--accent);
@@ -300,193 +144,68 @@
   </head>
   <body>
     <header>
-      <span class="name">Agent <em>streams</em></span>
-      <span class="beatno" id="beatno"></span>
+      <span>Agent <strong>streams</strong></span
+      ><span id="beatno"></span>
     </header>
     <main>
-      <section id="b0" data-beat="0">
-        <h2>
-          Many jobs at once,<br />
-          <span class="hl">none lost</span>
-        </h2>
-        <div class="cols">
-          <div class="panel wide spread">
-            <h3>What you can see at any moment</h3>
-            <div class="ln">
-              <span class="hl">done</span>
-              <span class="note">— accepted by an independent reviewer</span>
-            </div>
-            <div class="ln">
-              <span class="hl">in progress</span>
-              <span class="note">— in which stream, at which step</span>
-            </div>
-            <div class="ln">
-              <span class="hl">needs you</span>
-              <span class="note">— what is needed, and by when</span>
-            </div>
-            <div class="ln small note">all of it lives in the topic file, not in the chat</div>
-          </div>
-          <div class="panel tall">
-            <h3>without streams</h3>
-            <div class="rowlist spread">
-              <div class="row red">
-                <div class="kind">forgotten</div>
-                <div class="loc">nobody recalls it for months</div>
-              </div>
-              <div class="row red">
-                <div class="kind">dropped halfway</div>
-                <div class="loc">the branch lives, the task is gone</div>
-              </div>
-              <div class="row red">
-                <div class="kind">did anyone check it?</div>
-                <div class="loc">who accepted it — unknown</div>
-              </div>
-            </div>
-          </div>
+      <section data-beat="0">
+        <h2>Many jobs at once,<br /><span class="accent">none lost</span></h2>
+        <p>See the status of every job.</p>
+        <div class="cards">
+          <div class="card green">Done</div>
+          <div class="card accent">In progress</div>
+          <div class="card amber">Needs you</div>
         </div>
       </section>
-      <section id="b1" data-beat="1">
-        <h2>
-          One topic, one window,<br />
-          <span class="hl">one lead session</span>
-        </h2>
-        <div class="cols">
-          <div class="panel tall">
-            <h3>Topic A</h3>
-            <div class="star">★ lead session</div>
-            <div class="rowlist tight spread">
-              <div class="row blue">
-                <div class="kind">fixing the diagram</div>
-                <div class="loc">in progress</div>
-              </div>
-              <div class="row green">
-                <div class="kind">new checks</div>
-                <div class="loc">done</div>
-              </div>
-              <div class="row green">
-                <div class="kind">frame mock-up</div>
-                <div class="loc">done</div>
-              </div>
-            </div>
-          </div>
-          <div class="panel tall">
-            <h3>Topic B</h3>
-            <div class="star">★ lead session</div>
-            <div class="rowlist tight spread">
-              <div class="row blue">
-                <div class="kind">rule edit</div>
-                <div class="loc">in review</div>
-              </div>
-              <div class="row amber">
-                <div class="kind">question for the owner</div>
-                <div class="loc">waiting for an answer</div>
-              </div>
-              <div class="row green">
-                <div class="kind">brief template</div>
-                <div class="loc">done</div>
-              </div>
-            </div>
-          </div>
-          <div class="panel tall">
-            <h3>Topic C</h3>
-            <div class="star">★ lead session</div>
-            <div class="rowlist tight spread">
-              <div class="row amber">
-                <div class="kind">report draft</div>
-                <div class="loc">awaiting a second opinion</div>
-              </div>
-              <div class="row blue">
-                <div class="kind">docs cleanup</div>
-                <div class="loc">in progress</div>
-              </div>
-              <div class="row green">
-                <div class="kind">links in the docs</div>
-                <div class="loc">done</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="fine">every job lives in exactly one stream</div>
-      </section>
-      <section id="b2" data-beat="2">
-        <div class="cols">
-          <div class="stats">
-            <div class="kicker">Before a merge, the work passes</div>
-            <div class="bignum">2 <small>independent reviews</small></div>
-            <div class="sub">models from different vendors</div>
-          </div>
-          <div class="panel tall">
-            <h3>The path of one task</h3>
-            <div class="rowlist tight">
-              <div class="row"><div class="kind">Plan: goal, how we check, due date</div></div>
-              <div class="row">
-                <div class="kind">Work in a branch</div>
-                <div class="loc">following the plan, in its own branch</div>
-              </div>
-              <div class="row"><div class="kind">Acceptance: by the criteria, with a run</div></div>
-              <div class="row amber">
-                <div class="kind">A review found a mistake — it is fixed</div>
-                <div class="loc">mistakes are fixed before merge</div>
-              </div>
-              <div class="row green">
-                <div class="kind">Both reviews green, all tests passed</div>
-              </div>
-              <div class="row green"><div class="kind">Only the lead session merges</div></div>
-            </div>
-          </div>
+      <section data-beat="1">
+        <h2>One topic, one window,<br /><span class="accent">one lead session</span></h2>
+        <div class="cards">
+          <div class="card">Topic A<br /><span class="accent">Lead</span></div>
+          <div class="card">Topic B<br /><span class="accent">Lead</span></div>
+          <div class="card">Topic C<br /><span class="accent">Lead</span></div>
         </div>
       </section>
-      <section id="b3" data-beat="3">
-        <h2><span class="hl">All done</span>, and you can see it</h2>
-        <div class="big">
-          <div class="brow">
-            <span class="tick">✓</span><b>task card</b
-            ><span class="what">closed, due date met</span>
-          </div>
-          <div class="brow">
-            <span class="tick">✓</span><b>branches and working copy</b
-            ><span class="what">cleaned up</span>
-          </div>
-          <div class="brow">
-            <span class="tick">✓</span><b>review receipts</b
-            ><span class="what">scores out of 1000</span>
-          </div>
-          <div class="brow">
-            <span class="tick">✓</span><b>stream retro</b
-            ><span class="what">what to improve next time</span>
+      <section data-beat="2">
+        <h2>Before every merge</h2>
+        <div class="review">
+          <span class="number">2</span>
+          <div>
+            <strong>Independent reviews</strong>
+            <p>Models from different vendors</p>
           </div>
         </div>
+        <p>Acceptance by another agent.</p>
+      </section>
+      <section data-beat="3">
+        <h2><span class="accent">All done.</span> And visible.</h2>
+        <ul class="done">
+          <li>Task card closed</li>
+          <li>Branches cleaned up</li>
+          <li>Review receipts filed</li>
+          <li>Stream retro recorded</li>
+        </ul>
       </section>
     </main>
     <footer id="dots"><i></i><i></i><i></i><i></i></footer>
     <script>
-      // Frame schedule: a frame = a beat + how long to hold it. Four beats,
-      // each frame shown whole — no step-by-step reveal, no same state twice
-      // in a row, the stitch runs in VFR. A dense frame holds 2.9 s, the last
-      // one 3.4 s; 12.1 s in total, no frame shorter than 250 ms.
-      const SHOW = [
-        { beat: 0, ms: 2900 },
-        { beat: 1, ms: 2900 },
-        { beat: 2, ms: 2900 },
-        { beat: 3, ms: 3400 },
-      ];
+      const SHOW = [3400, 3400, 3400, 3400];
       const els = (sel) => [...document.querySelectorAll(sel)];
       const marks = els("section").map((s) => ({ s, beat: +s.dataset.beat }));
       window.FRAME_COUNT = SHOW.length;
       window.seek = (k) => {
-        const frame = SHOW[Math.min(k, SHOW.length - 1)];
+        const frame = Math.min(k, SHOW.length - 1);
         for (const b of marks) {
-          b.s.classList.toggle("live", b.beat === frame.beat);
+          b.s.classList.toggle("live", b.beat === frame);
         }
-        document.getElementById("beatno").textContent = frame.beat + 1 + " / 4";
-        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === frame.beat));
+        document.getElementById("beatno").textContent = frame + 1 + " / " + SHOW.length;
+        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === frame));
       };
       const wanted = Number((location.search.match(/[?&]k=(\d+)/) ?? [])[1]);
       if (location.search.includes("auto")) {
         let k = 0;
         const tick = () => {
           window.seek(k);
-          const ms = SHOW[k].ms;
+          const ms = SHOW[k];
           k = (k + 1) % SHOW.length;
           setTimeout(tick, ms);
         };
