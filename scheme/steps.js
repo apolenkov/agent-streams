@@ -90,7 +90,7 @@
       "acc",
       "fast-acc",
       "Another agent accepts it, not the author",
-      "before the page shows to you, Sonnet walks it as a newcomer",
+      "before you see the page, Sonnet tries it as a first-time user",
       ["Acceptance", "accepted, sending to review"],
     ),
     {
@@ -187,7 +187,7 @@
       ...step(
         "dis",
         "all-dis",
-        "Real life differs: red, and the Dispatcher wakes",
+        "The status doesn't match reality: red, and the Dispatcher wakes",
         "the dashboard refreshes every 5 minutes",
         ["Scheduler → Dispatcher", "this card has no due date"],
         ["error", DONE],

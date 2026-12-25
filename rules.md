@@ -2,14 +2,14 @@
 
 ## Order of work
 
-- Take only your own topic. Someone else's defect — one line to its owner.
+- Take only your own topic. Someone else's defect — one line to the stream that has that topic.
 - Write the owner's words into the task immediately and verbatim.
-- A task's circle: plan → work → acceptance → review → all tests → merge → close → cleanup. Then the next task.
+- The life of a task: plan → work → acceptance → review → all tests → merge → close → cleanup. Then the next task.
 - Plan before code: goal, criteria, parts, check, deadline.
 - A worker does the regular work; small things you can do yourself. In parallel — only different git trees and different files.
 - After each step: a commit and a fresh STATUS line in the stream file.
 - Long tests and builds — one per machine: before starting, check that no other is running.
-- Waiting — pick up a backup task. Write in the file what you're waiting for, from whom, and until what hour.
+- Waiting — pick up a backup task. Write in the file what you're waiting for, from whom, and until when.
 - Found something small on the way — into the current task. A new task is only for separate work the owner needs.
 - Don't do things that fix no bug, protect no data and go unnoticed.
 - No work of your own — write down what should wake you, and close the window.
@@ -32,7 +32,7 @@ Every work window gets a `/goal`: 3–6 checkable items, proof in the answer, an
 - Fast checks first: types, linter, tests on what changed.
 - One full run, at the end, after the reviews PASS.
 - Before merging, verify by hand: both receipts say PASS on this exact commit; the full run is green on it; the main branch hasn't moved ahead. If it has — merge it in, repeat the full run, and show the reviewer the difference.
-- Only the repository's owner writes to the main branch. No force-push, no bypassing hooks.
+- Only the lead session of the stream that has the repository writes to the main branch. No force-push, no bypassing hooks.
 
 ## Proof instead of words
 
@@ -49,9 +49,9 @@ Decide reversible things yourself. Ask the owner when a step:
 - changes how a screen looks: show a picture first;
 - costs money;
 - grants access or weakens protection;
-- needs their hands: a password, a code, a device.
+- needs them in person: a password, a code, a device.
 
-Ask once: options, a recommendation, what happens in silence. Silence is not agreement.
+Ask once: options, a recommendation, what happens without a reply. Silence is not agreement.
 
 ## Answer to the owner
 

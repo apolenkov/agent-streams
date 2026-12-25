@@ -27,7 +27,7 @@ Which model to take for a role — [roles.md](roles.md).
 
 ## Startup
 
-1. Assign a repository to each topic. A repository has one owner: only it writes to the main branch.
+1. Assign a repository to each topic. A repository belongs to one stream: only that stream's lead session writes to the main branch.
 2. Create a stream file from the [template](templates/stream.md). All stream files live in one folder outside the repository. Record temporary prohibitions in the stream file, under “Not doing now”.
 3. Open a window with a strong model.
 4. Set the [window goal](rules.md). First message: “You are the lead session of this stream. Read the streams skill and your file, and bring the stream to the end.”
@@ -40,7 +40,7 @@ An owner's thought:
 1. Write it down verbatim.
 2. Find the topic. No suitable one — ask whether a new stream is needed.
 3. Add what went unsaid: why it's needed, what the result will be, how to check it, what we don't take.
-4. Hand it to the topic's owner and record it in the task.
+4. Hand it to the stream that has this topic and record it in the task.
 5. Answer the owner in three lines: understood this way, added on my own, not taking.
 
 The hourly walk: every task has an owner, a step and a deadline; every “waiting” has a reason; every request is recorded in a task.

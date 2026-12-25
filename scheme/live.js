@@ -128,7 +128,7 @@ const stages = windows.map(({ name, color, stages: own }, index) => {
   shape("rect.chip 0 0 212 32", chip, { rx: "16" });
   shape("circle", chip, { cx: "18", cy: "16", r: "7", fill: color });
   const words = shape("text.chipname 32 22", chip, { text: `${name} · ` });
-  return { own, word: shape("tspan", words, { text: "on the scheme" }) };
+  return { own, word: shape("tspan", words, { text: "shown here" }) };
 });
 /** The other themes go on beside the task of the scheme, without any movement. */
 const nameStages = (index) => {

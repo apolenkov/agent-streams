@@ -129,7 +129,7 @@ globalThis.STORY = {
       by: "main",
       at: "830 680 210 110",
       title: "Publishing",
-      lines: ["merge first, then", "walk it as you"],
+      lines: ["merge first, then", "try it as a user"],
       guard: true,
     },
     {
@@ -145,7 +145,7 @@ globalThis.STORY = {
       by: "main",
       at: "1330 680 210 110",
       title: "Goal",
-      lines: ["the window works", "till it is done"],
+      lines: ["works day and night", "until it is done"],
       kind: "goal",
     },
     {

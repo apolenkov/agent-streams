@@ -23,7 +23,7 @@ globalThis.NOTES = {
       eye: "no program can check your words against anything",
       program: "The Scheduler looks at windows, workers, memory and the queue every minute",
       rules: [
-        "Answers for your words, due dates and the queue. Writes no code and merges nothing.",
+        "Takes care of your requests, due dates and the queue. Writes no code and merges nothing.",
         "Runs the process; the windows decide the content.",
         "Picks the model by how hard the work is.",
         "Limit out: takes the next in line; back: the previous one.",
@@ -161,7 +161,7 @@ globalThis.NOTES = {
       ],
     },
     pub: {
-      why: "We publish and walk it as a person: signed in, opened, came back.",
+      why: "We publish it and try it like a user: sign in, open, come back.",
       who: "the window; your “yes” — first publish, letters to people, money, access",
       out: "a live link, checked on the computer and on a phone",
       check: "the fourth is the merge: only the home window merges",
@@ -181,7 +181,7 @@ globalThis.NOTES = {
     },
     goal: {
       why: "The “done” condition for a window. After every step a separate model checks whether it is met.",
-      who: "the goal team of the main agent",
+      who: "the main agent's /goal command",
       out: "the window never drops work halfway",
       rules: ["While one thing waits, it does the next.", "A day closes no less than it starts."],
     },

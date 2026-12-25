@@ -33,7 +33,7 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 
 - Claude Code.
 - git.
-- A window program, any kind: a terminal multiplexer or just tabs.
+- Any terminal with windows or tabs: a terminal multiplexer or a plain terminal app.
 - A task board, any kind: a tracker or a `tasks.md` file.
 - For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
@@ -61,7 +61,7 @@ Start with one stream. No dispatcher or mechanic yet: you play their roles.
 2. Create a folder for working files outside the repository, for example `~/streams`.
 3. Copy the [stream template](templates/stream.md) there and name it after the topic. Fill in the goal, two or three tasks and a deadline.
 4. Open a window in the repository and run `claude`.
-5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/topic.md, and bring the stream to the end.”
+5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/topic.md, and drive the stream to completion.”
 6. Set the goal with `/goal`: what must be ready and what proves it.
 7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a [brief](templates/brief.md) and a [receipt](templates/receipt.md): copy the text of both templates — the other model has no skill. Merging needs both verdicts.
 
