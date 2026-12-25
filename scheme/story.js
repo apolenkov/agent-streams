@@ -1,15 +1,10 @@
 // The drawing of the scheme: its blocks, arrows, labels and theme windows. Its steps are in steps.js,
 // tips in notes.js: a new scheme is a copy of this folder with these three files changed.
-// draw.js draws it, play.js plays it; scripts/scheme-types.ts says what fields each of these files may hold.
+// What every field means is in scripts/scheme-types.ts; draw.js draws it, play.js plays it.
 
 {
   /** @type {Story} */
   const STORY = {
-    // by: the harness (main, second, helper) or program, when no model takes part;
-    // beside: one more harness that does it too; guard: a program stops an error here;
-    // kind: the look, dark, main, program or goal;
-    // soon: does not work everywhere yet, for a block and for a step. check: which of the four checks it is.
-    // eye: holds only on attention, no program.
     blocks: [
       {
         id: "you",
@@ -212,17 +207,13 @@
       { id: "oops", at: "1146 486", text: "error", kind: "r" },
       { id: "done", at: "970 845", text: "done: the link and what to check" },
     ],
-    // The windows of the themes; the color of COLORS is the priority: ink high, blue middle, slate low.
-    // stages change with the story; the theme without stages is the task on the scheme.
     windows: [
-      { name: "Topic A", color: globalThis.COLORS.ink, stages: ["plan", "work", "review", "done"] },
-      { name: "Topic B", color: globalThis.COLORS.ink },
-      { name: "Topic C", color: globalThis.COLORS.blue, stages: ["work", "review", "all tests"] },
-      { name: "Topic D", color: globalThis.COLORS.slate, stages: ["queued", "all tests"] },
-      { name: "Topic E", color: globalThis.COLORS.slate, stages: ["research", "plan"] },
+      { name: "Topic A", color: "ink", stages: ["plan", "work", "review", "done"] },
+      { name: "Topic B", color: "ink" },
+      { name: "Topic C", color: "blue", stages: ["work", "review", "all tests"] },
+      { name: "Topic D", color: "slate", stages: ["queued", "all tests"] },
+      { name: "Topic E", color: "slate", stages: ["research", "plan"] },
     ],
-    // An empty part of the show: steps.js fills it with the steps of the one show, in order.
-    steps: [],
   };
   globalThis.STORY = STORY;
 }

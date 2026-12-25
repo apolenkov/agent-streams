@@ -2,8 +2,9 @@
 // lights up, its badge and the words of the feed change, the buttons move the show. What a block says in a
 // tip is live-tips.js. It opens from the disk, so it is a plain script.
 {
-  const { blocks, steps } = globalThis.STORY;
-  const { HARNESSES, INK } = globalThis.LOOKS;
+  const { blocks } = globalThis.STORY;
+  const steps = globalThis.STEPS;
+  const { HARNESSES } = globalThis.LOOKS;
   const { element, byId, put, wireTip } = globalThis.TIPS;
   const {
     badges,
@@ -23,6 +24,7 @@
     WIDTH,
     wrap,
   } = globalThis.DRAW;
+  const INK = globalThis.COLORS.ink;
   const RED = globalThis.COLORS.red;
   const GREEN = globalThis.COLORS.green;
   const BROWN = globalThis.COLORS.brown;

@@ -46,6 +46,49 @@ test("live.css keeps every color in :root, and every variable used", () => {
   }
 });
 
+const readScript = (name: string): string => readFileSync(join(PAGE, name), "utf8");
+
+/** The shared names a script fills and the ones it reads. */
+function globalsOf(name: string): { fills: string[]; reads: string[] } {
+  const uses = [...readScript(name).matchAll(/globalThis\.(?<shared>[A-Z]+)(?<fill> = )?/gu)];
+  const names = (filled: boolean): string[] =>
+    uses
+      .filter(({ groups }) => (groups?.fill !== undefined) === filled)
+      .map(({ groups }) => groups?.shared ?? "");
+  return { fills: names(true), reads: names(false) };
+}
+
+/** What scripts in this order read before anything fills it, as `file: NAME` strings without repeats. */
+function readTooEarly(order: readonly string[]): string[] {
+  const filled = new Set<string>();
+  const early = order.flatMap((name) => {
+    const { fills, reads } = globalsOf(name);
+    const missing = reads.filter((read) => !filled.has(read));
+    for (const fill of fills) filled.add(fill);
+    return missing.map((read) => `${name}: ${read}`);
+  });
+  return [...new Set(early)];
+}
+
+test("every script of the page reads only what the scripts above it fill", () => {
+  assert.deepEqual(readTooEarly(SCRIPTS), []);
+  const late = [...SCRIPTS.filter((name) => name !== "story.js"), "story.js"];
+  assert.deepEqual(readTooEarly(late), ["draw.js: STORY", "play.js: STORY"]);
+});
+
+const DATA_FILES = ["colors.js", "looks.js", "notes.js", "steps.js", "story.js", "updates.js"];
+
+test("the data files read no other file, so they may stand in any order", () => {
+  for (const name of DATA_FILES) assert.deepEqual(globalsOf(name).reads, [], name);
+  const code = SCRIPTS.filter((name) => !DATA_FILES.includes(name));
+  const order = [...DATA_FILES.toReversed(), ...code];
+  assert.equal(order.length, SCRIPTS.length);
+  assert.doesNotThrow(() => {
+    checks.data(open({ order }));
+    checks.content(open({ order }));
+  });
+});
+
 test("steps, arrows, blocks and tips agree with each other", () => {
   assert.doesNotThrow(() => {
     checks.data(open());

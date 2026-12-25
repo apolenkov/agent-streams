@@ -3,13 +3,10 @@
 // live-tips.js gives the blocks their tips. It opens from the disk, so it is a plain script.
 {
   const { blocks, arrows, labels, windows } = globalThis.STORY;
-  const { SIGNS, INK } = globalThis.LOOKS;
+  const { SIGNS } = globalThis.LOOKS;
   const { element, byId, put } = globalThis.TIPS;
-  const RED = globalThis.COLORS.red;
-  const GREEN = globalThis.COLORS.green;
-  const AMBER = globalThis.COLORS.amber;
-  const GREY = globalThis.COLORS.grey;
-  const HEADS = { path: INK, err: RED, msg: GREY, gain: GREEN };
+  const COLORS = globalThis.COLORS;
+  const HEADS = { path: COLORS.ink, err: COLORS.red, msg: COLORS.grey, gain: COLORS.green };
   /** The width of the drawing and the distance between two points of the way of the ball. */
   const WIDTH = 1600;
   const STRIDE = 4;
@@ -49,10 +46,12 @@
     const head = { ...HEAD, id: `head-${kind}`, markerUnits: "userSpaceOnUse" };
     shape("path", shape("marker", defs, head), { d: "M0 0 14 6 0 12z", fill });
   });
+  /** The color by its name; "none" and no color at all stay as they are. @param {SignPath["fill"]} name */
+  const paint = (name) => (name === undefined || name === "none" ? name : COLORS[name]);
   Object.entries(SIGNS).forEach(([kind, paths]) => {
     const sign = shape("symbol", defs, { id: `sign-${kind}`, viewBox: "0 0 32 32" });
     paths.forEach((path) => {
-      shape("path", sign, path);
+      shape("path", sign, { ...path, fill: paint(path.fill), stroke: paint(path.stroke) });
     });
   });
 
@@ -138,7 +137,7 @@
     if (place === undefined) throw new Error(`no place for the window ${name}`);
     const chip = shape("g", element("themes"), { transform: `translate(${place})` });
     shape("rect.chip 0 0 212 32", chip, { rx: "16" });
-    shape("circle", chip, { cx: "18", cy: "16", r: "7", fill: color });
+    shape("circle", chip, { cx: "18", cy: "16", r: "7", fill: COLORS[color] });
     const words = shape("text.chipname 32 22", chip, { text: `${name} · ` });
     return { own, word: shape("tspan", words, { text: "shown here" }) };
   });
@@ -261,17 +260,17 @@
   if (!calm) {
     ERRANDS.forEach((errand) => {
       const [arrow, begin] = errand.split(" ");
-      const dot = shape("circle", errands, { r: "7", fill: AMBER });
+      const dot = shape("circle", errands, { r: "7", fill: COLORS.amber });
       const ease = { keyTimes: "0;1", keySplines: ".45 0 .55 1" };
       const motion = shape("animateMotion", dot, { ...PACE, ...ease, begin });
       shape("mpath", motion, { href: `#go-${arrow}` });
     });
   }
 
-  const { UPDATES } = globalThis;
-  byId("updates").hidden = UPDATES === undefined;
-  byId("updated").textContent = `updated ${UPDATES?.at.replace(" MSK", "")}`;
-  UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
+  const updates = globalThis.UPDATES;
+  byId("updates").hidden = updates === undefined;
+  byId("updated").textContent = `updated ${updates?.at.replace(" MSK", "")}`;
+  updates?.lines.forEach((line) => put(byId("changes"), "li", line));
 
   // What play.js moves through the steps: the groups, the ball and the geometry of the way.
   globalThis.DRAW = {

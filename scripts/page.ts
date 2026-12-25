@@ -29,6 +29,8 @@ interface OpenOptions {
   /** The address after #. */
   readonly hash?: string;
   readonly change?: Change;
+  /** The order of the scripts, when it is not the one of the page. */
+  readonly order?: readonly string[];
 }
 
 type Action = (time?: number) => void;
@@ -57,6 +59,7 @@ export interface OpenPage {
   readonly timers: ReadonlyMap<number, Timer>;
   readonly scrolls: readonly (readonly [number, number])[];
   readonly story: Story;
+  readonly steps: readonly Step[];
 }
 
 type Attributes = Readonly<Record<string, string>>;
@@ -148,10 +151,10 @@ function fakeDocument(body: FakeElement): Readonly<Record<string, unknown>> {
 }
 
 /** What the scripts of the page share: empty before the first of them runs. */
-const SHARED = ["COLORS", "STORY", "LOOKS", "NOTES", "UPDATES", "TIPS", "DRAW"];
+const SHARED = ["COLORS", "STORY", "STEPS", "LOOKS", "NOTES", "UPDATES", "TIPS", "DRAW"];
 
-function runScripts(change: Change | undefined): void {
-  for (const name of SCRIPTS) {
+function runScripts(order: readonly string[], change: Change | undefined): void {
+  for (const name of order) {
     const file = join(PAGE, name);
     const source = readFileSync(file, "utf8");
     // A real script runs under its address, so that the coverage of the tests sees it; a spoiled one does not.
@@ -170,7 +173,7 @@ function finder(body: FakeElement): (id: string) => FakeElement {
 
 /** Opens the page in the stand-in browser. */
 export function open(options: OpenOptions = {}): OpenPage {
-  const { calm = false, hovers = true, hash = "", change } = options;
+  const { calm = false, hovers = true, hash = "", change, order = SCRIPTS } = options;
   const body = fakeElement("body");
   readMarkup(body);
   const page = fakeElement("#window");
@@ -186,12 +189,13 @@ export function open(options: OpenOptions = {}): OpenPage {
     scrollBy: (x: number, y: number) => scrolls.push([x, y]),
     addEventListener: page.addEventListener,
   });
-  runScripts(change);
+  runScripts(order, change);
   const { tick, timers } = clock;
   const run = (): number => {
     let count = 0;
     while (count < MOST_TICKS && tick()) count += 1;
     return count;
   };
-  return { find: finder(body), page, body, tick, run, timers, scrolls, story: globalThis.STORY };
+  const { STORY: story, STEPS: steps } = globalThis;
+  return { find: finder(body), page, body, tick, run, timers, scrolls, story, steps };
 }

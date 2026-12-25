@@ -8,7 +8,7 @@ type Check = (page: OpenPage) => void;
 
 const caption = (page: OpenPage): string => page.find("num").textContent;
 
-function checkSteps({ blocks, arrows, steps }: Story): void {
+function checkSteps({ story: { blocks, arrows }, steps }: OpenPage): void {
   const arrowIds = new Set(arrows.map(({ id }) => id));
   const blockIds = new Set([...blocks.map(({ id }) => id), "all", "themes"]);
   for (const { at, also = [], via = "", says } of steps) {
@@ -22,7 +22,7 @@ const data: Check = (page) => {
   const { blocks, arrows, labels, windows } = page.story;
   const ids = [...blocks, ...arrows, ...labels].map(({ id }) => id).filter(Boolean);
   assert.equal(new Set(ids).size, ids.length, "ids repeat");
-  checkSteps(page.story);
+  checkSteps(page);
   const { tips: notes } = globalThis.NOTES;
   for (const id of [...blocks.map((block) => block.id), "themes"]) {
     assert.ok(notes[id]?.why, `no tip ${id}`);
@@ -34,7 +34,7 @@ const data: Check = (page) => {
 };
 
 const navigation: Check = (page) => {
-  const total = page.story.steps.length;
+  const total = page.steps.length;
   assert.equal(caption(page), `1 of ${total}`);
   page.find("prev").emit("click");
   assert.equal(caption(page), `${total} of ${total}`);
@@ -54,7 +54,7 @@ const navigation: Check = (page) => {
 const FEED_ROWS = 3;
 
 const playing: Check = (page) => {
-  const total = page.story.steps.length;
+  const total = page.steps.length;
   assert.equal(page.find("play").textContent, "Pause");
   page.run();
   assert.equal(caption(page), `${total} of ${total}`);
@@ -88,7 +88,7 @@ function newest(page: OpenPage): FakeElement {
 }
 
 function stepAt(page: OpenPage, index: number): Step {
-  const step = page.story.steps[index];
+  const step = page.steps[index];
   assert.ok(step, `no step ${index}`);
   return step;
 }
@@ -107,7 +107,7 @@ const content: Check = (page) => {
   stepForward(page, 1);
   shows(page, stepAt(page, 1));
   assert.deepEqual(lit(page), ["helper"]);
-  const index = page.story.steps.findIndex(({ tone }) => tone === "bad");
+  const index = page.steps.findIndex(({ tone }) => tone === "bad");
   const bad = stepAt(page, index);
   stepForward(page, index - 1);
   shows(page, bad);

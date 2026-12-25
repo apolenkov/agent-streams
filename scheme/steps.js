@@ -228,5 +228,5 @@
       tone: "good",
     },
   ];
-  globalThis.STORY.steps = steps;
+  globalThis.STEPS = steps;
 }

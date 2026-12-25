@@ -1,4 +1,4 @@
-// The whole palette of the page in one place: every other file takes colors from here.
+// The whole palette of the page in one place: the other files name a color, draw.js and play.js look it up here.
 // The CSS cannot read a script, so live.css repeats these values in :root by hand,
 // and scheme.test.ts checks that the two agree.
 {

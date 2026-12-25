@@ -3,9 +3,9 @@
 // The page never loads this file: only the type check reads it, and it turns red on a misspelled or
 // missing field.
 //
-// The page also opens from the disk, so its scripts stay plain: the order of the script tags in
-// live.html is the load order and is part of this contract:
-// colors, story, steps, notes, looks, updates, live-tips, draw, play.
+// The page also opens from the disk, so its scripts stay plain and share globals. A data file reads no
+// other file, so the data files may stand in any order. live-tips.js, draw.js and play.js read what the
+// scripts above them fill: scheme.test.ts checks the order of their tags in live.html.
 
 declare global {
   /**
@@ -53,12 +53,13 @@ declare global {
   }
 
   /**
-   * One window of a theme on the panel: its name, the color of its priority, and the stages its chip
-   * shows as the show goes on (the window without stages is the task on the scheme).
+   * One window of a theme on the panel. Its chip shows the stages as the show goes on;
+   * the window without stages is the task on the scheme.
    */
   interface Theme {
     name: string;
-    color: string;
+    /** The priority: ink high, blue middle, slate low. */
+    color: ColorName;
     stages?: string[];
   }
 
@@ -85,13 +86,12 @@ declare global {
     by?: Harness;
   }
 
-  /** Everything the page is made of: story.js fills the first four fields, steps.js fills steps. */
+  /** What the picture is made of; steps.js holds the steps of the show. */
   interface Story {
     blocks: Block[];
     arrows: Arrow[];
     labels: Label[];
     windows: Theme[];
-    steps: Step[];
   }
 
   /**
@@ -111,6 +111,8 @@ declare global {
     slate: string;
     white: string;
   }
+
+  type ColorName = keyof Palette;
 
   /** What the tip of a block says. */
   interface Tip {
@@ -136,7 +138,12 @@ declare global {
   }
 
   /** One path of a sign; a sign is a list of them, drawn one over the next. */
-  type SignPath = Record<"d", string> & Partial<Record<"fill" | "stroke" | "stroke-width", string>>;
+  interface SignPath {
+    d: string;
+    fill?: ColorName | "none";
+    stroke?: ColorName;
+    "stroke-width"?: string;
+  }
 
   /** A titled box of the drawing. */
   interface Panel {
@@ -150,7 +157,6 @@ declare global {
   interface Looks {
     SIGNS: Record<Harness, SignPath[]>;
     HARNESSES: Record<Harness, string>;
-    INK: string;
   }
 
   /** What live-tips.js hands to draw.js and play.js. */
@@ -203,10 +209,10 @@ declare global {
     pointAt: (way: readonly Point[], position: number) => Point;
   }
 
-  // The shared globals of the page. The data files fill COLORS, STORY, NOTES, UPDATES and LOOKS;
-  // live-tips.js fills TIPS and draw.js fills DRAW; a script reads only what earlier files filled.
+  // The shared globals of the page: every data file fills one, live-tips.js fills TIPS, draw.js fills DRAW.
   var COLORS: Palette;
   var STORY: Story;
+  var STEPS: Step[];
   var NOTES: { tips: Record<string, Tip> };
   var UPDATES: Updates | undefined;
   var LOOKS: Looks;
