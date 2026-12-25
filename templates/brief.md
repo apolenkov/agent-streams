@@ -16,9 +16,10 @@ Commit of the main branch: <full SHA>
 
 ## Never
 
-- don't widen the scope or merge;
-- don't read or print secrets;
-- don't delete anything; don't bypass hooks or permission denials;
+- widen the scope or merge;
+- read or print secrets;
+- delete anything;
+- bypass hooks or permission denials;
 - <specific to this task>
 
 Unclear or contradictory — answer with a question.

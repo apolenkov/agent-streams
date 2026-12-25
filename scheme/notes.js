@@ -13,7 +13,7 @@ globalThis.NOTES = {
       rules: [
         "Only you: sending to people, money, access.",
         "We answer short, in plain words, and show plans as a tree or a picture.",
-        "At the computer you write in chat; once away: to the phone.",
+        "While you are at the computer we write in chat; once you leave, to your phone.",
       ],
     },
     dis: {
