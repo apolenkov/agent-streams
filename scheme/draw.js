@@ -11,7 +11,7 @@
   const WIDTH = 1600;
   const STRIDE = 4;
 
-  /** @param {string} text @returns {Box} */
+  /** @param {BoxText} text @returns {Box} */
   const boxFrom = (text) => {
     const [x = 0, y = 0, width = 0, height = 0] = text.split(" ").map(Number);
     return [x, y, width, height];
@@ -144,7 +144,7 @@
 
   /**
    * The box of a block. page-checks.ts promises the id is there; if the data broke the promise, the page says so.
-   * @param {string} id
+   * @param {Place} id
    * @returns {Box}
    */
   const boxOf = (id) => {
@@ -159,7 +159,7 @@
   ]);
   /**
    * Where the ball stops: the middle of a block; the panel of all windows is entered at its edge.
-   * @param {string} id
+   * @param {Place} id
    * @returns {Point}
    */
   const middleOf = (id) => {
@@ -204,7 +204,7 @@
   const ROUND = 7;
   /** From farther than this a new signal starts at its arrow. */
   const NEAR = 180;
-  /** @param {string} arrow @returns {Point[]} */
+  /** @param {ArrowId} arrow @returns {Point[]} */
   const alongArrow = (arrow) => {
     const path = /** @type {SVGPathElement} */ (element(`go-${arrow}`));
     const length = path.getTotalLength();
@@ -225,15 +225,14 @@
     return point;
   };
   /**
-   * Along the arrows, a space between their names, to the middle of the block, with round corners.
+   * Along the arrows to the middle of the block, with round corners.
    * @param {Point} from
-   * @param {string} arrows
+   * @param {ArrowId[]} arrows
    * @param {Point} to
    * @returns {Point[]}
    */
   const wayTo = (from, arrows, to) => {
     const way = arrows
-      .split(" ")
       .map(alongArrow)
       .reduce((done, next) => [...done, ...straight(pointOf(done, -1), pointOf(next, 0)), ...next]);
     const first = pointOf(way, 0);

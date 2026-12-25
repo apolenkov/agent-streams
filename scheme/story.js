@@ -73,7 +73,7 @@
       },
       {
         id: "work",
-        check: 1,
+        check: "1",
         guard: true,
         by: "main",
         at: "1080 290 210 110",
@@ -98,7 +98,7 @@
       },
       {
         id: "rev",
-        check: 2,
+        check: "2",
         guard: true,
         by: "main",
         beside: "second",
@@ -108,7 +108,7 @@
       },
       {
         id: "full",
-        check: 3,
+        check: "3",
         by: "program",
         at: "830 500 210 110",
         title: "Full tests",
@@ -117,7 +117,7 @@
       },
       {
         id: "pub",
-        check: 4,
+        check: "4",
         eye: true,
         by: "main",
         at: "830 680 210 110",

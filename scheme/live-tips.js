@@ -1,31 +1,19 @@
 // The tips of the blocks: what a block is for, who does it, what comes out and what checks it.
 {
-  /** @param {string} id @returns {Tip} */
-  const noteOf = (id) => {
-    const note = globalThis.NOTES.tips[id];
-    if (note === undefined) throw new Error(`no tip ${id}`);
-    return note;
-  };
+  const { tips } = globalThis.NOTES;
   /**
    * An element that live.html or draw.js puts on the page: without it nothing can be drawn.
-   * @param {string} id
-   * @returns {Element}
+   * @type {Tips["element"]}
    */
   const element = (id) => {
     const found = document.querySelector(`#${id}`);
     if (found === null) throw new Error(`no element ${id}`);
     return found;
   };
-  /** An element of live.html beside the drawing. @param {string} id */
+  /** An element of live.html beside the drawing. @type {Tips["byId"]} */
   const byId = (id) => /** @type {HTMLElement} */ (element(id));
   const tip = byId("tip");
-  /**
-   * Adds a child element with this tag and text to a parent, and returns it.
-   * @param {Element} parent
-   * @param {string} name
-   * @param {string} [content]
-   * @returns {HTMLElement}
-   */
+  /** Adds a child element with this tag and text to a parent, and returns it. @type {Tips["put"]} */
   const put = (parent, name, content = "") => {
     const child = document.createElement(name);
     child.textContent = content;
@@ -39,9 +27,9 @@
   const GAP = 14;
   const hovers = matchMedia("(hover: hover)").matches;
   const EDGE = 8;
-  /** @param {string} id @param {string} name */
+  /** @param {TipId} id @param {string} name */
   const fillTip = (id, name) => {
-    const { why, who, out, program, check, eye, rules = [] } = noteOf(id);
+    const { why, who, out, program, check, eye, rules = [] } = tips[id];
     tip.replaceChildren();
     put(tip, "b", name);
     put(tip, "p", why);
@@ -69,7 +57,7 @@
     tip.style.setProperty("--x", `${Math.max(EDGE, x)}px`);
     tip.style.setProperty("--y", `${under + tip.offsetHeight < innerHeight ? under : over}px`);
   };
-  /** @param {{ id: string, title: string }} block */
+  /** @type {Tips["wireTip"]} */
   const wireTip = ({ id, title }) => {
     const block = element(id);
     const open = () => {
@@ -78,7 +66,7 @@
     };
     block.setAttribute("tabindex", "0");
     block.setAttribute("role", "button");
-    block.setAttribute("aria-label", `${title}: ${noteOf(id).why}`);
+    block.setAttribute("aria-label", `${title}: ${tips[id].why}`);
     block.classList.add("tipped");
     // Under a finger only a touch counts: a tip that covers the block would close itself.
     (hovers ? ["mouseenter", "focus", "click"] : ["click"]).forEach((event) => {

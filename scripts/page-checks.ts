@@ -11,9 +11,9 @@ const caption = (page: OpenPage): string => page.find("num").textContent;
 function checkSteps({ story: { blocks, arrows }, steps }: OpenPage): void {
   const arrowIds = new Set(arrows.map(({ id }) => id));
   const blockIds = new Set([...blocks.map(({ id }) => id), "all", "themes"]);
-  for (const { at, also = [], via = "", says } of steps) {
+  for (const { at, also = [], via = [], says } of steps) {
     for (const id of [at, ...also]) assert.ok(blockIds.has(id), `no block ${id}`);
-    for (const id of via.split(" ").filter(Boolean)) assert.ok(arrowIds.has(id), `no arrow ${id}`);
+    for (const id of via) assert.ok(arrowIds.has(id), `no arrow ${id}`);
     assert.equal(says.length, 2);
   }
 }
@@ -24,8 +24,8 @@ const data: Check = (page) => {
   assert.equal(new Set(ids).size, ids.length, "ids repeat");
   checkSteps(page);
   const { tips: notes } = globalThis.NOTES;
-  for (const id of [...blocks.map((block) => block.id), "themes"]) {
-    assert.ok(notes[id]?.why, `no tip ${id}`);
+  for (const id of [...blocks.map((block) => block.id), "themes" as const]) {
+    assert.ok(notes[id].why, `no tip ${id}`);
   }
   // draw.js has a place for every window of a theme.
   const chips = page.find("themes").children.filter((one) => one.tag === "g");

@@ -36,7 +36,7 @@
   /**
    * The color of a step's words and its ball: red for a mistake, green for success, and the
    * plain color otherwise. A badge takes its color from the state, not from the tone.
-   * @param {{ tone?: string }} toned
+   * @param {Step} step
    * @param {string} plain
    * @returns {string}
    */
@@ -53,7 +53,7 @@
 
   const LETTER = 8.6;
   const PLATE = { height: 26, margin: 22, inset: 8, base: 18 };
-  /** @param {string} id @param {string} state */
+  /** @param {Place} id @param {string} state */
   const badge = (id, state) => {
     const [x, y, width, height] = boxOf(id);
     const wide = state.length * LETTER + PLATE.margin;
@@ -192,7 +192,7 @@
   };
   /** @param {Step} step @param {Point} to */
   const roll = (step, to) => {
-    const way = wayTo(show.ball, step.via ?? "", to);
+    const way = wayTo(show.ball, step.via ?? [], to);
     const { base, perPoint, most } = show.speed;
     const duration = Math.min(most, base + way.length * perPoint);
     const began = performance.now();
@@ -252,7 +252,7 @@
     if (playing) svg.unpauseAnimations();
     else svg.pauseAnimations();
   };
-  /** @param {string} id @param {() => void} action */
+  /** @param {PageId} id @param {() => void} action */
   const onClick = (id, action) => {
     byId(id).addEventListener("click", action);
   };
@@ -276,13 +276,9 @@
   byId("speed").textContent = show.speed.name;
 
   // Every block and the panel of the windows can tell what it is for: the tips come from live-tips.js.
-  const themesPanel = PANELS.find(({ id }) => id === "themes");
-  if (themesPanel !== undefined && themesPanel.title !== undefined) {
-    const titled = { id: themesPanel.id, title: themesPanel.title };
-    [...blocks, titled].forEach(wireTip);
-  } else {
-    blocks.forEach(wireTip);
-  }
+  blocks.forEach(wireTip);
+  const topics = PANELS.find(({ id }) => id === "themes");
+  if (topics?.title !== undefined) wireTip({ id: "themes", title: topics.title });
 
   setPlaying(show.playing);
   move(show.index, false);

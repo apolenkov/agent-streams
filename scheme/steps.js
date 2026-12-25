@@ -17,14 +17,14 @@
     },
     {
       at: "phone",
-      via: "you-phone",
+      via: ["you-phone"],
       title: "From a phone: status answers come at once",
       note: "the job goes to the Dispatcher; Mac asleep or no network — the phone stays quiet",
       says: ["Phone → Dispatcher", "new job"],
     },
     {
       at: "dis",
-      via: "phone-dis",
+      via: ["phone-dis"],
       title: "The Dispatcher decides: which window, when, and what model",
       note: "your words reach the window without retelling; the Dispatcher itself writes no code",
       says: [DISPATCHER, "window “Topic B”, due today"],
@@ -32,7 +32,7 @@
     },
     {
       at: "list",
-      via: "dis-list",
+      via: ["dis-list"],
       title: "Your words land in the log word for word",
       note: "we check the log: not one request was lost",
       says: ["Word log", "recorded with the hour"],
@@ -47,7 +47,7 @@
     },
     {
       at: "plan",
-      via: "list-plan",
+      via: ["list-plan"],
       title: "Plan: the goal, how we check it, the due date",
       note: "a new screen we first show you as a picture",
       says: ["Plan", "goal, check, picture"],
@@ -55,7 +55,7 @@
     },
     {
       at: "opus",
-      via: "plan-opus",
+      via: ["plan-opus"],
       title: "The Lead splits the work and hands it out",
       note: "important topics: Opus and Sonnet write, the rest — a low-cost worker",
       says: [CHIEF, "handed out the tasks"],
@@ -65,7 +65,7 @@
     },
     {
       at: "work",
-      via: "opus-work",
+      via: ["opus-work"],
       title: "Whoever got the work writes it, another accepts it",
       note: "first everything planned, then the checks: the long one only once",
       says: [CHIEF, "accepted the parts, sending for checks"],
@@ -74,7 +74,7 @@
     },
     {
       at: "fast",
-      via: "work-fast",
+      via: ["work-fast"],
       title: "Fast tests and the look on a phone",
       note: "small mistakes get caught here, while it is cheap",
       says: ["Fast tests", "passed"],
@@ -82,7 +82,7 @@
     },
     {
       at: "acc",
-      via: "fast-acc",
+      via: ["fast-acc"],
       title: "Another agent accepts it, not the author",
       note: "before you see the page, Sonnet tries it as a first-time user",
       says: ["Acceptance", "accepted, sending to review"],
@@ -90,7 +90,7 @@
     },
     {
       at: "rev",
-      via: "acc-rev",
+      via: ["acc-rev"],
       title: "Two reviews: one found a mistake",
       note: "Opus that did not write it, and a model from another vendor: both are needed",
       says: [REVIEW, "1 mistake, waiting till 14:00"],
@@ -100,7 +100,7 @@
     },
     {
       at: "work",
-      via: "rev-work",
+      via: ["rev-work"],
       title: "The author answers “read” and fixes",
       note: "the checks run all over again",
       says: ["Author → Review", "READ: fixing it"],
@@ -110,7 +110,7 @@
     },
     {
       at: "rev",
-      via: "work-fast fast-acc acc-rev",
+      via: ["work-fast", "fast-acc", "acc-rev"],
       title: "Review again: both passed",
       note: "a score out of 1000, below 950 we do not let through",
       says: [REVIEW, "PASSED, 960 out of 1000"],
@@ -119,7 +119,7 @@
     },
     {
       at: "full",
-      via: "rev-full",
+      via: ["rev-full"],
       title: "All tests: only after the fast ones are green",
       note: "low-priority topics: once in the evening, all finished work at once",
       says: ["Full tests", "green"],
@@ -127,7 +127,7 @@
     },
     {
       at: "pub",
-      via: "full-pub",
+      via: ["full-pub"],
       title: "Merge: only the home window merges",
       note: "the program lets nothing through without “passed” from review and green tests",
       says: ["Merge", "merged"],
@@ -142,7 +142,7 @@
     },
     {
       at: "clean",
-      via: "pub-clean",
+      via: ["pub-clean"],
       title: "We clean up after ourselves",
       note: "card archived, branch and tabs closed",
       says: ["Cleanup", "nothing left behind"],
@@ -150,7 +150,7 @@
     },
     {
       at: "you",
-      via: "clean-you",
+      via: ["clean-you"],
       title: "Done: you get the link and what to look at",
       note: "when we need you — one request in a single “FROM YOU” box",
       says: ["Window → You", "done, here is the link"],
@@ -165,7 +165,7 @@
     },
     {
       at: "themes",
-      via: "clock-themes",
+      via: ["clock-themes"],
       title: "Every minute it checks the windows and the workers",
       note: "it trusts the last line of an answer, not the window icon",
       says: ["Scheduler", "all windows are moving"],
@@ -173,7 +173,7 @@
     },
     {
       at: "dis",
-      via: "all-dis",
+      via: ["all-dis"],
       title: "The status doesn't match reality: red, and the Dispatcher wakes",
       note: "the dashboard refreshes every 5 minutes",
       says: ["Scheduler → Dispatcher", "this card has no due date"],
@@ -190,7 +190,7 @@
     },
     {
       at: "ret",
-      via: "dis-ret",
+      via: ["dis-ret"],
       title: "Your remark is logged word for word, retro hunts the cause",
       note: "the deep review at 02:35, 08:35, 14:35 and 20:30 MSK",
       says: ["Retro", "one fix, handing it to the Mechanic"],
@@ -198,7 +198,7 @@
     },
     {
       at: "mech",
-      via: "ret-mech",
+      via: ["ret-mech"],
       title: "The Mechanic changes a rule",
       note: "a new one only in place of an old one",
       says: ["Mechanic", "sending to review"],
@@ -206,7 +206,7 @@
     },
     {
       at: "all",
-      via: "mech-rr rr-all",
+      via: ["mech-rr", "rr-all"],
       title: "A second opinion accepts it, the rule reaches every window",
       note: "at the next retro we measure: it helped, or we drop it",
       says: ["Rule review", "accepted"],
@@ -221,7 +221,7 @@
     },
     {
       at: "you",
-      via: "dis-you",
+      via: ["dis-you"],
       title: "Morning and evening you get a digest",
       note: "at 09:20 and 20:30 MSK: what closed, what started, what we need from you",
       says: ["Dispatcher → You", "closed 6, started 4"],

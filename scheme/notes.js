@@ -1,12 +1,12 @@
-// What the blocks of story.js mean. The scheme shows it in tips.
+// What the blocks of story.js mean: the scheme shows it in tips. What every field means is in
+// scripts/scheme-types.ts.
 {
   const SMART = "main agent, strong model";
   const SECOND = "second opinion, a model from another vendor";
   const NO_MODEL = "a program, no model";
 
-  /** @type {{ tips: Record<string, Tip> }} */
+  /** @type {{ tips: Record<TipId, Tip> }} */
   const NOTES = {
-    // why, who, out; program: what a program checks here; rules: what the owner asked for.
     tips: {
       you: {
         why: "Say the idea, look at the finished thing. You set the goal, the priority and the look of the screen.",

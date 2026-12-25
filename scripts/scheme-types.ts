@@ -14,15 +14,30 @@ declare global {
    */
   type Harness = "main" | "second" | "helper" | "program";
 
+  /** The blocks of the drawing: story.js draws each of them, notes.js has a tip for each. */
+  type BlockId =
+    | ("you" | "dis" | "clock" | "phone" | "list")
+    | ("ultra" | "opus" | "oc" | "plan" | "work" | "fast")
+    | ("acc" | "rev" | "full" | "pub" | "clean" | "goal")
+    | ("ret" | "mech" | "rr");
+  /** Where a step may stop: a block, every window at once or the panel of the topics. */
+  type Place = BlockId | "all" | "themes";
+  /** An arrow is named by the two places it joins. */
+  type ArrowId = `${Place}-${Place}`;
+
+  /** x and y in one line. */
+  type PointText = `${number} ${number}`;
+  /** x, y, width and height in one line. */
+  type BoxText = `${number} ${number} ${number} ${number}`;
+
   /** One block of the drawing. */
   interface Block {
-    id: string;
-    /** "x y width height" */
-    at: string;
+    id: BlockId;
+    at: BoxText;
     title: string;
     lines: string[];
-    /** The look: dark, main, program or goal. */
-    kind?: string;
+    /** The look. */
+    kind?: "dark" | "main" | "program" | "goal";
     /** The harness that does it. */
     by?: Harness;
     /** One more that does it too. */
@@ -32,24 +47,30 @@ declare global {
     /** Does not work everywhere yet. */
     soon?: boolean;
     /** Which of the four checks it is. */
-    check?: number;
+    check?: "1" | "2" | "3" | "4";
     /** Holds only on attention. */
     eye?: boolean;
   }
 
-  /** One arrow of the drawing: the SVG path and the kind of line (path, err, msg or gain). */
+  /** The line of an arrow: the way of a task, an error, a message or an improvement. */
+  type ArrowKind = "path" | "err" | "msg" | "gain";
+
+  /** One arrow of the drawing. */
   interface Arrow {
-    id: string;
+    id: ArrowId;
+    /** The SVG path. */
     d: string;
-    kind?: string;
+    /** The way of a task when it is not named. */
+    kind?: ArrowKind;
   }
 
   /** One word or phrase beside an arrow. */
   interface Label {
     id?: string;
-    at: string;
+    at: PointText;
     text: string;
-    kind?: string;
+    /** The color of the words: an error, a message or an improvement. */
+    kind?: "r" | "g" | "gain-text";
   }
 
   /**
@@ -65,18 +86,18 @@ declare global {
 
   /** One step of the show. */
   interface Step {
-    /** The block the ball stops at. */
-    at: string;
-    /** The arrows the ball takes. */
-    via?: string | undefined;
+    /** Where the ball stops. */
+    at: Place;
+    /** The arrows the ball takes; without them it does not roll. */
+    via?: ArrowId[];
     title: string;
     note: string;
     /** Who and what for the feed. */
     says: [string, string];
     /** The badge of the block on this step and later. */
-    state?: [string, string] | undefined;
+    state?: [string, string];
     /** Blocks that light together. */
-    also?: string[];
+    also?: Place[];
     tone?: "bad" | "good";
     /** The helpers take and return small tasks. */
     errands?: boolean;
@@ -147,10 +168,11 @@ declare global {
 
   /** A titled box of the drawing. */
   interface Panel {
-    id: string;
-    at: string;
+    id: "all" | "themes" | "talk";
+    at: BoxText;
     title?: string;
-    name?: string;
+    /** Where the title stands. */
+    name?: PointText;
   }
 
   /** The signs of the harnesses and their names in words. */
@@ -159,18 +181,36 @@ declare global {
     HARNESSES: Record<Harness, string>;
   }
 
+  /** The elements of live.html that the scripts fill. */
+  type PageId =
+    | ("scheme" | "wrap" | "tip" | "feed" | "later")
+    | ("updates" | "updated" | "changes")
+    | ("now" | "num" | "cap" | "by" | "sign" | "harness")
+    | ("play" | "next" | "prev" | "speed");
+
+  /** A block or a panel that can tell what it is for. */
+  type TipId = BlockId | "themes";
+
   /** What live-tips.js hands to draw.js and play.js. */
   interface Tips {
     /** Any element of the page by its id; an error when it is missing. */
-    element: (id: string) => Element;
+    element: (id: PageId | Place | `go-${ArrowId}`) => Element;
     /** The same for an element beside the drawing. */
-    byId: (id: string) => HTMLElement;
-    wireTip: (block: { id: string; title: string }) => void;
+    byId: (id: PageId) => HTMLElement;
+    wireTip: (block: { id: TipId; title: string }) => void;
     put: (parent: Element, name: string, content?: string) => HTMLElement;
   }
 
-  /** Attributes for shape(): text goes inside the element, every other name becomes an attribute. */
-  type More = { text?: string | number } & Record<string, string | number | undefined>;
+  /** The attributes that the drawing uses. */
+  type AttributeName =
+    | ("id" | "class" | "d" | "href" | "transform" | "viewBox")
+    | ("x" | "y" | "width" | "height" | "cx" | "cy" | "r" | "rx" | "dy" | "refX" | "refY")
+    | ("fill" | "stroke" | "stroke-width" | "opacity" | "color" | "text-anchor")
+    | ("marker-end" | "markerWidth" | "markerHeight" | "markerUnits" | "orient")
+    | ("dur" | "begin" | "repeatCount" | "calcMode" | "keyTimes" | "keySplines");
+
+  /** For shape(): text goes inside the element, every other name becomes an attribute. */
+  type More = Partial<Record<AttributeName | "text", string | number | undefined>>;
 
   /** A point of the drawing: x and y. */
   type Point = readonly [x: number, y: number];
@@ -202,10 +242,10 @@ declare global {
     errands: SVGElement;
     ball: SVGElement;
     shape: Shape;
-    boxOf: (id: string) => Box;
-    middleOf: (id: string) => Point;
+    boxOf: (id: Place) => Box;
+    middleOf: (id: Place) => Point;
     placeBall: (at: (behind: number) => Point) => void;
-    wayTo: (from: Point, arrows: string, to: Point) => Point[];
+    wayTo: (from: Point, arrows: ArrowId[], to: Point) => Point[];
     pointAt: (way: readonly Point[], position: number) => Point;
   }
 
@@ -213,7 +253,7 @@ declare global {
   var COLORS: Palette;
   var STORY: Story;
   var STEPS: Step[];
-  var NOTES: { tips: Record<string, Tip> };
+  var NOTES: { tips: Record<TipId, Tip> };
   var UPDATES: Updates | undefined;
   var LOOKS: Looks;
   var TIPS: Tips;
