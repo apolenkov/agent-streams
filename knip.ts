@@ -3,7 +3,7 @@ import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
   // The scripts of the page are named in live.html; only the type check reads their contract.
-  entry: ["scripts/*.test.ts", "scripts/scheme-types.ts"],
+  entry: ["scripts/*.test.ts", "scripts/*.spec.ts", "scripts/scheme-types.ts"],
   project: ["**/*.ts"],
   // The copy of the shared standard is pinned by its hash; the source repository uses all its exports.
   ignoreIssues: { "standards/**": ["exports"] },

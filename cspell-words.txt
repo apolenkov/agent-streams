@@ -7,6 +7,7 @@ num
 onbad
 palettegen
 paletteuse
+playwright
 rowlist
 sel
 tspan
