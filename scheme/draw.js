@@ -259,7 +259,7 @@
   byId("updated").textContent = `updated ${UPDATES?.at.replace(" MSK", "")}`;
   UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
 
-  // What play.js moves through the steps and live-tips.js points a tip at.
+  // What play.js moves through the steps: the groups, the ball and the geometry of the way.
   globalThis.DRAW = {
     svg,
     wrap,

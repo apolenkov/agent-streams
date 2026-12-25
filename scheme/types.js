@@ -88,7 +88,7 @@
  */
 
 /**
- * The whole palette: colours.js names them, live.css repeats the ones the CSS needs, and
+ * The whole palette: colors.js names them, live.css repeats the ones the CSS needs, and
  * test/scheme.test.js checks that the two agree.
  * @typedef {Object} Palette
  * @property {string} ink
@@ -124,8 +124,8 @@
  * @property {string[]} lines
  */
 
-// A sign is one or two SVG paths; a panel is a titled box of the drawing. Both are anonymous types on
-// purpose: a sign goes into shape(), which takes attributes by name.
+// A sign is a list of SVG paths, drawn one over the next; a panel is a titled box of the drawing.
+// Both are anonymous types on purpose: a sign goes into shape(), which takes attributes by name.
 /** @typedef {{ d: string, fill?: string, stroke?: string, "stroke-width"?: string }} SignPath */
 /** @typedef {{ id: string, at: string, title?: string, name?: string }} Panel */
 
@@ -172,7 +172,7 @@
  */
 
 /**
- * What draw.js hands to play.js and live-tips.js: the groups a step moves or fills, and the geometry
+ * What draw.js hands to play.js, and only to it: the groups a step moves or fills, and the geometry
  * of the way along the arrows.
  * @typedef {Object} Drawing
  * @property {El} svg
@@ -194,7 +194,8 @@
  * @property {(way: number[][], position: number) => number[]} pointAt
  */
 
-// The shared globals of the page. Each data file fills its own, the page files only read them.
+// The shared globals of the page. The data files fill COLORS, STORY, NOTES, UPDATES and LOOKS;
+// live-tips.js fills TIPS and draw.js fills DRAW; a script reads only what earlier files filled.
 
 /** @type {Palette} */
 var COLORS;

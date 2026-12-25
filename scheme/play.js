@@ -18,7 +18,8 @@
   const USUAL = { name: "Speed: usual", rest: 3200, base: 1000, perPoint: 11, most: 5500 };
 
   /**
-   * The colour of a step or badge: red for a mistake, green for success, the plain colour otherwise.
+   * The colour of a step's words and its ball: red for a mistake, green for success, and the
+   * plain colour otherwise. A badge takes its colour from the state, not from the tone.
    * @param {{ tone?: string }} toned
    * @param {string} plain
    * @returns {string}
