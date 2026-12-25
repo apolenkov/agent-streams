@@ -32,5 +32,5 @@
     helper: "недорогой исполнитель",
     program: "программа без ИИ",
   };
-  globalThis.LOOKS = { SIGNS, HARNESSES };
+  globalThis.LOOKS = { SIGNS, HARNESSES, INK };
 }

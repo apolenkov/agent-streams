@@ -1,0 +1,11 @@
+{
+  "name": "agent-streams",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.8"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"test/*.test.js\""
+  }
+}

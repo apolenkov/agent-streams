@@ -16,14 +16,13 @@
   const hovers = matchMedia("(hover: hover)").matches;
   const EDGE = 8;
   const fillTip = (id, name) => {
-    const { why, who, out, without, program, check, eye, rules = [] } = tips[id];
+    const { why, who, out, program, check, eye, rules = [] } = tips[id];
     tip.replaceChildren();
     put(tip, "b", name);
     put(tip, "p", why);
     [
       ["Кто", who],
       ["На выходе", out],
-      ["Без него", without],
       ["Проверяет программа", program],
       ["Кто проверяет", check],
       ["Держится на внимании", eye],
@@ -72,5 +71,5 @@
   addEventListener("click", ({ target }) => {
     if (target.closest(".tipped, #tip") === null) hide();
   });
-  globalThis.TIPS = { wireTip };
+  globalThis.TIPS = { wireTip, put };
 }

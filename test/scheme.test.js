@@ -1,0 +1,81 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { test } = require("node:test");
+const checks = require("./checks.js");
+const { open, SCRIPTS, SCHEME } = require("./page.js");
+
+test("the page asks only for files that exist", () => {
+  [...SCRIPTS, "live.css"].forEach((name) =>
+    assert.ok(fs.existsSync(path.join(SCHEME, name)), name),
+  );
+});
+
+test("steps, arrows, blocks and tips agree with each other", () => checks.data(open()));
+test("buttons go back and forth round the steps", () => checks.navigation(open()));
+test("the show plays to the last step and stops", () => checks.playing(open()));
+test("a tip opens on a block and closes", () => checks.tips(open()));
+
+test("less motion: no autoplay, no ball on the way", () => {
+  const page = open({ calm: true });
+  assert.equal(page.find("play").textContent, "Пуск");
+  page.find("next").emit("click");
+  assert.equal(page.timers.size, 0);
+  assert.ok(page.find("phone").classList.contains("on"));
+});
+
+test("the address picks the step, a wrong number means the first", () => {
+  const page = open({ hash: "#3" });
+  assert.match(page.find("num").textContent, /^3 из /);
+  assert.equal(page.find("play").textContent, "Пуск");
+  assert.match(open({ hash: "#999" }).find("num").textContent, /^1 из /);
+});
+
+test("pause holds the step, play goes on, speed switches", () => {
+  const page = open();
+  page.find("play").emit("click");
+  assert.equal(page.timers.size, 0);
+  assert.equal(page.find("scheme").animating, false);
+  page.find("play").emit("click");
+  assert.equal(page.find("scheme").animating, true);
+  assert.equal(page.find("speed").textContent, "Скорость: медленно");
+  page.find("speed").emit("click");
+  assert.equal(page.find("speed").textContent, "Скорость: обычно");
+  page.find("speed").emit("click");
+  assert.equal(page.find("speed").textContent, "Скорость: медленно");
+});
+
+test("on a narrow screen the page scrolls after the ball", () => {
+  const page = open();
+  const wrap = page.find("wrap");
+  Object.assign(wrap, { scrollWidth: 1500, clientWidth: 360 });
+  page.find("scheme").box = { top: 100, bottom: 990, height: 890 };
+  let farthest = 0;
+  while (page.tick()) farthest = Math.max(farthest, wrap.scrollLeft);
+  assert.ok(farthest > 0);
+  assert.ok(page.scrolls.length > 0);
+});
+
+test("without a mouse a tip opens by touch and stays on scroll", () => {
+  const page = open({ hovers: false });
+  const block = page.find("goal");
+  block.box = { left: 1100, top: 700, bottom: 780, width: 100 };
+  block.emit("mouseenter");
+  assert.equal(page.find("tip").hidden, true);
+  block.emit("click");
+  page.page.emit("scroll");
+  assert.equal(page.find("tip").hidden, false);
+  assert.ok(page.find("tip").classList.contains("high"));
+  page.page.emit("click", { target: block });
+  assert.equal(page.find("tip").hidden, false);
+});
+
+test("the line about the last change is shown", () => {
+  const page = open();
+  assert.match(page.find("updated").textContent, /^изменено \d/);
+  assert.equal(page.find("changes").children.length, globalThis.UPDATES.lines.length);
+  const none = open({
+    change: (name, source) => (name === "updates.js" ? "" : source),
+  });
+  assert.equal(none.find("updates").hidden, true);
+});
