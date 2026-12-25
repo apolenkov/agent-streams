@@ -177,6 +177,7 @@ const open = ({ calm = false, hovers = true, hash = "", change } = {}) => {
     NOTES: undefined,
     UPDATES: undefined,
     TIPS: undefined,
+    DRAW: undefined,
   };
   Object.entries(globals).forEach(([name, value]) => {
     if (!real.has(name)) real.set(name, Object.getOwnPropertyDescriptor(globalThis, name));

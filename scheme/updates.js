@@ -1,4 +1,4 @@
-// When the scheme last changed and what changed, in short lines. live.js shows it under the title.
+// When the scheme last changed and what changed, in short lines. draw.js shows it under the title.
 globalThis.UPDATES = {
   at: "24.12 18:05 MSK",
   lines: [

@@ -8,11 +8,25 @@
   const CHIEF = "Lead";
   const DISPATCHER = "Dispatcher";
   const REVIEW = "Review";
-  /** In order: at, via, title, note, says, state. Without a state the badge is the usual one, null is no badge. */
-  const step = (...words) => {
-    const [at, via, title, note, says, state = [WORKS, DONE]] = words;
-    return { at, via, title, note, says, state: state ?? undefined };
-  };
+  /**
+   * One step from its parts, in order: at, via, title, note, says, state.
+   * Without a state the badge is the usual one, null is no badge.
+   * @param {string} at
+   * @param {string | undefined} via
+   * @param {string} title
+   * @param {string} note
+   * @param {[string, string]} says
+   * @param {[string, string] | null} [state]
+   * @returns {Step}
+   */
+  const step = (at, via, title, note, says, state = [WORKS, DONE]) => ({
+    at,
+    via,
+    title,
+    note,
+    says,
+    state: state ?? undefined,
+  });
   globalThis.STORY.steps = [
     step(
       "you",

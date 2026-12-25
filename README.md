@@ -51,7 +51,7 @@ Check the install (needs Node 22.10 or newer, no packages to install):
 cd ~/.claude/skills/streams && node --test test/install.test.js test/scheme.test.js
 ```
 
-It checks that `SKILL.md` has a name and a description, that every file it points to exists, and that the diagram page from `scheme/` opens and works. `npm test` runs all the checks. The tests don't judge the meaning of the rules and templates.
+It checks that `SKILL.md` has a name and a description, that every file it points to exists, and that the diagram page from `scheme/` opens and works. `npm test` runs all the checks. `npm run types` (needs `tsc`) checks the diagram data against the types in `scheme/types.js`. The tests don't judge the meaning of the rules and templates.
 
 ## First run in 10 minutes
 
