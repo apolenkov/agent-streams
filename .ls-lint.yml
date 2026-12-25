@@ -1,2 +1,6 @@
 # Names of this repository; the shared part is standards/ls-lint.yml.
 ls: {}
+
+ignore:
+  # Jekyll, which builds GitHub Pages, reads its settings only from this name.
+  - _config.yml

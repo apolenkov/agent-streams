@@ -5,7 +5,7 @@ description: "Work in streams: one topic — one window — one lead session tha
 
 # Working in streams
 
-A stream is one topic: its own window, its own lead session, its own state file. The rules are in [rules.md](rules.md). The picture is the [diagram](scheme/live.html).
+A stream is one topic: its own window, its own lead session, its own state file. The rules are in [rules.md](rules.md). The picture is the [diagram](https://apolenkov.github.io/agent-streams/scheme/live.html).
 
 ## Roles
 

@@ -37,21 +37,19 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 - A task board, any kind: a tracker or a `tasks.md` file.
 - For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
-The skill itself ships no scripts: where automation looks tempting, checks are done by hand. Scripts exist only for the diagram page and the checks in `scripts/`.
+The skill itself ships no scripts: where automation looks tempting, checks are done by hand. Scripts exist only for the diagram page and the checks of this repository.
 
 ## Install
 
 ```sh
-git clone https://github.com/apolenkov/agent-streams ~/.claude/skills/streams
+git clone --depth 1 https://github.com/apolenkov/agent-streams
+mkdir -p ~/.claude/skills/streams
+cp -R agent-streams/skills/streams/. ~/.claude/skills/streams/
 ```
 
-Check the install (needs Node 24.2 or newer, no packages to install):
+Only the skill is installed: `SKILL.md`, `rules.md`, `roles.md` and `templates/`. The diagram page and the checks stay in the clone, and you can delete it.
 
-```sh
-cd ~/.claude/skills/streams && node --test scripts/install.test.ts scripts/scheme.test.ts
-```
-
-It checks that `SKILL.md` has a name and a description, that every file it points to exists, and that the diagram page from `scheme/` opens and works. `npm ci && npm test` runs all the checks of the repository; its packages are for the checks only. The tests don't judge the meaning of the rules and templates.
+To update, run the same commands in an empty folder. If you once cloned the whole repository into `~/.claude/skills/streams`, move that folder away first: after a `git pull` there the skill is no longer in its root.
 
 ## First run in 10 minutes
 
@@ -59,11 +57,11 @@ Start with one stream. No dispatcher or mechanic yet: you play their roles.
 
 1. Pick a repository and one topic.
 2. Create a folder for working files outside the repository, for example `~/streams`.
-3. Copy the [stream template](templates/stream.md) there and name it after the topic. Fill in the goal, two or three tasks and a deadline.
+3. Copy the [stream template](skills/streams/templates/stream.md) there and name it after the topic. Fill in the goal, two or three tasks and a deadline.
 4. Open a window in the repository and run `claude`.
 5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/topic.md, and drive the stream to completion.”
 6. Set the goal with `/goal`: what must be ready and what proves it.
-7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a [brief](templates/brief.md) and a [receipt](templates/receipt.md): copy the text of both templates — the other model has no skill. Merging needs both verdicts.
+7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a [brief](skills/streams/templates/brief.md) and a [receipt](skills/streams/templates/receipt.md): copy the text of both templates — the other model has no skill. Merging needs both verdicts.
 
 What you should see: a plan in the task, a branch with code, check output, two review receipts with scores, a merge and a cleanup. In 10 minutes the stream is running; how long the work takes depends on the task.
 
@@ -71,15 +69,20 @@ Once one stream runs smoothly, add a second, then a dispatcher.
 
 ## Files
 
-- [SKILL.md](SKILL.md) — roles and startup.
-- [rules.md](rules.md) — how the work runs.
-- [roles.md](roles.md) — which model for which role.
-- [templates/stream.md](templates/stream.md) — the stream file.
-- [templates/brief.md](templates/brief.md) — an assignment for an agent.
-- [templates/receipt.md](templates/receipt.md) — a review receipt.
-- [templates/retro.md](templates/retro.md) — retro and actions.
+The skill, the part you install:
+
+- [SKILL.md](skills/streams/SKILL.md) — roles and startup.
+- [rules.md](skills/streams/rules.md) — how the work runs.
+- [roles.md](skills/streams/roles.md) — which model for which role.
+- [templates/stream.md](skills/streams/templates/stream.md) — the stream file.
+- [templates/brief.md](skills/streams/templates/brief.md) — an assignment for an agent.
+- [templates/receipt.md](skills/streams/templates/receipt.md) — a review receipt.
+- [templates/retro.md](skills/streams/templates/retro.md) — retro and actions.
+
+The rest of the repository:
+
 - [scheme/](scheme/live.html) — the live diagram; the root `live.html` only redirects to it from the old address.
-- `scripts/` — checks for the skill and the diagram; run them with `npm test`.
+- `scripts/` — checks for the skill and the diagram. `npm ci && npm test` runs them all (Node 24.2 or newer); the packages are for the checks only.
 - [standards/](standards/README.md) — a copy of the shared code standard; it is not edited here.
 - [SECURITY.md](SECURITY.md) — how to report a vulnerability.
 - [AGENTS.md](AGENTS.md) — for the agent that edits this repository.

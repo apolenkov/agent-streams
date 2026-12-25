@@ -1,20 +1,90 @@
-// Checks an installed copy of the skill: the header of SKILL.md and every file it leads to.
+// Installs the skill by the commands of README.md into an empty home folder and checks the installed copy.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
 
-import { read, ROOT } from "./files.ts";
+import { read, ROOT, tracked } from "./files.ts";
 
-/** The local files a Markdown file links to, as paths from the root of the skill; another file links to none. */
+const ADDRESS = "https://github.com/apolenkov/agent-streams";
+const WORK = mkdtempSync(join(tmpdir(), "agent-streams-"));
+const HOME = join(WORK, "home");
+const SKILL = join(HOME, ".claude/skills/streams");
+
+after(() => {
+  rmSync(WORK, { recursive: true });
+});
+
+/** A shell with an empty home folder and no settings of the person who runs the tests. */
+function run(commands: string, folder: string): void {
+  const author = { GIT_AUTHOR_NAME: "test", GIT_AUTHOR_EMAIL: "test@example.com" };
+  const committer = { GIT_COMMITTER_NAME: "test", GIT_COMMITTER_EMAIL: "test@example.com" };
+  execFileSync("sh", ["-eu", "-c", commands], {
+    cwd: folder,
+    env: { PATH: process.env.PATH, HOME, GIT_CONFIG_NOSYSTEM: "1", ...author, ...committer },
+    stdio: "pipe",
+  });
+}
+
+/** A repository with the files as they are now: the last commit may be older than the change under test. */
+function publish(): string {
+  const source = join(WORK, "origin/agent-streams");
+  for (const file of tracked()) {
+    cpSync(join(ROOT, file), join(source, file), { recursive: true });
+  }
+  run("git init -q && git add -A && git commit -q -m test", source);
+  return pathToFileURL(source).href;
+}
+
+function install(): void {
+  const [, commands = ""] = /## Install\n\n```sh\n([^`]*)```/u.exec(read("README.md")) ?? [];
+  assert.ok(commands.includes(ADDRESS), "README.md has no install commands");
+  const folder = join(WORK, "folder");
+  mkdirSync(HOME);
+  mkdirSync(folder);
+  run(commands.replaceAll(ADDRESS, publish()), folder);
+}
+
+install();
+
+const readInstalled = (file: string): string => readFileSync(join(SKILL, file), "utf8");
+const installed = readdirSync(SKILL, { encoding: "utf8", recursive: true })
+  .filter((file) => statSync(join(SKILL, file)).isFile())
+  .toSorted();
+
+/** The local files a Markdown file links to, as paths from the folder of the skill; another file links to none. */
 const linked = (file: string): string[] =>
-  [...(file.endsWith(".md") ? read(file) : "").matchAll(/\]\(([^)#\s]+)[^)]*\)/gu)]
+  [...(file.endsWith(".md") ? readInstalled(file) : "").matchAll(/\]\(([^)#\s]+)[^)]*\)/gu)]
     .map(([, link = ""]) => link)
     .filter((link) => !/^[a-z]+:/iu.test(link))
     .map((link) => join(dirname(file), link));
 
+test("the commands of the README install the skill and nothing else", () => {
+  assert.deepEqual(installed, [
+    "SKILL.md",
+    "roles.md",
+    "rules.md",
+    "templates/brief.md",
+    "templates/receipt.md",
+    "templates/retro.md",
+    "templates/stream.md",
+  ]);
+});
+
 test("SKILL.md names the skill and says when to use it", () => {
-  const [, header] = /^---\n([\s\S]*?)\n---\n/u.exec(read("SKILL.md")) ?? [];
+  const [, header] = /^---\n([\s\S]*?)\n---\n/u.exec(readInstalled("SKILL.md")) ?? [];
   assert.ok(header, "SKILL.md has no header");
   assert.match(header, /^name: streams$/mu);
   assert.match(header, /^description: "?[^"\s].{40,}/mu);
@@ -24,16 +94,10 @@ test("every file that SKILL.md leads to is in place", () => {
   const seen = new Set(["SKILL.md"]);
   // A set grows while it is walked, so the links of linked files are followed too.
   for (const file of seen) {
-    assert.ok(existsSync(join(ROOT, file)), `missing file: ${file}`);
+    assert.ok(existsSync(join(SKILL, file)), `missing file: ${file}`);
     for (const next of linked(file)) seen.add(next);
   }
   for (const file of ["rules.md", "roles.md", "templates/brief.md", "templates/stream.md"]) {
     assert.ok(seen.has(file), `SKILL.md does not lead to ${file}`);
   }
-});
-
-test("the old address of the scheme leads to the scheme", () => {
-  const [, target] = /content="0; url=([^"]+)"/u.exec(read("live.html")) ?? [];
-  assert.equal(target, "scheme/live.html");
-  assert.ok(existsSync(join(ROOT, target)));
 });

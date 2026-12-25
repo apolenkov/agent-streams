@@ -2,6 +2,7 @@ beatno
 bignum
 chipname
 ffprobe
+nosystem
 num
 onbad
 palettegen

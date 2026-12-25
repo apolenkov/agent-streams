@@ -1,11 +1,8 @@
 // This repository is open and written in English. Cyrillic may live only in the files of the allow list below.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
 import { test } from "node:test";
 
-import { read, ROOT } from "./files.ts";
+import { read, tracked } from "./files.ts";
 
 // Paths where Cyrillic is allowed; one line with the reason for each.
 const ALLOWED = new Map<string, string>([
@@ -16,31 +13,6 @@ const CYRILLIC = /\p{Script=Cyrillic}/u;
 
 /** A Russian word written with escapes, so this file itself stays free of Cyrillic. */
 const RUSSIAN = "\u041f\u0440\u0438\u0432\u0435\u0442";
-
-/** Every file of a folder but the checkout itself and the installed packages. */
-const walk = (folder: string): string[] =>
-  readdirSync(folder, { withFileTypes: true })
-    .filter((entry) => entry.name !== ".git" && entry.name !== "node_modules")
-    .flatMap((entry) => {
-      const file = join(folder, entry.name);
-      if (entry.isDirectory()) return walk(file);
-      return entry.isFile() ? [relative(ROOT, file).split(sep).join("/")] : [];
-    });
-
-const tracked = (): string[] => {
-  try {
-    return execFileSync("git", ["ls-files", "-z"], {
-      cwd: ROOT,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"], // an unpacked archive has no git: stay quiet and walk
-    })
-      .split("\0")
-      .filter((file) => file !== "" && existsSync(join(ROOT, file)));
-  } catch {
-    // an unpacked archive without git: take every file
-    return walk(ROOT);
-  }
-};
 
 type Allowed = ReadonlyMap<string, string>;
 type TextOf = (file: string) => string;

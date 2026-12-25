@@ -1,0 +1,17 @@
+# GitHub Pages builds the site from the root of this repository with Jekyll, which reads only this file name.
+# The installed part is skills/streams/; its pages keep the addresses they had when it stood in the root.
+defaults:
+  - scope: { path: skills/streams/SKILL.md }
+    values: { permalink: /SKILL.html }
+  - scope: { path: skills/streams/roles.md }
+    values: { permalink: /roles.html }
+  - scope: { path: skills/streams/rules.md }
+    values: { permalink: /rules.html }
+  - scope: { path: skills/streams/templates/brief.md }
+    values: { permalink: /templates/brief.html }
+  - scope: { path: skills/streams/templates/receipt.md }
+    values: { permalink: /templates/receipt.html }
+  - scope: { path: skills/streams/templates/retro.md }
+    values: { permalink: /templates/retro.html }
+  - scope: { path: skills/streams/templates/stream.md }
+    values: { permalink: /templates/stream.html }

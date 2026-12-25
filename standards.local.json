@@ -1,9 +1,7 @@
 {
   "profile": "site",
   "layout": {
-    "SKILL.md": "Agents look for this name in the folder that people install; it moves there with the skill.",
-    "rules.md": "Moves with the skill into the installed folder.",
-    "roles.md": "Moves with the skill into the installed folder."
+    "_config.yml": "Jekyll, which builds GitHub Pages, reads its settings only from this name in the root."
   },
   "tsconfig": {
     "skipLibCheck": "We do not edit dependency .d.ts files: the typings of eslint-plugin-project-structure fail with TS2307. The repository has no .d.ts files of its own."

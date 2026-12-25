@@ -1,6 +1,7 @@
 # For the agent that changes this repository
 
-- What a skill is — [SKILL.md](SKILL.md); stream rules — [rules.md](rules.md); models — [roles.md](roles.md).
+- What a skill is — [SKILL.md](skills/streams/SKILL.md); stream rules — [rules.md](skills/streams/rules.md); models — [roles.md](skills/streams/roles.md). People install the folder `skills/streams/` and nothing else, so keep the page and the checks out of it.
+- GitHub Pages serves the root. A published address never changes: when a file moves, `_config.yml` keeps its page where it was, and `scripts/addresses.test.ts` checks it.
 - The diagram page — `scheme/`: blocks and arrows in `story.js`, steps in `steps.js`, tip texts in `notes.js`, signs in `looks.js`, the list of changes in `updates.js`; drawing in `draw.js`, playing the steps in `play.js`, tips in `live-tips.js`. These are plain scripts with no build step, because the page opens from the disk.
 - One place for each thing: colors in `:root` of `scheme/live.css`, words that several files say in `scheme/rules.js`, functions that several scripts need in `scheme/page.js`, the meaning and the type of every field in `scripts/scheme-types.ts`.
 - The data files read nothing but `rules.js`, so their order in `scheme/live.html` is free; a test checks that every script stands below what it reads.
