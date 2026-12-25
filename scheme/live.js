@@ -2,11 +2,11 @@
 const { blocks, arrows, labels, windows, steps } = globalThis.STORY;
 const { SIGNS, HARNESSES, INK } = globalThis.LOOKS;
 const { wireTip, put } = globalThis.TIPS;
-const RED = COLORS.red;
-const GREEN = COLORS.green;
-const AMBER = COLORS.amber;
-const BROWN = COLORS.brown;
-const GREY = COLORS.grey;
+const RED = globalThis.COLORS.red;
+const GREEN = globalThis.COLORS.green;
+const AMBER = globalThis.COLORS.amber;
+const BROWN = globalThis.COLORS.brown;
+const GREY = globalThis.COLORS.grey;
 const HEADS = { path: INK, err: RED, msg: GREY, gain: GREEN };
 /** The width of the drawing and the distance between two points of the way of the ball. */
 const WIDTH = 1600;

@@ -149,7 +149,7 @@ svg {
 }
 .on .box {
   fill: #fff3c9;
-  stroke: #e0a100;
+  stroke: var(--amber);
   stroke-width: 5;
 }
 .on .t,
@@ -298,7 +298,7 @@ svg {
 }
 .tipped:hover .box,
 .tipped:focus-visible .box {
-  stroke: #2f6f9f;
+  stroke: var(--blue);
   stroke-width: 5;
 }
 .fresh {

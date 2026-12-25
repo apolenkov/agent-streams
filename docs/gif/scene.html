@@ -1,23 +1,32 @@
 <!doctype html>
 <!--
   Сцена обложки README (overview.gif). История в четыре бита: зачем навык
-  (поручений много, а статус каждого видно) -> как устроены потоки
+  (поручений много, статус каждого виден) -> как устроены потоки
   (одна тема — одно окно — одна главная сессия) -> как задача проходит
-  приёмку (два независимых ревью, автор сам не принимает) -> итог для
-  человека (сделано, проверено, убрано).
+  приёмку и два ревью перед слиянием -> итог для человека (крупно).
+  Каждая мысль звучит один раз: про потери, про приёмку не автором и про
+  два ревью — по одному месту на всю историю.
 
-  Широкий макет 960x540: каждый бит залит панелями от заголовка до футера,
-  нижняя половина кадра никогда не пустует. Первый кадр бита 1 отвечает
-  «зачем» целиком; последний бит — итог крупно, перечни мелко.
+  Широкий макет 960x540: каждый бит залит панелями от заголовка до футера.
+  Каждый кадр показан целиком, без поштучного раскрытия: пустых колонок и
+  пустых половин нет — колонки растянуты сверху донизу, карточки начинаются
+  сверху. Последний бит — итог крупно: список во всю ширину, не мельче 22px.
 
-  Детерминированная: window.seek(k) рисует кадр k без анимаций. Съёмка —
-  одним браузером, по одной загрузке на кадр, eval не нужен:
-    agent-browser --session gif-agent-streams set viewport 960 540
-    agent-browser --session gif-agent-streams open "file://$PWD/docs/gif/scene.html?k=K"   # K = 0..20
-    agent-browser --session gif-agent-streams screenshot frame-K.png
-  Склейка — ffmpeg (palettegen + paletteuse), длительности кадра задаёт
-  сборочный скрипт. Кадры и временные файлы в репозиторий не класть.
-  Живой просмотр: открыть файл с ?auto.
+  Детерминированная: window.seek(k) рисует кадр k без анимаций. Кадров
+  столько, сколько битов: четыре разных плотных кадра, одинаковых подряд
+  нет. Держатся по ms из SHOW: плотный 2,5–3 с, последний не дольше 3,5 с,
+  вся история не больше 15 с, каждый кадр не короче 250 мс.
+  Съёмка — своим браузером в своей сессии, по одной загрузке на кадр:
+    agent-browser --session <своя-сессия> set viewport 960 540
+    agent-browser --session <своя-сессия> open "file://$PWD/docs/gif/scene.html?k=K"   # K = 0..3
+    agent-browser --session <своя-сессия> screenshot frame-K.png
+  Склейка — ffmpeg в VFR: каждый снятый кадр один, держит свои ms
+  (concat-файл с duration без повтора последнего файла, palettegen +
+  paletteuse, -fps_mode vfr, и -final_delay 340 — иначе микшер срезает
+  длительность последнего кадра; delay — в сотых долях секунды).
+  Кадры и временные файлы в репозиторий не класть.
+  Проверка: ffprobe -show_entries packet=duration_time — ни одной паузы < 0.25.
+  Живой просмотр: открыть файл с ?auto — идёт по настоящему расписанию.
 -->
 <html lang="ru">
   <head>
@@ -121,6 +130,11 @@
       .panel.tall {
         flex: 1;
       }
+      /* Панель и список растянуты сверху донизу: пустого низа не остаётся. */
+      .panel.spread,
+      .rowlist.spread {
+        justify-content: space-between;
+      }
       .panel h3 {
         font-size: 13px;
         font-weight: 700;
@@ -183,8 +197,10 @@
         flex: 1;
         display: flex;
         flex-direction: column;
-        justify-content: center;
         gap: 12px;
+      }
+      .rowlist.tight {
+        gap: 8px;
       }
       .row {
         background: #16223a;
@@ -192,6 +208,9 @@
         border-left: 4px solid var(--dim);
         border-radius: 8px;
         padding: 10px 14px;
+      }
+      .tight .row {
+        padding: 7px 14px;
       }
       .row.red {
         border-left-color: var(--red);
@@ -224,43 +243,38 @@
         font-size: 14px;
         color: var(--dim);
       }
-      .ok {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
+      /* Итог последнего бита: список во всю ширину, крупно, без пустого поля. */
+      .big {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .brow {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 6px solid var(--green);
+        border-radius: 12px;
+        padding: 20px 26px;
+      }
+      .brow .tick {
         color: var(--green);
         font-size: 26px;
         font-weight: 800;
       }
-      .ok::before {
-        content: "✓";
+      .brow b {
         font-size: 26px;
+        font-weight: 800;
       }
-      .files {
-        list-style: none;
-        font-size: 15px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
-      .files li {
-        padding: 7px 6px;
-        border-bottom: 1px solid var(--line);
-        white-space: nowrap;
-      }
-      .files li b {
-        color: var(--accent);
-        font-weight: 700;
-      }
-      .files li span {
+      .brow .what {
+        margin-left: auto;
+        font-size: 24px;
         color: var(--dim);
-      }
-      .show {
-        opacity: 0;
-      }
-      .show.on {
-        opacity: 1;
+        white-space: nowrap;
       }
       footer {
         position: absolute;
@@ -296,19 +310,19 @@
           <span class="hl">ни одно не теряется</span>
         </h2>
         <div class="cols">
-          <div class="panel wide">
+          <div class="panel wide spread">
             <h3>Что видно в любой момент</h3>
-            <div class="ln show now"><span class="hl">сделано</span> <span class="note">— принято не автором, карточка закрыта</span></div>
-            <div class="ln show now"><span class="hl">в работе</span> <span class="note">— в каком потоке и на каком шаге</span></div>
-            <div class="ln show now"><span class="hl">ждёт тебя</span> <span class="note">— видно, что нужно и до какого часа</span></div>
-            <div class="ln small note show now">всё это записано в файле темы, а не в переписке</div>
+            <div class="ln"><span class="hl">сделано</span> <span class="note">— принято не автором</span></div>
+            <div class="ln"><span class="hl">в работе</span> <span class="note">— в каком потоке и на каком шаге</span></div>
+            <div class="ln"><span class="hl">ждёт тебя</span> <span class="note">— видно, что нужно и до какого часа</span></div>
+            <div class="ln small note">всё это записано в файле темы, а не в переписке</div>
           </div>
           <div class="panel tall">
             <h3>Без потоков</h3>
-            <div class="rowlist">
-              <div class="row red show now"><div class="kind">забыто</div><div class="loc">не всплывает месяцами</div></div>
-              <div class="row red show now"><div class="kind">брошено на полпути</div><div class="loc">ветка живёт, задачи нет</div></div>
-              <div class="row red show now"><div class="kind">непонятно, проверял ли кто-то</div><div class="loc">автор принял сам себя</div></div>
+            <div class="rowlist spread">
+              <div class="row red"><div class="kind">забыто</div><div class="loc">не всплывает месяцами</div></div>
+              <div class="row red"><div class="kind">брошено на полпути</div><div class="loc">ветка живёт, задачи нет</div></div>
+              <div class="row red"><div class="kind">непонятно, проверял ли кто-то</div><div class="loc">кто принимал — неизвестно</div></div>
             </div>
           </div>
         </div>
@@ -322,45 +336,49 @@
           <div class="panel tall">
             <h3>Тема А</h3>
             <div class="star">★ главная сессия</div>
-            <div class="rowlist">
-              <div class="row blue show now"><div class="kind">правит схему</div><div class="loc">в работе</div></div>
-              <div class="row green show"><div class="kind">новые проверки</div><div class="loc">готово</div></div>
+            <div class="rowlist tight spread">
+              <div class="row blue"><div class="kind">правит схему</div><div class="loc">в работе</div></div>
+              <div class="row green"><div class="kind">новые проверки</div><div class="loc">готово</div></div>
+              <div class="row green"><div class="kind">макет кадра</div><div class="loc">готово</div></div>
             </div>
           </div>
           <div class="panel tall">
             <h3>Тема Б</h3>
             <div class="star">★ главная сессия</div>
-            <div class="rowlist">
-              <div class="row blue show"><div class="kind">правка правил</div><div class="loc">на ревью</div></div>
-              <div class="row green show"><div class="kind">шаблон брифа</div><div class="loc">готово</div></div>
+            <div class="rowlist tight spread">
+              <div class="row blue"><div class="kind">правка правил</div><div class="loc">на ревью</div></div>
+              <div class="row amber"><div class="kind">вопрос владельцу</div><div class="loc">ждёт ответа</div></div>
+              <div class="row green"><div class="kind">шаблон брифа</div><div class="loc">готово</div></div>
             </div>
           </div>
           <div class="panel tall">
             <h3>Тема В</h3>
             <div class="star">★ главная сессия</div>
-            <div class="rowlist">
-              <div class="row amber show"><div class="kind">черновик отчёта</div><div class="loc">ждёт вторую оценку</div></div>
-              <div class="row blue show now"><div class="kind">чистка доков</div><div class="loc">в работе</div></div>
+            <div class="rowlist tight spread">
+              <div class="row amber"><div class="kind">черновик отчёта</div><div class="loc">ждёт вторую оценку</div></div>
+              <div class="row blue"><div class="kind">чистка доков</div><div class="loc">в работе</div></div>
+              <div class="row green"><div class="kind">ссылки в доках</div><div class="loc">готово</div></div>
             </div>
           </div>
         </div>
-        <div class="fine show now">каждое поручение — ровно в одном потоке, потери видны сразу</div>
+        <div class="fine">каждое поручение — ровно в одном потоке</div>
       </section>
       <section id="b2" data-beat="2">
         <div class="cols">
           <div class="stats">
-            <div class="kicker show now">Перед слиянием работу проверяют</div>
-            <div class="bignum show now">2 <small>независимых ревью</small></div>
-            <div class="sub show now">модели разных компаний</div>
+            <div class="kicker">Перед слиянием работу проверяют</div>
+            <div class="bignum">2 <small>независимых ревью</small></div>
+            <div class="sub">модели разных компаний</div>
           </div>
           <div class="panel tall">
             <h3>Путь одной задачи</h3>
-            <div class="rowlist">
-              <div class="row show now"><div class="kind">План: цель, как проверим, срок</div></div>
-              <div class="row show"><div class="kind">Работа в ветке</div><div class="loc">автор сам не принимает свою работу</div></div>
-              <div class="row amber show"><div class="kind">Одно ревью нашло ошибку — починили</div><div class="loc">нашлось до слияния, а не после</div></div>
-              <div class="row green show"><div class="kind">Оба ревью зелёные, тесты прошли</div></div>
-              <div class="row green show"><div class="kind">Сливает только главная сессия</div></div>
+            <div class="rowlist tight">
+              <div class="row"><div class="kind">План: цель, как проверим, срок</div></div>
+              <div class="row"><div class="kind">Работа в ветке</div><div class="loc">по плану, в своей ветке</div></div>
+              <div class="row"><div class="kind">Приёмка: по критериям, с запуском</div></div>
+              <div class="row amber"><div class="kind">Ревью нашло ошибку — починили</div><div class="loc">нашлось до слияния, а не после</div></div>
+              <div class="row green"><div class="kind">Оба ревью зелёные, все тесты прошли</div></div>
+              <div class="row green"><div class="kind">Сливает только главная сессия</div></div>
             </div>
           </div>
         </div>
@@ -369,71 +387,49 @@
         <h2>
           <span class="hl">Готово всё</span> — и это видно
         </h2>
-        <div class="cols">
-          <div class="panel wide">
-            <h3>Что остаётся после потока</h3>
-            <ul class="files">
-              <li class="show now"><b>карточка темы</b> <span>· закрыта, срок соблюдён</span></li>
-              <li class="show now"><b>ветки и рабочая копия</b> <span>· убраны</span></li>
-              <li class="show now"><b>оценки двух ревью</b> <span>· из 1000</span></li>
-              <li class="show now"><b>разбор потока</b> <span>· что улучшить в следующий раз</span></li>
-            </ul>
-          </div>
+        <div class="big">
+          <div class="brow"><span class="tick">✓</span><b>карточка темы</b><span class="what">закрыта, срок соблюдён</span></div>
+          <div class="brow"><span class="tick">✓</span><b>ветки и рабочая копия</b><span class="what">убраны</span></div>
+          <div class="brow"><span class="tick">✓</span><b>квитанции ревью</b><span class="what">оценки из 1000</span></div>
+          <div class="brow"><span class="tick">✓</span><b>разбор потока</b><span class="what">что улучшить в следующий раз</span></div>
         </div>
-        <div class="ok show now">ни одно поручение не потеряно</div>
       </section>
     </main>
     <footer id="dots"><i></i><i></i><i></i><i></i></footer>
     <script>
-      // Расписание кадров: диапазоны индексов на бит. Элементы ".now" видны с
-      // первого кадра бита; остальные ".show" — по одному на кадр. Последний
-      // кадр бита — холд, ffmpeg даёт ему длинную длительность. Бит 1 показан
-      // целиком с первого кадра: он отвечает «зачем» сразу.
-      const BEATS = [
-        [0, 2],
-        [3, 8],
-        [9, 13],
-        [14, 20],
+      // Расписание кадров: кадр = бит + сколько его держать. Битов четыре,
+      // кадр показан целиком — раскрытия по шагам нет, одинаковых подряд
+      // состояний нет, склейка идёт в VFR. Плотный кадр держит 2,9 с,
+      // последний — 3,4 с; всего 12,1 с, каждый кадр не короче 250 мс.
+      const SHOW = [
+        { beat: 0, ms: 2900 },
+        { beat: 1, ms: 2900 },
+        { beat: 2, ms: 2900 },
+        { beat: 3, ms: 3400 },
       ];
-      const FRAME_COUNT = 21;
       const els = (sel) => [...document.querySelectorAll(sel)];
-      const marks = els("section").map((s) => ({
-        s,
-        kids: els("#" + s.id + " .show"),
-        first: BEATS[+s.dataset.beat][0],
-        last: BEATS[+s.dataset.beat][1],
-      }));
-      window.FRAME_COUNT = FRAME_COUNT;
+      const marks = els("section").map((s) => ({ s, beat: +s.dataset.beat }));
+      window.FRAME_COUNT = SHOW.length;
       window.seek = (k) => {
+        const frame = SHOW[Math.min(k, SHOW.length - 1)];
         for (const b of marks) {
-          const live = k >= b.first && k <= b.last;
-          b.s.classList.toggle("live", live);
-          const local = k - b.first;
-          let step = 0;
-          for (const el of b.kids) {
-            if (el.classList.contains("now")) {
-              el.classList.toggle("on", live);
-              continue;
-            }
-            step += 1;
-            el.classList.toggle("on", live && local >= step);
-          }
+          b.s.classList.toggle("live", b.beat === frame.beat);
         }
-        const beat = BEATS.findIndex(([a, z]) => k >= a && k <= z);
-        document.getElementById("beatno").textContent = beat + 1 + " / 4";
-        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === beat));
+        document.getElementById("beatno").textContent = frame.beat + 1 + " / 4";
+        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === frame.beat));
       };
       const wanted = Number((location.search.match(/[?&]k=(\d+)/) ?? [])[1]);
       if (location.search.includes("auto")) {
         let k = 0;
         const tick = () => {
           window.seek(k);
-          k = (k + 1) % FRAME_COUNT;
-          setTimeout(tick, 450);
+          const ms = SHOW[k].ms;
+          k = (k + 1) % SHOW.length;
+          setTimeout(tick, ms);
         };
         tick();
       } else {
-        window.seek(Number.isFinite(wanted) ? Math.min(wanted, FRAME_COUNT - 1) : 0);
+        window.seek(Number.isFinite(wanted) ? Math.min(wanted, SHOW.length - 1) : 0);
       }
     </script>
   </body>
