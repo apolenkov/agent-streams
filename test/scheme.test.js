@@ -29,6 +29,15 @@ test("the colours in the CSS agree with the palette in colors.js", () => {
   assert.equal(vars.msg, COLORS.grey);
 });
 
+test("live.css keeps every colour in :root, and every variable used", () => {
+  const css = fs.readFileSync(path.join(PAGE, "live.css"), "utf8");
+  const [, root, rest] = /:root\s*\{([^}]*)\}([\s\S]*)/.exec(css);
+  assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(rest), false, "a colour outside :root");
+  [...root.matchAll(/--([a-z-]+):/g)].forEach(([, name]) =>
+    assert.ok(rest.includes(`var(--${name})`), `--${name} is declared but nobody reads it`),
+  );
+});
+
 test("steps, arrows, blocks and tips agree with each other", () => checks.data(open()));
 test("buttons go back and forth round the steps", () => checks.navigation(open()));
 test("the show plays to the last step and stops", () => checks.playing(open()));

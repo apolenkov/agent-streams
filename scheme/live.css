@@ -1,22 +1,34 @@
 :root {
   /* A hand-copied echo of the palette in scheme/colors.js: CSS cannot read a script.
-     test/scheme.test.js checks that the two agree. */
+     test/scheme.test.js checks that the two agree and that this is the only place with colours. */
   --ink: #233645;
   --red: #d6102a;
   --blue: #2f6f9f;
   --grey: #5d6f7b;
-  --line: #d5dde3;
   --panel: #eef2f5;
   --ok: #2e7d5b;
   --amber: #e0a100;
   --msg: #8496a1;
+  /* the shades the palette does not name, in one place all the same */
+  --paper: #fff; /* backgrounds, white strokes and text */
+  --link: #1d5a88;
+  --edge: #9fb0bb; /* box outline, and the mark of what is rolling out */
+  --card-edge: #c4cfd7; /* outline of the chips, cards and feed rows */
+  --eye: #ffd34d; /* the eye mark and its legend dot */
+  --error-text: #b50d22;
+  --lit: #fff3c9; /* a block the current step lights up */
+  --lit-bad: #fde3e6; /* the same, in a step with a mistake */
+  --button: rgba(255, 255, 255, 0.16);
+  --button-hover: rgba(255, 255, 255, 0.3);
+  --tip-rule: rgba(255, 255, 255, 0.3); /* the line over the rules inside a tip */
+  --shadow: rgba(35, 54, 69, 0.28);
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font:
     18px/1.45 Montserrat,
@@ -30,7 +42,7 @@ main {
   padding: 24px 28px 56px;
 }
 a {
-  color: #1d5a88;
+  color: var(--link);
 }
 .home {
   display: inline-block;
@@ -61,7 +73,7 @@ svg {
   align-items: center;
   gap: 20px;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   border-radius: 14px;
   padding: 14px 18px;
   margin: 14px 0 10px;
@@ -95,8 +107,8 @@ svg {
   font-weight: 600;
   line-height: 1;
   font-family: inherit;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
+  color: var(--paper);
+  background: var(--button);
   border: 0;
   border-radius: 10px;
   min-width: 48px;
@@ -105,15 +117,15 @@ svg {
   cursor: pointer;
 }
 .now button:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--button-hover);
 }
 .now button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--paper);
   outline-offset: 2px;
 }
 .box {
-  fill: #fff;
-  stroke: #9fb0bb;
+  fill: var(--paper);
+  stroke: var(--edge);
   stroke-width: 2;
   transition:
     fill 0.45s,
@@ -145,10 +157,10 @@ svg {
 }
 .dark .t,
 .dark .s {
-  fill: #fff;
+  fill: var(--paper);
 }
 .on .box {
-  fill: #fff3c9;
+  fill: var(--lit);
   stroke: var(--amber);
   stroke-width: 5;
 }
@@ -157,7 +169,7 @@ svg {
   fill: var(--ink);
 }
 .onbad .box {
-  fill: #fde3e6;
+  fill: var(--lit-bad);
   stroke: var(--red);
   stroke-width: 5;
 }
@@ -190,18 +202,18 @@ svg {
 }
 .check {
   fill: var(--ink);
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 2;
 }
 .eye {
-  fill: #ffd34d;
+  fill: var(--eye);
   stroke: var(--amber);
   stroke-width: 2;
 }
 .check-text {
   font-size: 17px;
   font-weight: 700;
-  fill: #fff;
+  fill: var(--paper);
   text-anchor: middle;
 }
 .eye-text {
@@ -215,7 +227,7 @@ svg {
   height: 24px;
   border: 2px solid var(--amber);
   border-radius: 50%;
-  background: #ffd34d;
+  background: var(--eye);
   color: var(--ink);
   font-style: normal;
   font-weight: 800;
@@ -234,14 +246,14 @@ svg {
   fill: var(--ok);
 }
 .lab.r {
-  fill: #b50d22;
+  fill: var(--error-text);
 }
 .lab.g {
   fill: var(--grey);
 }
 .chip {
-  fill: #fff;
-  stroke: #c4cfd7;
+  fill: var(--paper);
+  stroke: var(--card-edge);
   stroke-width: 1.5;
 }
 .lead {
@@ -274,12 +286,12 @@ svg {
   z-index: 40;
   width: min(380px, calc(100vw - 16px));
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   border-radius: 12px;
   padding: 14px 16px;
   font-size: 17px;
   pointer-events: none;
-  box-shadow: 0 8px 24px rgba(35, 54, 69, 0.28);
+  box-shadow: 0 8px 24px var(--shadow);
 }
 .tip b {
   display: block;
@@ -375,7 +387,7 @@ svg {
   height: 34px;
   padding: 3px;
   border-radius: 9px;
-  background: #fff;
+  background: var(--paper);
 }
 .keys {
   display: flex;
@@ -414,7 +426,7 @@ svg {
   border-radius: 0;
 }
 .legend .later {
-  border: 2px dashed #9fb0bb;
+  border: 2px dashed var(--edge);
 }
 .chipname {
   font-size: 17px;
@@ -426,13 +438,13 @@ svg {
   fill: var(--grey);
 }
 .plate {
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 2;
 }
 .state {
   font-size: 15px;
   font-weight: 700;
-  fill: #fff;
+  fill: var(--paper);
   text-anchor: middle;
 }
 .saying {
@@ -443,8 +455,8 @@ svg {
   font-weight: 700;
 }
 .card {
-  fill: #fff;
-  stroke: #c4cfd7;
+  fill: var(--paper);
+  stroke: var(--card-edge);
   stroke-width: 1.5;
 }
 .fresh .card {
@@ -454,7 +466,7 @@ svg {
 .tip ul {
   margin: 8px 0 0;
   padding: 8px 0 0 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid var(--tip-rule);
 }
 @media (max-width: 760px) {
   .feed {
@@ -463,7 +475,7 @@ svg {
     margin-top: 10px;
   }
   .feed div {
-    border: 1.5px solid #c4cfd7;
+    border: 1.5px solid var(--card-edge);
     border-radius: 10px;
     padding: 9px 12px;
   }

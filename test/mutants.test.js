@@ -1,4 +1,5 @@
 // The checks have to fail on a spoiled scheme: each mutant breaks one place of one script.
+// The file names follow the code: draw.js builds the picture, play.js moves it through the steps.
 const assert = require("node:assert/strict");
 const { afterEach, test } = require("node:test");
 const checks = require("./checks.js");
@@ -15,17 +16,17 @@ const MUTANTS = [
     'why: "A rule acts',
     'why: "", old: "A rule acts',
   ],
-  ["a window is not drawn", "data", "live.js", "windows.map(", "windows.slice(1).map("],
+  ["a window is not drawn", "data", "draw.js", "windows.map(", "windows.slice(1).map("],
   [
     "back does not wrap",
     "navigation",
-    "live.js",
+    "play.js",
     "(index + steps.length) % steps.length",
     "Math.max(0, index)",
   ],
-  ["the old light stays", "navigation", "live.js", 'remove("on", "onbad")', 'remove("onbad")'],
-  ["the show does not stop", "playing", "live.js", "if (isLast(show.index)) {", "if (false) {"],
-  ["the feed keeps all", "playing", "live.js", ".slice(-ROWS.length)", ".slice(0)"],
+  ["the old light stays", "navigation", "play.js", 'remove("on", "onbad")', 'remove("onbad")'],
+  ["the show does not stop", "playing", "play.js", "if (isLast(show.index)) {", "if (false) {"],
+  ["the feed keeps all", "playing", "play.js", ".slice(-ROWS.length)", ".slice(0)"],
   ["Escape does not close", "tips", "live-tips.js", '"Escape"', '"Esc"'],
   [
     "a touch beside does not close",
@@ -37,19 +38,19 @@ const MUTANTS = [
   [
     "a step has no title",
     "content",
-    "live.js",
+    "play.js",
     '"cap").textContent = step.title',
     '"cap").textContent = ""',
   ],
   [
     "who and what are swapped",
     "content",
-    "live.js",
+    "play.js",
     "[who, what] = step.says",
     "[what, who] = step.says",
   ],
-  ["a bad step is not red", "content", "live.js", '"bad" ? "onbad" : "on"', '"bad" ? "on" : "on"'],
-  ["the doer is not lit", "content", "live.js", "both.includes(card.dataset.by)", "false"],
+  ["a bad step is not red", "content", "play.js", '"bad" ? "onbad" : "on"', '"bad" ? "on" : "on"'],
+  ["the doer is not lit", "content", "play.js", "both.includes(card.dataset.by)", "false"],
   ["the ink is not shared", "content", "looks.js", "HARNESSES, INK }", "HARNESSES }"],
   ["a tip drops the program line", "tips", "live-tips.js", '["A program checks", program],', ""],
   [

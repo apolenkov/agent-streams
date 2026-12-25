@@ -1,5 +1,6 @@
-// The drawing of the scheme. Its steps are in steps.js, tips in notes.js: a new scheme is a copy of this
-// folder with these three files changed. live.js draws and plays it.
+// The drawing of the scheme: its blocks, arrows, labels and theme windows. Its steps are in steps.js,
+// tips in notes.js: a new scheme is a copy of this folder with these three files changed.
+// draw.js draws it, play.js plays it; types.js says what fields each of these files may hold.
 
 globalThis.STORY = {
   // by: the harness (main, second, helper) or program, when no model takes part;
@@ -223,4 +224,6 @@ globalThis.STORY = {
     { name: "Topic D", color: globalThis.COLORS.slate, stages: ["queued", "all tests"] },
     { name: "Topic E", color: globalThis.COLORS.slate, stages: ["research", "plan"] },
   ],
+  // An empty part of the show: steps.js fills it with the steps of the one show, in order.
+  steps: [],
 };

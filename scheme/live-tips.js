@@ -2,6 +2,13 @@
 {
   const { tips } = globalThis.NOTES;
   const tip = document.querySelector("#tip");
+  /**
+   * Adds a child element with this tag and text to a parent, and returns it.
+   * @param {El} parent
+   * @param {string} name
+   * @param {string} [content]
+   * @returns {El}
+   */
   const put = (parent, name, content = "") => {
     const element = document.createElement(name);
     element.textContent = content;
@@ -15,6 +22,7 @@
   const GAP = 14;
   const hovers = matchMedia("(hover: hover)").matches;
   const EDGE = 8;
+  /** @param {string} id @param {string} name */
   const fillTip = (id, name) => {
     const { why, who, out, program, check, eye, rules = [] } = tips[id];
     tip.replaceChildren();
@@ -34,6 +42,7 @@
     list.hidden = rules.length === 0;
     tip.hidden = false;
   };
+  /** @param {El} block */
   const placeTip = (block) => {
     const { left, width, top, bottom } = block.getBoundingClientRect();
     tip.classList.toggle("high", top + bottom > innerHeight);
@@ -43,6 +52,7 @@
     tip.style.setProperty("--x", `${Math.max(EDGE, x)}px`);
     tip.style.setProperty("--y", `${under + tip.offsetHeight < innerHeight ? under : over}px`);
   };
+  /** @param {{ id: string, title: string }} block */
   const wireTip = ({ id, title }) => {
     const block = document.querySelector(`#${id}`);
     const open = () => {

@@ -21,7 +21,7 @@ const data = (page) => {
   [...blocks.map(({ id }) => id), "themes"].forEach((id) =>
     assert.ok(tips[id]?.why, `no tip ${id}`),
   );
-  // live.js has a place for every window of a theme.
+  // draw.js has a place for every window of a theme.
   const chips = page.find("themes").children.filter((one) => one.tag === "g");
   assert.equal(chips.length, windows.length);
   chips.forEach((chip) => assert.doesNotMatch(chip.getAttribute("transform"), /undefined/));
