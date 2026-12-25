@@ -56,9 +56,9 @@ const playing = (page) => {
   assert.equal(page.find("play").textContent, "Пауза");
 };
 
-/** Walks forward to the step with this number and lets the ball arrive. */
-const goTo = (page, number) => {
-  for (let at = 1; at < number; at += 1) {
+/** Presses «next» this many times and lets the ball arrive each time. */
+const stepForward = (page, count) => {
+  for (let done = 0; done < count; done += 1) {
     page.find("next").emit("click");
     page.run();
   }
@@ -81,11 +81,11 @@ const content = (page) => {
   shows(steps[0]);
   assert.equal(page.find("feed").children[0].children[0].style.color, "#233645");
   assert.deepEqual(lit(page), []);
-  goTo(page, 2);
+  stepForward(page, 1);
   shows(steps[1]);
   assert.deepEqual(lit(page), ["helper"]);
   const bad = steps.findIndex((step) => step.tone === "bad");
-  goTo(page, bad);
+  stepForward(page, bad - 1);
   shows(steps[bad]);
   assert.ok(page.find(steps[bad].at).classList.contains("onbad"), "no red light");
   assert.equal(page.find(steps[bad].at).classList.contains("on"), false);
@@ -109,6 +109,7 @@ const tips = (page) => {
   block.emit("mouseleave");
   assert.equal(tip.hidden, true);
   block.emit("mouseenter");
+  assert.equal(tip.hidden, false);
   page.page.emit("click", { target: page.body });
   assert.equal(tip.hidden, true);
 };
