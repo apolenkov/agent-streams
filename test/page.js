@@ -3,8 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const SCHEME = path.join(__dirname, "..", "scheme");
-const HTML = fs.readFileSync(path.join(SCHEME, "live.html"), "utf8");
+const PAGE = path.join(__dirname, "..", "scheme");
+const HTML = fs.readFileSync(path.join(PAGE, "live.html"), "utf8");
 /** The scripts in the order of the page: the order is part of the contract between them. */
 const SCRIPTS = [...HTML.matchAll(/<script src="([^"]+)"/g)].map((found) => found[1]);
 
@@ -171,6 +171,7 @@ const open = ({ calm = false, hovers = true, hash = "", change } = {}) => {
     requestAnimationFrame: (action) => later("frame", action, 16),
     cancelAnimationFrame: (id) => timers.delete(id),
     performance: { now: () => clock },
+    COLORS: undefined,
     STORY: undefined,
     LOOKS: undefined,
     NOTES: undefined,
@@ -182,7 +183,7 @@ const open = ({ calm = false, hovers = true, hash = "", change } = {}) => {
     Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   });
   SCRIPTS.forEach((name) => {
-    const file = path.join(SCHEME, name);
+    const file = path.join(PAGE, name);
     if (change === undefined) {
       delete require.cache[file];
       require(file);
@@ -210,4 +211,4 @@ const open = ({ calm = false, hovers = true, hash = "", change } = {}) => {
   return { find, page, body, tick, run, timers, scrolls, story: globalThis.STORY };
 };
 
-module.exports = { open, close, SCRIPTS, SCHEME };
+module.exports = { open, close, SCRIPTS, PAGE };

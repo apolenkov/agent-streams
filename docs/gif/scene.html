@@ -1,0 +1,436 @@
+<!doctype html>
+<!--
+  Сцена обложки README (overview.gif). История в четыре бита: зачем навык
+  (поручений много, статус каждого виден) -> как устроены потоки
+  (одна тема — одно окно — одна главная сессия) -> как задача проходит
+  приёмку и два ревью перед слиянием -> итог для человека (крупно).
+  Каждая мысль звучит один раз: про потери, про приёмку не автором и про
+  два ревью — по одному месту на всю историю.
+
+  Широкий макет 960x540: каждый бит залит панелями от заголовка до футера.
+  Каждый кадр показан целиком, без поштучного раскрытия: пустых колонок и
+  пустых половин нет — колонки растянуты сверху донизу, карточки начинаются
+  сверху. Последний бит — итог крупно: список во всю ширину, не мельче 22px.
+
+  Детерминированная: window.seek(k) рисует кадр k без анимаций. Кадров
+  столько, сколько битов: четыре разных плотных кадра, одинаковых подряд
+  нет. Держатся по ms из SHOW: плотный 2,5–3 с, последний не дольше 3,5 с,
+  вся история не больше 15 с, каждый кадр не короче 250 мс.
+  Съёмка — своим браузером в своей сессии, по одной загрузке на кадр:
+    agent-browser --session <своя-сессия> set viewport 960 540
+    agent-browser --session <своя-сессия> open "file://$PWD/docs/gif/scene.html?k=K"   # K = 0..3
+    agent-browser --session <своя-сессия> screenshot frame-K.png
+  Склейка — ffmpeg в VFR: каждый снятый кадр один, держит свои ms
+  (concat-файл с duration без повтора последнего файла, palettegen +
+  paletteuse, -fps_mode vfr, и -final_delay 340 — иначе микшер срезает
+  длительность последнего кадра; delay — в сотых долях секунды).
+  Кадры и временные файлы в репозиторий не класть.
+  Проверка: ffprobe -show_entries packet=duration_time — ни одной паузы < 0.25.
+  Живой просмотр: открыть файл с ?auto — идёт по настоящему расписанию.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Потоки агентов — сцена для гифки</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #131c2e;
+        --line: #24334d;
+        --ink: #eef3fb;
+        --dim: #9db0cc;
+        --accent: #6ea8fe;
+        --red: #ff6b6b;
+        --green: #4ade80;
+        --amber: #fbbf24;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 960px;
+        height: 540px;
+        overflow: hidden;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.35 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 12px 28px 9px;
+        border-bottom: 2px solid var(--line);
+      }
+      header .name {
+        font-size: 21px;
+        font-weight: 800;
+      }
+      header .name em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      header .beatno {
+        font-size: 13px;
+        color: var(--dim);
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      main {
+        position: relative;
+        height: 478px;
+      }
+      section {
+        position: absolute;
+        inset: 0;
+        padding: 20px 28px 40px;
+        display: none;
+        flex-direction: column;
+        gap: 16px;
+      }
+      section.live {
+        display: flex;
+      }
+      h2 {
+        font-size: 40px;
+        line-height: 1.15;
+        font-weight: 800;
+      }
+      h2 .hl {
+        color: var(--accent);
+      }
+      .cols {
+        display: flex;
+        gap: 16px;
+        flex: 1;
+        min-height: 0;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .panel.wide {
+        flex: 1.15;
+      }
+      .panel.tall {
+        flex: 1;
+      }
+      /* Панель и список растянуты сверху донизу: пустого низа не остаётся. */
+      .panel.spread,
+      .rowlist.spread {
+        justify-content: space-between;
+      }
+      .panel h3 {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      .panel .star {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 2px;
+      }
+      .ln {
+        font-size: 18px;
+        line-height: 1.65;
+        white-space: nowrap;
+      }
+      .ln .hl {
+        color: var(--accent);
+      }
+      .ln .note {
+        color: var(--dim);
+      }
+      .ln.small {
+        font-size: 14px;
+      }
+      .stats {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        flex: 1.25;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px 28px;
+      }
+      .kicker {
+        font-size: 22px;
+        color: var(--dim);
+        font-weight: 700;
+      }
+      .bignum {
+        font-size: 88px;
+        font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .bignum small {
+        font-size: 34px;
+        font-weight: 800;
+      }
+      .sub {
+        font-size: 26px;
+        color: var(--dim);
+        font-weight: 700;
+      }
+      .rowlist {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .rowlist.tight {
+        gap: 8px;
+      }
+      .row {
+        background: #16223a;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--dim);
+        border-radius: 8px;
+        padding: 10px 14px;
+      }
+      .tight .row {
+        padding: 7px 14px;
+      }
+      .row.red {
+        border-left-color: var(--red);
+      }
+      .row.blue {
+        border-left-color: var(--accent);
+      }
+      .row.amber {
+        border-left-color: var(--amber);
+      }
+      .row.green {
+        border-left-color: var(--green);
+      }
+      .row .kind {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .row .loc {
+        font-size: 13px;
+        color: var(--dim);
+        margin-top: 1px;
+      }
+      .row.red .kind {
+        color: var(--red);
+      }
+      .row.green .kind {
+        color: var(--green);
+      }
+      .fine {
+        font-size: 14px;
+        color: var(--dim);
+      }
+      /* Итог последнего бита: список во всю ширину, крупно, без пустого поля. */
+      .big {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .brow {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 6px solid var(--green);
+        border-radius: 12px;
+        padding: 20px 26px;
+      }
+      .brow .tick {
+        color: var(--green);
+        font-size: 26px;
+        font-weight: 800;
+      }
+      .brow b {
+        font-size: 26px;
+        font-weight: 800;
+      }
+      .brow .what {
+        margin-left: auto;
+        font-size: 24px;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      footer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 28px;
+      }
+      footer i {
+        flex: 1;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      footer i.hot {
+        background: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="name">Потоки <em>агентов</em></span>
+      <span class="beatno" id="beatno"></span>
+    </header>
+    <main>
+      <section id="b0" data-beat="0">
+        <h2>
+          Много дел сразу —<br />
+          <span class="hl">ни одно не теряется</span>
+        </h2>
+        <div class="cols">
+          <div class="panel wide spread">
+            <h3>Что видно в любой момент</h3>
+            <div class="ln"><span class="hl">сделано</span> <span class="note">— принято не автором</span></div>
+            <div class="ln"><span class="hl">в работе</span> <span class="note">— в каком потоке и на каком шаге</span></div>
+            <div class="ln"><span class="hl">ждёт тебя</span> <span class="note">— видно, что нужно и до какого часа</span></div>
+            <div class="ln small note">всё это записано в файле темы, а не в переписке</div>
+          </div>
+          <div class="panel tall">
+            <h3>Без потоков</h3>
+            <div class="rowlist spread">
+              <div class="row red"><div class="kind">забыто</div><div class="loc">не всплывает месяцами</div></div>
+              <div class="row red"><div class="kind">брошено на полпути</div><div class="loc">ветка живёт, задачи нет</div></div>
+              <div class="row red"><div class="kind">непонятно, проверял ли кто-то</div><div class="loc">кто принимал — неизвестно</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="b1" data-beat="1">
+        <h2>
+          Одна тема — одно окно,<br />
+          <span class="hl">одна главная сессия</span>
+        </h2>
+        <div class="cols">
+          <div class="panel tall">
+            <h3>Тема А</h3>
+            <div class="star">★ главная сессия</div>
+            <div class="rowlist tight spread">
+              <div class="row blue"><div class="kind">правит схему</div><div class="loc">в работе</div></div>
+              <div class="row green"><div class="kind">новые проверки</div><div class="loc">готово</div></div>
+              <div class="row green"><div class="kind">макет кадра</div><div class="loc">готово</div></div>
+            </div>
+          </div>
+          <div class="panel tall">
+            <h3>Тема Б</h3>
+            <div class="star">★ главная сессия</div>
+            <div class="rowlist tight spread">
+              <div class="row blue"><div class="kind">правка правил</div><div class="loc">на ревью</div></div>
+              <div class="row amber"><div class="kind">вопрос владельцу</div><div class="loc">ждёт ответа</div></div>
+              <div class="row green"><div class="kind">шаблон брифа</div><div class="loc">готово</div></div>
+            </div>
+          </div>
+          <div class="panel tall">
+            <h3>Тема В</h3>
+            <div class="star">★ главная сессия</div>
+            <div class="rowlist tight spread">
+              <div class="row amber"><div class="kind">черновик отчёта</div><div class="loc">ждёт вторую оценку</div></div>
+              <div class="row blue"><div class="kind">чистка доков</div><div class="loc">в работе</div></div>
+              <div class="row green"><div class="kind">ссылки в доках</div><div class="loc">готово</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="fine">каждое поручение — ровно в одном потоке</div>
+      </section>
+      <section id="b2" data-beat="2">
+        <div class="cols">
+          <div class="stats">
+            <div class="kicker">Перед слиянием работу проверяют</div>
+            <div class="bignum">2 <small>независимых ревью</small></div>
+            <div class="sub">модели разных компаний</div>
+          </div>
+          <div class="panel tall">
+            <h3>Путь одной задачи</h3>
+            <div class="rowlist tight">
+              <div class="row"><div class="kind">План: цель, как проверим, срок</div></div>
+              <div class="row"><div class="kind">Работа в ветке</div><div class="loc">по плану, в своей ветке</div></div>
+              <div class="row"><div class="kind">Приёмка: по критериям, с запуском</div></div>
+              <div class="row amber"><div class="kind">Ревью нашло ошибку — починили</div><div class="loc">нашлось до слияния, а не после</div></div>
+              <div class="row green"><div class="kind">Оба ревью зелёные, все тесты прошли</div></div>
+              <div class="row green"><div class="kind">Сливает только главная сессия</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="b3" data-beat="3">
+        <h2>
+          <span class="hl">Готово всё</span> — и это видно
+        </h2>
+        <div class="big">
+          <div class="brow"><span class="tick">✓</span><b>карточка темы</b><span class="what">закрыта, срок соблюдён</span></div>
+          <div class="brow"><span class="tick">✓</span><b>ветки и рабочая копия</b><span class="what">убраны</span></div>
+          <div class="brow"><span class="tick">✓</span><b>квитанции ревью</b><span class="what">оценки из 1000</span></div>
+          <div class="brow"><span class="tick">✓</span><b>разбор потока</b><span class="what">что улучшить в следующий раз</span></div>
+        </div>
+      </section>
+    </main>
+    <footer id="dots"><i></i><i></i><i></i><i></i></footer>
+    <script>
+      // Расписание кадров: кадр = бит + сколько его держать. Битов четыре,
+      // кадр показан целиком — раскрытия по шагам нет, одинаковых подряд
+      // состояний нет, склейка идёт в VFR. Плотный кадр держит 2,9 с,
+      // последний — 3,4 с; всего 12,1 с, каждый кадр не короче 250 мс.
+      const SHOW = [
+        { beat: 0, ms: 2900 },
+        { beat: 1, ms: 2900 },
+        { beat: 2, ms: 2900 },
+        { beat: 3, ms: 3400 },
+      ];
+      const els = (sel) => [...document.querySelectorAll(sel)];
+      const marks = els("section").map((s) => ({ s, beat: +s.dataset.beat }));
+      window.FRAME_COUNT = SHOW.length;
+      window.seek = (k) => {
+        const frame = SHOW[Math.min(k, SHOW.length - 1)];
+        for (const b of marks) {
+          b.s.classList.toggle("live", b.beat === frame.beat);
+        }
+        document.getElementById("beatno").textContent = frame.beat + 1 + " / 4";
+        els("#dots i").forEach((d, i) => d.classList.toggle("hot", i === frame.beat));
+      };
+      const wanted = Number((location.search.match(/[?&]k=(\d+)/) ?? [])[1]);
+      if (location.search.includes("auto")) {
+        let k = 0;
+        const tick = () => {
+          window.seek(k);
+          const ms = SHOW[k].ms;
+          k = (k + 1) % SHOW.length;
+          setTimeout(tick, ms);
+        };
+        tick();
+      } else {
+        window.seek(Number.isFinite(wanted) ? Math.min(wanted, SHOW.length - 1) : 0);
+      }
+    </script>
+  </body>
+</html>
