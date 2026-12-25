@@ -1,6 +1,6 @@
-# Для агента, который меняет этот репозиторий
+# For the agent that changes this repository
 
-- Что такое навык — [SKILL.md](SKILL.md), правила потока — [rules.md](rules.md), модели — [roles.md](roles.md).
-- Страница со схемой — `scheme/`: шаги — `scheme/steps.js`, блоки и стрелки — `scheme/story.js`, подсказки — `scheme/notes.js`, рисует и играет — `scheme/live.js`. Это обычные скрипты без сборки; порядок тегов в `scheme/live.html` важен.
-- Проверка: `npm test` (Node 22.10 или новее, пакеты ставить не нужно). Она же меряет покрытие и проверяет, что тесты падают на испорченном коде.
-- Репозиторий открытый: личных и рабочих названий, адресов и секретов здесь быть не должно.
+- What a skill is — [SKILL.md](SKILL.md); stream rules — [rules.md](rules.md); models — [roles.md](roles.md).
+- The diagram page — `scheme/`: steps in `scheme/steps.js`, blocks and arrows in `scheme/story.js`, tooltips in `scheme/notes.js`, drawing and animation in `scheme/live.js`. These are plain scripts with no build step; the tag order in `scheme/live.html` matters.
+- Checks: `npm test` (Node 22.10 or newer, no packages to install). It also measures coverage and verifies that the tests fail on broken code.
+- This is a public repository: no personal or work names, addresses or secrets here.

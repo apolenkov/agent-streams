@@ -1,55 +1,55 @@
 ---
 name: streams
-description: "Работа потоками: одна тема — одно окно — одна главная сессия, которая доводит задачи до конца. Используй, когда пользователь говорит «поток», «потоки», «главная сессия», «диспетчер», «механик», «сторож», «ретро»; когда надо вести несколько дел параллельно, запустить их заново после перерыва, раздать задания агентам, отдать работу на ревью, закрыть задачу или понять, что брошено."
+description: "Work in streams: one topic — one window — one lead session that drives its tasks to the end. Use when the user says “stream”, “streams”, “lead session”, “dispatcher”, “mechanic”, “watchdog”, “retro”; when you need to run several jobs in parallel, resume them after a break, hand assignments out to agents, send work for review, close a task, or find out what was dropped."
 ---
 
-# Работа потоками
+# Working in streams
 
-Поток — это одна тема: своё окно, своя главная сессия и свой файл состояния. Правила — в [rules.md](rules.md). Картинкой — [схема](scheme/live.html).
+A stream is one topic: its own window, its own lead session, its own state file. The rules are in [rules.md](rules.md). The picture is the [diagram](scheme/live.html).
 
-## Роли
+## Roles
 
-| Роль | Что делает | Чего не делает |
+| Role | What it does | What it doesn't do |
 | --- | --- | --- |
-| Владелец, человек, для которого работа | задаёт цель и приоритеты, делает то, что агент физически не может | не пересылает сообщения между окнами |
-| Диспетчер, один | принимает мысли владельца, отдаёт их потокам, следит за сроками, ведёт ретро | не пишет код и не сливает |
-| Механик | меняет правила по итогам ретро | не берёт задачи тем |
-| Главная сессия потока | ведёт тему до конца: план, работа, слияние, уборка | не берёт чужое |
-| Исполнитель | одно задание по брифу | не расширяет объём, не сливает |
-| Ревьюеры, два: сильная модель, не автор, и модель другой компании | проверяют и ставят оценку, нужны обе | не правят чужую работу |
-| Сторож | замечает, что кто-то встал | не принимает решений |
+| Owner, the human the work is for | sets the goal and priorities, does what an agent physically cannot | doesn't relay messages between windows |
+| Dispatcher, one | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code, merges nothing |
+| Mechanic | changes the rules based on retro results | takes no tasks from topics |
+| Lead session of a stream | drives a topic to the end: plan, work, merge, cleanup | doesn't take on someone else's work |
+| Worker | one assignment from a brief | doesn't widen the scope, doesn't merge |
+| Reviewers, two: a strong model that isn't the author, and a model from another vendor | check and score; both are required | don't edit someone else's work |
+| Watchdog | notices when someone is stuck | makes no decisions |
 
-Диспетчер, механик и сторож нужны при нескольких потоках. С одним это делает владелец.
+You need a dispatcher, a mechanic and a watchdog with several streams. With one stream, the owner plays these roles.
 
-Сторож — это проверка по расписанию. Без программы диспетчер раз в час обходит окна и смотрит: идёт ли работа, не ждёт ли окно ответа, не вышел ли срок, не сжат ли контекст, не кончается ли лимит.
+The watchdog is a scheduled check. Without a program for it, the dispatcher walks the windows once an hour and looks: is work moving, is a window waiting for an answer, has a deadline passed, was the context compacted, is a limit running out.
 
-Какую модель брать на роль — [roles.md](roles.md).
+Which model to take for a role — [roles.md](roles.md).
 
-## Запуск
+## Startup
 
-1. Для каждой темы назначьте репозиторий. У репозитория один хозяин: только он пишет в основную ветку.
-2. Заведите файл потока по [заготовке](templates/stream.md). Все файлы потоков лежат в одной папке вне репозитория. Временные запреты записывайте в файл потока, в раздел «Не делаем сейчас».
-3. Откройте окно с сильной моделью.
-4. Поставьте [цель окна](rules.md). Первое сообщение: «Ты главная сессия потока. Прочитай навык streams и свой файл, доведи поток до конца».
-5. Тема закончена — закройте окно.
+1. Assign a repository to each topic. A repository has one owner: only it writes to the main branch.
+2. Create a stream file from the [template](templates/stream.md). All stream files live in one folder outside the repository. Record temporary prohibitions in the stream file, under “Not doing now”.
+3. Open a window with a strong model.
+4. Set the [window goal](rules.md). First message: “You are the lead session of this stream. Read the streams skill and your file, and bring the stream to the end.”
+5. Topic finished — close the window.
 
-## Диспетчер
+## Dispatcher
 
-Мысль владельца:
+An owner's thought:
 
-1. Записать дословно.
-2. Найти тему. Нет подходящей — спросить, нужен ли новый поток.
-3. Дописать несказанное: зачем это, что получится, как проверить, что не берём.
-4. Отдать хозяину темы и записать в задачу.
-5. Ответить владельцу тремя строками: понял так, добавил сам, не берём.
+1. Write it down verbatim.
+2. Find the topic. No suitable one — ask whether a new stream is needed.
+3. Add what went unsaid: why it's needed, what the result will be, how to check it, what we don't take.
+4. Hand it to the topic's owner and record it in the task.
+5. Answer the owner in three lines: understood this way, added on my own, not taking.
 
-Обход раз в час: у каждой задачи есть хозяин, шаг и срок; у каждого «жду» есть причина; каждая просьба записана в задачу.
+The hourly walk: every task has an owner, a step and a deadline; every “waiting” has a reason; every request is recorded in a task.
 
-## Что читать
+## What to read
 
-| Кто | Что |
+| Who | What |
 | --- | --- |
-| Главная сессия — при старте и после сжатия контекста | [rules.md](rules.md), свой файл потока |
-| Исполнитель | только свой [бриф](templates/brief.md) |
-| Ревьюер | бриф и [квитанцию](templates/receipt.md) |
-| Диспетчер и механик | этот файл, правила, [ретро](templates/retro.md) |
+| Lead session — at startup and after context compaction | [rules.md](rules.md), its stream file |
+| Worker | only their own [brief](templates/brief.md) |
+| Reviewer | the brief and the [receipt](templates/receipt.md) |
+| Dispatcher and mechanic | this file, the rules, the [retro](templates/retro.md) |

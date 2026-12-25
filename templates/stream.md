@@ -1,27 +1,27 @@
-# Поток: <тема>
+# Stream: <topic>
 
-ИТОГ · <чч:мм> · закрыто <N> из <M> · сейчас: <что> · дальше: <что> · срок <когда>
+STATUS · <hh:mm> · closed <N> of <M> · now: <what> · next: <what> · due <when>
 
-Цель: <что получит владелец>
-Репозиторий: <где>
-Приоритет: <высокий | средний | низкий>
+Goal: <what the owner gets>
+Repository: <where>
+Priority: <high | medium | low>
 
-## Задачи
+## Tasks
 
-- [ ] <задача> — критерий: <чем доказать> — срок <когда>
+- [ ] <task> — criterion: <what proves it> — due <when>
 
-## Состояние
+## State
 
-<где остановились, ветка, дерево, открытые окна>
+<where you stopped, branch, tree, open windows>
 
-## Жду
+## Waiting for
 
-<чего, от кого, до какого часа, почему нельзя раньше>
+<what, from whom, until what hour, why it can't be sooner>
 
-## Запас
+## Fallback
 
-- <дело на время ожидания>
+- <something to do while waiting>
 
-## Не делаем сейчас
+## Not doing now
 
-- <что и почему>
+- <what and why>

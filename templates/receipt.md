@@ -1,16 +1,16 @@
-# Квитанция ревью: <задача>
+# Review receipt: <task>
 
-Объём: <что проверено>
-Не проверено: <что и почему>
-Модели: автор <модель, компания> · ревьюер <модель, компания>, не автор
-Запущено: <команды и итог>
+Scope: <what was checked>
+Not checked: <what and why>
+Models: author <model, vendor> · reviewer <model, vendor>, not the author
+Ran: <commands and result>
 
-## Замечания
+## Findings
 
-| Баллы | Где | Дефект | Доказательство |
+| Points | Where | Defect | Proof |
 | --- | --- | --- | --- |
-| -<N> | <файл:строка> | <что ломается> | <вывод или шаги> |
+| -<N> | <file:line> | <what breaks> | <output or steps> |
 
-Баллы снимаются только за настоящие дефекты.
+Points come off only for real defects.
 
-Вердикт: <PASS | FIX> <баллы> из 1000 на <полный SHA>
+Verdict: <PASS | FIX> <points> out of 1000 on <full SHA>
