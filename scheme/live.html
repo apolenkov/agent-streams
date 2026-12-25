@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Как работают потоки агентов</title>
+    <title>How agent streams work</title>
     <link rel="stylesheet" href="live.css" />
   </head>
   <body>
     <main>
-      <a class="home" href="https://apolenkov.github.io/agent-streams/">← Потоки агентов</a>
-      <h1>Как мы работаем</h1>
+      <a class="home" href="https://apolenkov.github.io/agent-streams/">← Agent Streams</a>
+      <h1>How we work</h1>
       <details class="updates" id="updates">
         <summary id="updated"></summary>
         <ul id="changes"></ul>
       </details>
       <ul class="lead">
-        <li>Одна тема — одно окно, в нём главный агент ведёт её до конца.</li>
-        <li>Принимает работу всегда другой, не тот, кто делал.</li>
-        <li>Вы нужны дважды: сказать мысль и посмотреть готовое.</li>
+        <li>One topic — one window, and its lead session carries it to the end.</li>
+        <li>Work is always accepted by another, never by whoever made it.</li>
+        <li>You are needed twice: to say the idea, and to look at the finished thing.</li>
       </ul>
       <div class="now" id="now">
         <span class="num" id="num"></span>
@@ -26,47 +26,47 @@
         ></span>
         <span class="cap" id="cap"></span>
         <span class="keys"
-          ><button id="prev" type="button" aria-label="Шаг назад">←</button>
-          <button id="play" type="button">Пауза</button>
-          <button id="next" type="button" aria-label="Шаг вперёд">→</button>
+          ><button id="prev" type="button" aria-label="Previous step">←</button>
+          <button id="play" type="button">Pause</button>
+          <button id="next" type="button" aria-label="Next step">→</button>
           <button id="speed" type="button"></button
         ></span>
       </div>
       <ul class="legend">
-        <li data-by="main" title="Claude Code: ведёт темы, принимает работу">
-          <svg class="sign"><use href="#sign-main"></use></svg>основной
+        <li data-by="main" title="Claude Code: runs the topics, accepts the work">
+          <svg class="sign"><use href="#sign-main"></use></svg>main
         </li>
-        <li data-by="second" title="Модель другой компании">
-          <svg class="sign"><use href="#sign-second"></use></svg>второе мнение
+        <li data-by="second" title="A model from another vendor">
+          <svg class="sign"><use href="#sign-second"></use></svg>second opinion
         </li>
-        <li data-by="helper" title="Недорогой исполнитель: пишет темы средней и низкой важности">
-          <svg class="sign"><use href="#sign-helper"></use></svg>исполнитель
+        <li data-by="helper" title="Low-cost worker: writes medium and low priority topics">
+          <svg class="sign"><use href="#sign-helper"></use></svg>worker
         </li>
-        <li data-by="program" title="Программа без ИИ: с ошибкой не пустит">
-          <svg class="sign"><use href="#sign-program"></use></svg>программа
+        <li data-by="program" title="A program, no AI: it will not let an error through">
+          <svg class="sign"><use href="#sign-program"></use></svg>program
         </li>
-        <li><i class="fix"></i>ошибка</li>
-        <li><i class="gain"></i>улучшение</li>
-        <li title="Кто проверяет: автор, другая модель, общая проверка, слияние">
-          <i class="mark">①→④</i>проверяют
+        <li><i class="fix"></i>error</li>
+        <li><i class="gain"></i>improvement</li>
+        <li title="Who checks: the author, another model, the shared check, the merge">
+          <i class="mark">①→④</i>checks
         </li>
-        <li title="Держится на внимании, программы нет"><i class="warn">!</i>без программы</li>
-        <li><i class="talk"></i>сообщения</li>
-        <li id="later" hidden><i class="later"></i>вводим</li>
+        <li title="Relies on the model's attention, no program enforces it"><i class="warn">!</i>no program</li>
+        <li><i class="talk"></i>messages</li>
+        <li id="later" hidden><i class="later"></i>rolling out</li>
       </ul>
-      <p class="hint">Наведите на блок или коснитесь его: зачем он, кто делает и что на выходе.</p>
+      <p class="hint">Hover over a block or touch it: what it is for, who does it, and what comes out.</p>
       <div class="tip" id="tip" role="tooltip" hidden></div>
       <div class="wrap" id="wrap">
         <svg
           id="scheme"
           viewBox="0 0 1600 890"
           role="group"
-          aria-label="Путь задачи: вы, телефон, диспетчер, список, план, работа, проверки, приёмка, ревью, публикация, уборка и снова вы"
+          aria-label="The path of a task: you, the phone, the dispatcher, the task list, the plan, work, checks, acceptance, review, publishing, cleanup, and back to you"
         ></svg>
       </div>
       <p class="hint">
-        Программа сама проверяет тесты, слияние и закрытие, а у крупного и план. Приёмку,
-        «прочитано» и взгляд на живую страницу пока держит внимание модели.
+        The program itself checks the tests, the merge and the closing — for big work, the plan too.
+        Acceptance, “read”, and the look at the live page still rest on the model's attention.
       </p>
       <div class="feed" id="feed"></div>
       <footer></footer>

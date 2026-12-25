@@ -1,24 +1,24 @@
-# Ретро
+# Retro
 
-## Что мешало
+## What got in the way
 
-| Когда | Событие | Корень | Где ещё так же |
+| When | Event | Root | Where else it's the same |
 | --- | --- | --- | --- |
-| <чч:мм> | <что случилось> | <почему> | <места> |
+| <hh:mm> | <what happened> | <why> | <places> |
 
-## Мера (одна)
+## Action (one)
 
-- Что меняем: <действие>
-- Что перестаём делать: <действие>
-- Чем мерить: <число>
-- Сейчас: <значение>
-- Цель: <значение>
-- Проверить: <когда>
+- What we change: <action>
+- What we stop doing: <action>
+- What to measure: <number>
+- Now: <value>
+- Target: <value>
+- Check: <when>
 
-## Проверка прошлой меры
+## Check of the last action
 
-Было <число>, стало <число>: <оставить | откатить>.
+Was <number>, now <number>: <keep | roll back>.
 
-## Владельцу
+## To the owner
 
-Улучшилось: <…>. Откатили: <…>. Пробуем: <…>.
+Improved: <…>. Rolled back: <…>. Trying: <…>.

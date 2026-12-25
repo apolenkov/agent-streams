@@ -1,32 +1,33 @@
-# Задание: <название>
+# Assignment: <name>
 
-Роль: <исполнитель | приёмка | ревью>
-Слова владельца: «<дословно>»
-Цель и получатель: <зачем и кому>
-Репозиторий и дерево: <где>
-Коммит основной ветки: <полный SHA>
+Role: <worker | acceptance | review>
+Owner's words: “<verbatim>”
+Goal and recipient: <why, and for whom>
+Repository and tree: <where>
+Commit of the main branch: <full SHA>
 
-## Критерии (всего 1000)
+## Criteria (1000 in total)
 
-- <критерий> — <баллы> — проверка: <команда, файл или снимок>
+- <criterion> — <points> — check: <command, file or screenshot>
 
-## Что делать
+## What to do
 
-<объём>
+<scope>
 
-## Нельзя
+## Never
 
-- расширять объём и сливать;
-- читать и печатать секреты;
-- удалять, обходить хуки и отказы разрешений;
-- <своё для этой задачи>
+- widen the scope or merge;
+- read or print secrets;
+- delete anything;
+- bypass hooks or permission denials;
+- <specific to this task>
 
-Неясно или противоречиво — верни вопросом.
+Unclear or contradictory — answer with a question.
 
-Предел расхода: <время или лимит>. У предела сохрани и верни, что есть.
+Spend limit: <time or limit>. At the limit, save what you have and return it.
 
-## Что вернуть
+## What to return
 
-Что изменено, какие проверки запущены и их вывод, что не сделано и почему.
+What changed, which checks you ran and their output, what is not done and why.
 
-Для ревью: коммит <SHA>, ответ — квитанцией, её заготовку приложи к этому брифу. Свои выводы автор в бриф не пишет.
+For a review: commit <SHA>, answer with a receipt, attach the receipt template to this brief. The author doesn't write their own findings into the brief.

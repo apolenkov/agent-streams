@@ -37,7 +37,7 @@ test("a tip opens on a block and closes", () => checks.tips(open()));
 
 test("less motion: no autoplay, no ball on the way", () => {
   const page = open({ calm: true });
-  assert.equal(page.find("play").textContent, "Пуск");
+  assert.equal(page.find("play").textContent, "Play");
   page.find("next").emit("click");
   assert.equal(page.timers.size, 0);
   assert.ok(page.find("phone").classList.contains("on"));
@@ -45,9 +45,9 @@ test("less motion: no autoplay, no ball on the way", () => {
 
 test("the address picks the step, a wrong number means the first", () => {
   const page = open({ hash: "#3" });
-  assert.match(page.find("num").textContent, /^3 из /);
-  assert.equal(page.find("play").textContent, "Пуск");
-  assert.match(open({ hash: "#999" }).find("num").textContent, /^1 из /);
+  assert.match(page.find("num").textContent, /^3 of /);
+  assert.equal(page.find("play").textContent, "Play");
+  assert.match(open({ hash: "#999" }).find("num").textContent, /^1 of /);
 });
 
 test("pause holds the step, play goes on, speed switches", () => {
@@ -57,11 +57,11 @@ test("pause holds the step, play goes on, speed switches", () => {
   assert.equal(page.find("scheme").animating, false);
   page.find("play").emit("click");
   assert.equal(page.find("scheme").animating, true);
-  assert.equal(page.find("speed").textContent, "Скорость: медленно");
+  assert.equal(page.find("speed").textContent, "Speed: slow");
   page.find("speed").emit("click");
-  assert.equal(page.find("speed").textContent, "Скорость: обычно");
+  assert.equal(page.find("speed").textContent, "Speed: usual");
   page.find("speed").emit("click");
-  assert.equal(page.find("speed").textContent, "Скорость: медленно");
+  assert.equal(page.find("speed").textContent, "Speed: slow");
 });
 
 test("on a narrow screen the page scrolls after the ball", () => {
@@ -91,7 +91,7 @@ test("without a mouse a tip opens by touch and stays on scroll", () => {
 
 test("the line about the last change is shown", () => {
   const page = open();
-  assert.match(page.find("updated").textContent, /^изменено \d/);
+  assert.match(page.find("updated").textContent, /^updated \d/);
   assert.equal(page.find("changes").children.length, globalThis.UPDATES.lines.length);
   const none = open({
     change: (name, source) => (name === "updates.js" ? "" : source),

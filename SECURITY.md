@@ -1,7 +1,7 @@
-# Безопасность
+# Security
 
-Здесь правила для агентов и статичная страница со схемой. Сервера и сбора данных нет.
+This repository holds rules for agents and a static diagram page. No server, no data collection.
 
-Нашли уязвимость (например, правило ведёт агента к раскрытию секретов или страница выполняет чужой код) — откройте [задачу](https://github.com/apolenkov/agent-streams/issues) без подробностей и попросите личный способ связи. Подробности и секреты в открытую задачу не пишите.
+Found a vulnerability (for example, a rule leads an agent to reveal secrets, or the page runs foreign code) — open an [issue](https://github.com/apolenkov/agent-streams/issues) without details and ask for a private channel. Don't put details or secrets in the public issue.
 
-Ответ — в течение двух недель. Исправляем только последнюю версию основной ветки.
+Answer within two weeks. We fix only the latest version of the main branch.

@@ -1,88 +1,88 @@
-# Потоки агентов
+# Agent streams
 
-![Обложка: много дел сразу — ни одно не теряется, на экране статусы «сделано», «в работе», «ждёт тебя» и список «без потоков»; затем «одна тема — одно окно, одна главная сессия», три темы рядом; затем «путь одной задачи»: план, работа, приёмка, затем два независимых ревью, ошибку чинят до слияния; итог: «готово всё — и это видно», карточка закрыта, ветки убраны, квитанции ревью и разбор на месте](docs/gif/overview.gif)
+![Cover: “Many jobs at once, none lost” — on screen the statuses done, in progress, needs you, and next to them a “without streams” list; then “One topic, one window, one lead session”, three topics side by side; then “The path of one task”: plan, work, acceptance, two independent reviews, “mistakes are fixed before merge”; finally “All done, and you can see it”: card closed, branches cleaned up, review receipts filed](docs/gif/overview.gif)
 
-Навык для Claude Code. Он помогает вести несколько дел сразу силами агентов и не терять задачи.
+A skill for Claude Code. It helps you run several jobs at once through agents and never lose one.
 
-Кому полезно: вы даёте агентам больше одного поручения, и вам трудно понять, что сделано, что проверено и что брошено.
+Who it helps: you give agents more than one job, and it's hard to tell what's done, what's checked and what was dropped.
 
-Получается: у каждой темы своё окно и своя главная сессия, работа перед слиянием проходит приёмку и два независимых ревью, а состояние каждой задачи записано в её файле.
+What you get: every topic has its own window and its own lead session, work passes acceptance and two independent reviews before merge, and every task's state lives in its own file.
 
-Идея простая: одна тема — одно окно — одна главная сессия, она доводит задачи своей темы до конца. Автор работы сам её не принимает.
+The idea is simple: one topic — one window — one lead session, and it drives its topic's tasks to the end. The author never accepts their own work.
 
-## Как устроено
+## How it works
 
 ```text
-              Владелец: цель, приоритеты
-                          |
-                      Диспетчер -------- Механик
-                          |              (правила)
-          +---------------+---------------+
-          |               |               |
-       Поток A         Поток B         Поток C
-    главная сессия
-          |
-    план -> работа -> приёмка -> ревью -> все тесты
-                                              |
-                                   слияние -> уборка
+                Owner: goal, priorities
+                           |
+                      Dispatcher -------- Mechanic
+                           |               (rules)
+           +---------------+---------------+
+           |               |               |
+        Stream A         Stream B         Stream C
+      lead session
+           |
+     plan -> work -> acceptance -> review -> all tests
+                                                 |
+                                   merge -> cleanup
 ```
 
-[Живая схема](https://apolenkov.github.io/agent-streams/scheme/live.html) показывает путь задачи по шагам, открывается и на телефоне. Главная сессия на ней названа «Главный», исполнители — «Рой агентов» и «Исполнитель», проверка по расписанию — «Планировщик».
+The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) shows the path of a task step by step and opens on a phone too. On it the lead session is called Lead, the workers Agent swarm and Worker, the scheduled check Scheduler.
 
-## Что нужно
+## What you need
 
 - Claude Code.
 - git.
-- Программа окон, любая: мультиплексор терминала или просто вкладки.
-- Доска задач, любая: трекер или файл `tasks.md`.
-- Для слияния: два ревью. Одно делает сильная модель, которая не писала код, другое — агент с моделью другой компании.
+- Any terminal with windows or tabs: a terminal multiplexer or a plain terminal app.
+- A task board, any kind: a tracker or a `tasks.md` file.
+- For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
-Своих скриптов у самого навыка нет: там, где напрашивается автоматика, проверяют руками. Скрипты есть только у страницы схемы и у проверок в `test/`.
+The skill itself ships no scripts: where automation looks tempting, checks are done by hand. Scripts exist only for the diagram page and the checks in `test/`.
 
-## Установка
+## Install
 
 ```sh
 git clone https://github.com/apolenkov/agent-streams ~/.claude/skills/streams
 ```
 
-Проверка установки (нужен Node 22.10 или новее, пакеты ставить не нужно):
+Check the install (needs Node 22.10 or newer, no packages to install):
 
 ```sh
 cd ~/.claude/skills/streams && node --test test/install.test.js test/scheme.test.js
 ```
 
-Она смотрит, что у `SKILL.md` есть имя и описание, все файлы, на которые он ведёт, на месте, и что страница схемы из `scheme/` открывается и работает. Все проверки запускает `npm test`. Смысл правил и заготовок тесты не проверяют.
+It checks that `SKILL.md` has a name and a description, that every file it points to exists, and that the diagram page from `scheme/` opens and works. `npm test` runs all the checks. The tests don't judge the meaning of the rules and templates.
 
-## Первый запуск за 10 минут
+## First run in 10 minutes
 
-Начните с одного потока. Диспетчер и механик пока не нужны: их роль играете вы.
+Start with one stream. No dispatcher or mechanic yet: you play their roles.
 
-1. Выберите репозиторий и одну тему.
-2. Создайте вне репозитория папку для рабочих файлов, например `~/streams`.
-3. Скопируйте туда [заготовку потока](templates/stream.md) и назовите по теме. Впишите цель, две-три задачи и срок.
-4. Откройте окно в репозитории и запустите `claude`.
-5. Напишите: «Ты главная сессия потока. Прочитай навык streams и файл ~/streams/тема.md, доведи поток до конца».
-6. Поставьте цель командой `/goal`: что должно быть готово и чем это доказать.
-7. Когда сессия отдаст работу на ревью, откройте ещё два окна: новую сессию `claude` с сильной моделью (например, `claude --model opus`) и модель другой компании. Дайте каждой [бриф](templates/brief.md) и [квитанцию](templates/receipt.md): скопируйте текст обеих заготовок, навыка у другой модели нет. Для слияния нужны обе оценки.
+1. Pick a repository and one topic.
+2. Create a folder for working files outside the repository, for example `~/streams`.
+3. Copy the [stream template](templates/stream.md) there and name it after the topic. Fill in the goal, two or three tasks and a deadline.
+4. Open a window in the repository and run `claude`.
+5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/topic.md, and drive the stream to completion.”
+6. Set the goal with `/goal`: what must be ready and what proves it.
+7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a [brief](templates/brief.md) and a [receipt](templates/receipt.md): copy the text of both templates — the other model has no skill. Merging needs both verdicts.
 
-Что вы должны увидеть: план в задаче, ветку с кодом, вывод проверок, две квитанции ревью с оценками, слияние и уборку. За 10 минут поток запустится; сколько продлится работа, зависит от задачи.
+What you should see: a plan in the task, a branch with code, check output, two review receipts with scores, a merge and a cleanup. In 10 minutes the stream is running; how long the work takes depends on the task.
 
-Когда один поток идёт ровно, добавьте второй, потом диспетчера.
+Once one stream runs smoothly, add a second, then a dispatcher.
 
-## Файлы
+## Files
 
-- [SKILL.md](SKILL.md) — роли и запуск.
-- [rules.md](rules.md) — правила работы.
-- [roles.md](roles.md) — какую модель брать на какую роль.
-- [templates/stream.md](templates/stream.md) — файл потока.
-- [templates/brief.md](templates/brief.md) — задание агенту.
-- [templates/receipt.md](templates/receipt.md) — квитанция ревью.
-- [templates/retro.md](templates/retro.md) — разбор и меры.
-- [scheme/](scheme/live.html) — живая схема; `live.html` в корне только переводит на неё со старого адреса.
-- `test/` — проверки навыка и схемы; их запускает `npm test`.
-- [SECURITY.md](SECURITY.md) — как сообщить об уязвимости.
-- [AGENTS.md](AGENTS.md) — тому, кто правит этот репозиторий.
+- [SKILL.md](SKILL.md) — roles and startup.
+- [rules.md](rules.md) — how the work runs.
+- [roles.md](roles.md) — which model for which role.
+- [templates/stream.md](templates/stream.md) — the stream file.
+- [templates/brief.md](templates/brief.md) — an assignment for an agent.
+- [templates/receipt.md](templates/receipt.md) — a review receipt.
+- [templates/retro.md](templates/retro.md) — retro and actions.
+- [scheme/](scheme/live.html) — the live diagram; the root `live.html` only redirects to it from the old address.
+- `test/` — checks for the skill and the diagram; run them with `npm test`.
+- [SECURITY.md](SECURITY.md) — how to report a vulnerability.
+- [AGENTS.md](AGENTS.md) — for the agent that edits this repository.
 
-## Лицензия
+## License
 
 [MIT](LICENSE)

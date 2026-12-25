@@ -29,16 +29,16 @@ const data = (page) => {
 
 const navigation = (page) => {
   const total = page.story.steps.length;
-  assert.equal(caption(page), `1 из ${total}`);
+  assert.equal(caption(page), `1 of ${total}`);
   page.find("prev").emit("click");
-  assert.equal(caption(page), `${total} из ${total}`);
-  assert.equal(page.find("play").textContent, "Пуск");
+  assert.equal(caption(page), `${total} of ${total}`);
+  assert.equal(page.find("play").textContent, "Play");
   page.find("next").emit("click");
   page.run();
-  assert.equal(caption(page), `1 из ${total}`);
+  assert.equal(caption(page), `1 of ${total}`);
   page.find("next").emit("click");
   page.run();
-  assert.equal(caption(page), `2 из ${total}`);
+  assert.equal(caption(page), `2 of ${total}`);
   assert.ok(page.find("phone").classList.contains("on"));
   assert.equal(page.find("you").classList.contains("on"), false);
   assert.equal(page.find("feed").children.length, 2);
@@ -46,14 +46,14 @@ const navigation = (page) => {
 
 const playing = (page) => {
   const total = page.story.steps.length;
-  assert.equal(page.find("play").textContent, "Пауза");
+  assert.equal(page.find("play").textContent, "Pause");
   page.run();
-  assert.equal(caption(page), `${total} из ${total}`);
-  assert.equal(page.find("play").textContent, "Пуск");
+  assert.equal(caption(page), `${total} of ${total}`);
+  assert.equal(page.find("play").textContent, "Play");
   assert.equal(page.find("feed").children.length, 3);
   page.find("play").emit("click");
-  assert.equal(caption(page), `1 из ${total}`);
-  assert.equal(page.find("play").textContent, "Пауза");
+  assert.equal(caption(page), `1 of ${total}`);
+  assert.equal(page.find("play").textContent, "Pause");
 };
 
 /** Presses «next» this many times and lets the ball arrive each time. */
@@ -97,7 +97,7 @@ const tips = (page) => {
   const block = page.find("dis");
   block.emit("click");
   assert.equal(tip.hidden, false);
-  assert.match(tip.textContent, /Диспетчер.*Кто: .*На выходе: .*Проверяет программа: /);
+  assert.match(tip.textContent, /Dispatcher.*Who: .*Result: .*A program checks: /);
   page.page.emit("keydown", { key: "Escape" });
   assert.equal(tip.hidden, true);
   block.emit("focus");
