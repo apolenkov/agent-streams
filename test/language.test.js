@@ -9,24 +9,23 @@ const ROOT = path.join(__dirname, "..");
 
 // Paths where Cyrillic is allowed; one line with the reason for each.
 const ALLOWED = new Map([
-  // "path/to/file.ru.md": "the Russian translation sits next to the original",
+  // ["path/to/file.ru.md", "the Russian translation sits next to the original"],
 ]);
 
-// Cyrillic by code points, not \p{...}: some node builds reject property escapes.
-const CYRILLIC = /[\u0400-\u052F\uA640-\uA69F\u{1E2E0}-\u{1E2FF}]/u;
+const CYRILLIC = /\p{Script=Cyrillic}/u;
 
 /** A Russian word written with escapes, so this file itself stays free of Cyrillic. */
 const RUSSIAN = "\u041f\u0440\u0438\u0432\u0435\u0442";
 
 const tracked = () => {
   try {
-    return execFileSync("git", ["ls-files"], {
+    return execFileSync("git", ["ls-files", "-z"], {
       cwd: ROOT,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"], // an installed copy has no git: stay quiet and walk
     })
-      .split("\n")
-      .filter(Boolean);
+      .split("\0")
+      .filter((file) => file && fs.existsSync(path.join(ROOT, file)));
   } catch {
     // an installed copy without git: take every file but the checkout itself
     const found = [];
@@ -37,7 +36,7 @@ const tracked = () => {
         .forEach((entry) => {
           const file = path.join(dir, entry.name);
           if (entry.isDirectory()) walk(file);
-          else found.push(path.relative(ROOT, file));
+          else if (entry.isFile()) found.push(path.relative(ROOT, file).split(path.sep).join("/"));
         });
     walk(ROOT);
     return found;
