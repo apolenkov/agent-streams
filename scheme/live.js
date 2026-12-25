@@ -12,8 +12,8 @@ const HEADS = { path: INK, err: RED, msg: GREY, gain: GREEN };
 const WIDTH = 1600;
 const STRIDE = 4;
 // Slow by default: a step has to be read. Milliseconds.
-const SLOW = { name: "Скорость: медленно", rest: 5000, base: 1800, perPoint: 22, most: 10_000 };
-const USUAL = { name: "Скорость: обычно", rest: 3200, base: 1000, perPoint: 11, most: 5500 };
+const SLOW = { name: "Speed: slow", rest: 5000, base: 1800, perPoint: 22, most: 10_000 };
+const USUAL = { name: "Speed: usual", rest: 3200, base: 1000, perPoint: 11, most: 5500 };
 
 const byId = (id) => document.querySelector(`#${id}`);
 const numbers = (text) => text.split(" ").map(Number);
@@ -54,8 +54,8 @@ Object.entries(SIGNS).forEach(([kind, paths]) => {
 });
 
 const PANELS = [
-  { id: "all", at: "800 30 770 790", title: "Внутри каждого окна", name: "1185 70" },
-  { id: "themes", at: "280 500 480 166", title: "Несколько тем идут сразу", name: "520 534" },
+  { id: "all", at: "800 30 770 790", title: "Inside every window", name: "1185 70" },
+  { id: "themes", at: "280 500 480 166", title: "Several topics run at once", name: "520 534" },
   { id: "talk", at: "160 684 600 152" },
 ];
 PANELS.forEach(({ id, at, title, name }) => {
@@ -128,7 +128,7 @@ const stages = windows.map(({ name, color, stages: own }, index) => {
   shape("rect.chip 0 0 212 32", chip, { rx: "16" });
   shape("circle", chip, { cx: "18", cy: "16", r: "7", fill: color });
   const words = shape("text.chipname 32 22", chip, { text: `${name} · ` });
-  return { own, word: shape("tspan", words, { text: "на схеме" }) };
+  return { own, word: shape("tspan", words, { text: "on the scheme" }) };
 });
 /** The other themes go on beside the task of the scheme, without any movement. */
 const nameStages = (index) => {
@@ -151,9 +151,9 @@ const toneColor = ({ tone }, plain) => {
   return tone === "bad" ? RED : GREEN;
 };
 const stateColor = (state) => {
-  if (/ошибка|исправ/u.test(state)) return RED;
-  if (/ждёт|меняет|памятк/u.test(state)) return BROWN;
-  return /идёт|записывает/u.test(state) ? INK : GREEN;
+  if (/error|fix/u.test(state)) return RED;
+  if (/wait|swap/u.test(state)) return BROWN;
+  return /working|logging/u.test(state) ? INK : GREEN;
 };
 
 const LETTER = 8.6;
@@ -290,16 +290,16 @@ const show = {
 
 const isLast = (index) => index === steps.length - 1;
 const caption = (step) => {
-  byId("num").textContent = `${show.index + 1} из ${steps.length}`;
+  byId("num").textContent = `${show.index + 1} of ${steps.length}`;
   byId("cap").textContent = step.title;
   const note = put(byId("cap"), "small", step.note);
-  if (step.soon) put(note, "em", "вводим");
+  if (step.soon) put(note, "em", "rolling out");
   const block = blocks.find(({ id }) => id === step.at);
   const by = step.by ?? block?.by;
   const both = [by, step.by === undefined ? block?.beside : undefined].filter(Boolean);
   byId("by").hidden = by === undefined;
   byId("sign").setAttribute("href", `#sign-${by ?? "main"}`);
-  byId("harness").textContent = both.map((one) => HARNESSES[one] ?? "").join(" и ");
+  byId("harness").textContent = both.map((one) => HARNESSES[one] ?? "").join(" and ");
   document.querySelectorAll("[data-by]").forEach((card) => {
     card.classList.toggle("lit", both.includes(card.dataset.by));
   });
@@ -373,7 +373,7 @@ function move(index, rolling) {
 }
 const setPlaying = (playing) => {
   show.playing = playing;
-  byId("play").textContent = playing ? "Пауза" : "Пуск";
+  byId("play").textContent = playing ? "Pause" : "Play";
   if (playing) svg.unpauseAnimations();
   else svg.pauseAnimations();
 };
@@ -413,7 +413,7 @@ if (!calm) {
 
 const { UPDATES } = globalThis;
 byId("updates").hidden = UPDATES === undefined;
-byId("updated").textContent = `изменено ${UPDATES?.at.replace(" МСК", "")}`;
+byId("updated").textContent = `updated ${UPDATES?.at.replace(" MSK", "")}`;
 UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
 
 [...blocks, PANELS.find(({ id }) => id === "themes")].forEach(wireTip);

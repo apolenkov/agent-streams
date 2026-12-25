@@ -21,11 +21,11 @@
     put(tip, "b", name);
     put(tip, "p", why);
     [
-      ["Кто", who],
-      ["На выходе", out],
-      ["Проверяет программа", program],
-      ["Кто проверяет", check],
-      ["Держится на внимании", eye],
+      ["Who", who],
+      ["Result", out],
+      ["A program checks", program],
+      ["Who checks", check],
+      ["Not checked by a program", eye],
     ].forEach(([label, text]) => {
       if (text !== undefined) put(tip, "p", `${label}: ${text}`);
     });

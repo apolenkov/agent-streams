@@ -27,10 +27,10 @@
     ],
   };
   const HARNESSES = {
-    main: "основной агент",
-    second: "второе мнение",
-    helper: "недорогой исполнитель",
-    program: "программа без ИИ",
+    main: "main agent",
+    second: "second opinion",
+    helper: "low-cost worker",
+    program: "program, no AI",
   };
   globalThis.LOOKS = { SIGNS, HARNESSES, INK };
 }
