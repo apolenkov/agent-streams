@@ -56,12 +56,48 @@ const playing = (page) => {
   assert.equal(page.find("play").textContent, "Пауза");
 };
 
+/** Walks forward to the step with this number and lets the ball arrive. */
+const goTo = (page, number) => {
+  for (let at = 1; at < number; at += 1) {
+    page.find("next").emit("click");
+    page.run();
+  }
+};
+
+const lit = (page) =>
+  page.body
+    .all()
+    .filter((one) => one.getAttribute("data-by") !== null && one.classList.contains("lit"))
+    .map((one) => one.getAttribute("data-by"));
+
+/** What a reader sees on a step: its title, who says what, its light and who does it. */
+const content = (page) => {
+  const { steps } = page.story;
+  const shows = (step) => {
+    assert.ok(page.find("cap").textContent.startsWith(step.title + step.note), "no step title");
+    const [who, what] = step.says;
+    assert.equal(page.find("feed").children[0].textContent, `${who}: ${what}`);
+  };
+  shows(steps[0]);
+  assert.equal(page.find("feed").children[0].children[0].style.color, "#233645");
+  assert.deepEqual(lit(page), []);
+  goTo(page, 2);
+  shows(steps[1]);
+  assert.deepEqual(lit(page), ["helper"]);
+  const bad = steps.findIndex((step) => step.tone === "bad");
+  goTo(page, bad);
+  shows(steps[bad]);
+  assert.ok(page.find(steps[bad].at).classList.contains("onbad"), "no red light");
+  assert.equal(page.find(steps[bad].at).classList.contains("on"), false);
+  assert.deepEqual(lit(page), ["main", "second"]);
+};
+
 const tips = (page) => {
   const tip = page.find("tip");
   const block = page.find("dis");
   block.emit("click");
   assert.equal(tip.hidden, false);
-  assert.match(tip.textContent, /Диспетчер.*Кто: .*На выходе: /);
+  assert.match(tip.textContent, /Диспетчер.*Кто: .*На выходе: .*Проверяет программа: /);
   page.page.emit("keydown", { key: "Escape" });
   assert.equal(tip.hidden, true);
   block.emit("focus");
@@ -70,8 +106,11 @@ const tips = (page) => {
   assert.equal(tip.hidden, true);
   block.emit("mouseenter");
   assert.equal(tip.hidden, false);
+  block.emit("mouseleave");
+  assert.equal(tip.hidden, true);
+  block.emit("mouseenter");
   page.page.emit("click", { target: page.body });
   assert.equal(tip.hidden, true);
 };
 
-module.exports = { data, navigation, playing, tips };
+module.exports = { data, navigation, playing, content, tips };

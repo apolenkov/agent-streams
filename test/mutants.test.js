@@ -34,6 +34,31 @@ const MUTANTS = [
     "=== null) hide();",
     "!== null) hide();",
   ],
+  [
+    "a step has no title",
+    "content",
+    "live.js",
+    '"cap").textContent = step.title',
+    '"cap").textContent = ""',
+  ],
+  [
+    "who and what are swapped",
+    "content",
+    "live.js",
+    "[who, what] = step.says",
+    "[what, who] = step.says",
+  ],
+  ["a bad step is not red", "content", "live.js", '"bad" ? "onbad" : "on"', '"bad" ? "on" : "on"'],
+  ["the doer is not lit", "content", "live.js", "both.includes(card.dataset.by)", "false"],
+  ["the ink is not shared", "content", "looks.js", "HARNESSES, INK }", "HARNESSES }"],
+  ["a tip drops the program line", "tips", "live-tips.js", '["Проверяет программа", program],', ""],
+  [
+    "a tip stays after the mouse left",
+    "tips",
+    "live-tips.js",
+    '["mouseleave", "blur"]',
+    '["blur"]',
+  ],
 ];
 
 MUTANTS.forEach(([title, check, file, from, to]) => {

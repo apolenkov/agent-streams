@@ -16,6 +16,7 @@ test("the page asks only for files that exist", () => {
 test("steps, arrows, blocks and tips agree with each other", () => checks.data(open()));
 test("buttons go back and forth round the steps", () => checks.navigation(open()));
 test("the show plays to the last step and stops", () => checks.playing(open()));
+test("a step shows its title, words, light and doer", () => checks.content(open()));
 test("a tip opens on a block and closes", () => checks.tips(open()));
 
 test("less motion: no autoplay, no ball on the way", () => {

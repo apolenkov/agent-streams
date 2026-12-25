@@ -43,7 +43,7 @@ git clone https://github.com/apolenkov/agent-streams ~/.claude/skills/streams
 
 Проверка: запустите Claude Code и наберите `/streams`.
 
-Проверка файлов и страницы схемы (нужен Node 22.10 или новее, пакеты ставить не нужно):
+Проверка страницы схемы — только файлов в `scheme/`, правила и заготовки тесты не смотрят (нужен Node 22.10 или новее, пакеты ставить не нужно):
 
 ```sh
 cd ~/.claude/skills/streams && npm test
