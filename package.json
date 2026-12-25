@@ -1,12 +1,49 @@
 {
   "name": "agent-streams",
   "private": true,
+  "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=22.10"
+    "node": ">=24.2"
   },
   "scripts": {
-    "test": "node --test --experimental-test-coverage \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"test/*.test.js\"",
-    "types": "tsc -p jsconfig.json"
+    "test": "npm run standards:verify && npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
+    "test:unit": "node --test --experimental-test-coverage \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"scripts/*.test.ts\"",
+    "standards:verify": "node standards/verify-hash.ts",
+    "typecheck": "tsc -p tsconfig.json --pretty false && tsc -p tsconfig.scheme.json --pretty false",
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "spell": "cspell --no-progress --no-summary \"**/*.{ts,js,css,html}\" .dependency-cruiser.ts",
+    "ls-lint": "ls-lint --config standards/ls-lint.yml --config .ls-lint.yml",
+    "layers": "depcruise --config .dependency-cruiser.ts .",
+    "unused": "knip --no-progress",
+    "copies": "jscpd --config standards/jscpd.json --format typescript,javascript,css --reporters console .",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@ls-lint/ls-lint": "2.3.2",
+    "@types/node": "24.19.5",
+    "cspell": "10.7.0",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-node-test": "1.0.1",
+    "eslint-plugin-functional": "10.0.1",
+    "eslint-plugin-project-structure": "3.14.7",
+    "eslint-plugin-security": "4.2.1",
+    "eslint-plugin-simple-import-sort": "14.0.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "globals": "17.15.0",
+    "jiti": "2.7.0",
+    "jscpd": "5.4.4",
+    "knip": "6.56.2",
+    "lefthook": "2.3.3",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2"
   }
 }

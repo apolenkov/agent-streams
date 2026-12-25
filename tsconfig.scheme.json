@@ -1,0 +1,12 @@
+{
+  // The scripts of the page: plain files that share globals, so none of them is a module.
+  "extends": "./standards/tsconfig-base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "allowJs": true,
+    "checkJs": true,
+    "moduleDetection": "legacy",
+    "types": []
+  },
+  "include": ["scheme/*.js", "scripts/scheme-types.ts"]
+}

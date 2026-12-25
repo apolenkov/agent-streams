@@ -7,9 +7,9 @@ Ran: <commands and result>
 
 ## Findings
 
-| Points | Where | Defect | Proof |
-| --- | --- | --- | --- |
-| -<N> | <file:line> | <what breaks> | <output or steps> |
+| Points | Where       | Defect        | Proof             |
+| ------ | ----------- | ------------- | ----------------- |
+| -<N>   | <file:line> | <what breaks> | <output or steps> |
 
 Points come off only for real defects.
 

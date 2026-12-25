@@ -9,15 +9,15 @@ A stream is one topic: its own window, its own lead session, its own state file.
 
 ## Roles
 
-| Role | What it does | What it doesn't do |
-| --- | --- | --- |
-| Owner, the human the work is for | sets the goal and priorities, does what an agent physically cannot | doesn't relay messages between windows |
-| Dispatcher, one | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code, merges nothing |
-| Mechanic | changes the rules based on retro results | takes no tasks from topics |
-| Lead session of a stream | drives a topic to the end: plan, work, merge, cleanup | doesn't take on someone else's work |
-| Worker | one assignment from a brief | doesn't widen the scope, doesn't merge |
-| Reviewers, two: a strong model that isn't the author, and a model from another vendor | check and score; both are required | don't edit someone else's work |
-| Watchdog | notices when someone is stuck | makes no decisions |
+| Role                                                                                  | What it does                                                                         | What it doesn't do                     |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------- |
+| Owner, the human the work is for                                                      | sets the goal and priorities, does what an agent physically cannot                   | doesn't relay messages between windows |
+| Dispatcher, one                                                                       | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code, merges nothing         |
+| Mechanic                                                                              | changes the rules based on retro results                                             | takes no tasks from topics             |
+| Lead session of a stream                                                              | drives a topic to the end: plan, work, merge, cleanup                                | doesn't take on someone else's work    |
+| Worker                                                                                | one assignment from a brief                                                          | doesn't widen the scope, doesn't merge |
+| Reviewers, two: a strong model that isn't the author, and a model from another vendor | check and score; both are required                                                   | don't edit someone else's work         |
+| Watchdog                                                                              | notices when someone is stuck                                                        | makes no decisions                     |
 
 You need a dispatcher, a mechanic and a watchdog with several streams. With one stream, the owner plays these roles.
 
@@ -47,9 +47,9 @@ The hourly walk: every task has a responsible stream, a step and a deadline; eve
 
 ## What to read
 
-| Who | What |
-| --- | --- |
-| Lead session — at startup and after context compaction | [rules.md](rules.md), its stream file |
-| Worker | only their own [brief](templates/brief.md) |
-| Reviewer | the brief and the [receipt](templates/receipt.md) |
-| Dispatcher and mechanic | this file, the rules, the [retro](templates/retro.md) |
+| Who                                                    | What                                                  |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| Lead session — at startup and after context compaction | [rules.md](rules.md), its stream file                 |
+| Worker                                                 | only their own [brief](templates/brief.md)            |
+| Reviewer                                               | the brief and the [receipt](templates/receipt.md)     |
+| Dispatcher and mechanic                                | this file, the rules, the [retro](templates/retro.md) |

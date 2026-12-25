@@ -1,12 +1,13 @@
-// The signs of the scheme: who does the work of a block, in form, colour and words.
+// The signs of the scheme: who does the work of a block, in form, color and words.
 {
   const INK = globalThis.COLORS.ink;
   const BLUE = globalThis.COLORS.blue;
   const VIOLET = globalThis.COLORS.violet;
   const OCHRE = globalThis.COLORS.ochre;
   const WHITE = globalThis.COLORS.white;
-  // A sign of every kind of harness: the form differs as well as the colour.
+  // A sign of every kind of harness: the form differs as well as the color.
   const thick = { fill: "none", stroke: WHITE, "stroke-width": "3" };
+  /** @type {Record<Harness, SignPath[]>} */
   const SIGNS = {
     main: [
       { d: "M16 1a15 15 0 1 0 .1 0z", fill: INK },
@@ -26,6 +27,7 @@
       { d: "M9 16l5 6 10-12", ...thick },
     ],
   };
+  /** @type {Record<Harness, string>} */
   const HARNESSES = {
     main: "main agent",
     second: "second opinion",

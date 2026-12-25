@@ -1,0 +1,11 @@
+beatno
+bignum
+chipname
+ffprobe
+num
+onbad
+palettegen
+paletteuse
+rowlist
+sel
+tspan

@@ -1,0 +1,53 @@
+# Hooks are installed by npm ci in a clone; do not bypass them with --no-verify.
+# Before a commit: the fast checks in parallel. The hook does not edit files.
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      run: npm run format
+    lint:
+      run: npm run lint
+    typecheck:
+      run: npm run typecheck
+    ls-lint:
+      run: npm run ls-lint
+    spell:
+      run: npm run spell
+# Before a push: every script of standards/checks.json by name and the tests; together they are npm test.
+# Lefthook skips a command when the push has no changed files; the constant file keeps every check running.
+pre-push:
+  parallel: true
+  commands:
+    format:
+      files: echo package.json
+      run: ": {files} && npm run format"
+    lint:
+      files: echo package.json
+      run: ": {files} && npm run lint"
+    typecheck:
+      files: echo package.json
+      run: ": {files} && npm run typecheck"
+    layers:
+      files: echo package.json
+      run: ": {files} && npm run layers"
+    ls-lint:
+      files: echo package.json
+      run: ": {files} && npm run ls-lint"
+    unused:
+      files: echo package.json
+      run: ": {files} && npm run unused"
+    copies:
+      files: echo package.json
+      run: ": {files} && npm run copies"
+    spell:
+      files: echo package.json
+      run: ": {files} && npm run spell"
+    standards-verify:
+      files: echo package.json
+      run: ": {files} && npm run standards:verify"
+    test-unit:
+      files: echo package.json
+      run: |
+        unset $(git rev-parse --local-env-vars)
+        : {files}
+        npm run test:unit

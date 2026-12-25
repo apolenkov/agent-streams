@@ -4,10 +4,24 @@
 {
   const { blocks, steps } = globalThis.STORY;
   const { HARNESSES, INK } = globalThis.LOOKS;
-  const { wireTip, put } = globalThis.TIPS;
+  const { element, byId, put, wireTip } = globalThis.TIPS;
   const {
-    svg, wrap, calm, WIDTH, PANELS, stages, badges, messages, errands, ball,
-    byId, shape, boxOf, middleOf, placeBall, wayTo, pointAt,
+    badges,
+    ball,
+    boxOf,
+    calm,
+    errands,
+    messages,
+    middleOf,
+    PANELS,
+    placeBall,
+    pointAt,
+    shape,
+    stages,
+    svg,
+    wayTo,
+    WIDTH,
+    wrap,
   } = globalThis.DRAW;
   const RED = globalThis.COLORS.red;
   const GREEN = globalThis.COLORS.green;
@@ -18,8 +32,8 @@
   const USUAL = { name: "Speed: usual", rest: 3200, base: 1000, perPoint: 11, most: 5500 };
 
   /**
-   * The colour of a step's words and its ball: red for a mistake, green for success, and the
-   * plain colour otherwise. A badge takes its colour from the state, not from the tone.
+   * The color of a step's words and its ball: red for a mistake, green for success, and the
+   * plain color otherwise. A badge takes its color from the state, not from the tone.
    * @param {{ tone?: string }} toned
    * @param {string} plain
    * @returns {string}
@@ -98,7 +112,7 @@
     const seen = top + ((y - from) / whole) * height;
     globalThis.scrollBy(0, (seen - Math.max(SIGHT, Math.min(innerHeight - SIGHT, seen))) * share);
   };
-  /** On a narrow screen the scheme scrolls after the ball. @param {number[]} at @param {number} share */
+  /** On a narrow screen the scheme scrolls after the ball. @param {Point} at @param {number} share */
   const follow = ([x, y], share) => {
     const room = wrap.scrollWidth - wrap.clientWidth;
     if (room <= 0) return;
@@ -109,13 +123,19 @@
 
   const asked = Number(location.hash.slice(1));
   const start = steps[asked - 1] === undefined ? 0 : asked - 1;
+  /** @param {number} index @returns {Step} */
+  const stepAt = (index) => {
+    const step = steps[index];
+    if (step === undefined) throw new Error(`no step ${index}`);
+    return step;
+  };
   const show = {
     index: start,
     playing: !calm && steps[asked - 1] === undefined,
     speed: SLOW,
     timer: 0,
     frame: 0,
-    ball: middleOf(steps[start].at),
+    ball: middleOf(stepAt(start).at),
   };
 
   /** @param {number} index @returns {boolean} */
@@ -128,15 +148,20 @@
     if (step.soon) put(note, "em", "rolling out");
     const block = blocks.find(({ id }) => id === step.at);
     const by = step.by ?? block?.by;
-    /** @type {string[]} */
+    /** @type {Harness[]} */
     const both = [by, step.by === undefined ? block?.beside : undefined].filter(
       (one) => one !== undefined,
     );
     byId("by").hidden = by === undefined;
-    byId("sign").setAttribute("href", `#sign-${by ?? "main"}`);
-    byId("harness").textContent = both.map((one) => HARNESSES[one] ?? "").join(" and ");
-    document.querySelectorAll("[data-by]").forEach((card) => {
-      card.classList.toggle("lit", both.includes(card.dataset.by));
+    element("sign").setAttribute("href", `#sign-${by ?? "main"}`);
+    byId("harness").textContent = both.map((one) => HARNESSES[one]).join(" and ");
+    /** @type {NodeListOf<HTMLElement>} */
+    const cards = document.querySelectorAll("[data-by]");
+    cards.forEach((card) => {
+      card.classList.toggle(
+        "lit",
+        both.some((one) => one === card.dataset.by),
+      );
     });
     byId("now").className = `now ${step.tone ?? ""}`;
     ball.setAttribute("fill", toneColor(step, AMBER));
@@ -144,11 +169,11 @@
   /** @param {Step} step */
   const light = (step) => {
     [step.at, ...(step.also ?? [])].forEach((id) => {
-      byId(id).classList.add(step.tone === "bad" ? "onbad" : "on");
+      element(id).classList.add(step.tone === "bad" ? "onbad" : "on");
     });
     talk(show.index);
   };
-  /** @param {number[]} to */
+  /** @param {Point} to */
   const land = (to) => {
     show.ball = to;
     placeBall(() => to);
@@ -163,7 +188,7 @@
       move(show.index + 1, true);
     }, show.speed.rest);
   };
-  /** @param {Step} step @param {number[]} to */
+  /** @param {Step} step @param {Point} to */
   const roll = (step, to) => {
     const way = wayTo(show.ball, step.via ?? "", to);
     const { base, perPoint, most } = show.speed;
@@ -190,11 +215,11 @@
   function move(index, rolling) {
     clearTimeout(show.timer);
     cancelAnimationFrame(show.frame);
-    document.querySelectorAll(".on, .onbad").forEach((element) => {
-      element.classList.remove("on", "onbad");
+    document.querySelectorAll(".on, .onbad").forEach((lit) => {
+      lit.classList.remove("on", "onbad");
     });
     show.index = (index + steps.length) % steps.length;
-    const step = steps[show.index];
+    const step = stepAt(show.index);
     const to = middleOf(step.at);
     caption(step);
     nameStages(show.index);
@@ -215,7 +240,7 @@
   function nameStages(index) {
     stages.forEach(({ own, word }) => {
       if (own === undefined) return;
-      word.replaceChildren(own[Math.floor((index / steps.length) * own.length)]);
+      word.replaceChildren(own[Math.floor((index / steps.length) * own.length)] ?? "");
     });
   }
   /** @param {boolean} playing */

@@ -37,7 +37,7 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 - A task board, any kind: a tracker or a `tasks.md` file.
 - For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
-The skill itself ships no scripts: where automation looks tempting, checks are done by hand. Scripts exist only for the diagram page and the checks in `test/`.
+The skill itself ships no scripts: where automation looks tempting, checks are done by hand. Scripts exist only for the diagram page and the checks in `scripts/`.
 
 ## Install
 
@@ -45,13 +45,13 @@ The skill itself ships no scripts: where automation looks tempting, checks are d
 git clone https://github.com/apolenkov/agent-streams ~/.claude/skills/streams
 ```
 
-Check the install (needs Node 22.10 or newer, no packages to install):
+Check the install (needs Node 24.2 or newer, no packages to install):
 
 ```sh
-cd ~/.claude/skills/streams && node --test test/install.test.js test/scheme.test.js
+cd ~/.claude/skills/streams && node --test scripts/install.test.ts scripts/scheme.test.ts
 ```
 
-It checks that `SKILL.md` has a name and a description, that every file it points to exists, and that the diagram page from `scheme/` opens and works. `npm test` runs all the checks. `npm run types` (needs `tsc`) checks the diagram data against the types in `scheme/types.js`. The tests don't judge the meaning of the rules and templates.
+It checks that `SKILL.md` has a name and a description, that every file it points to exists, and that the diagram page from `scheme/` opens and works. `npm ci && npm test` runs all the checks of the repository; its packages are for the checks only. The tests don't judge the meaning of the rules and templates.
 
 ## First run in 10 minutes
 
@@ -79,7 +79,8 @@ Once one stream runs smoothly, add a second, then a dispatcher.
 - [templates/receipt.md](templates/receipt.md) — a review receipt.
 - [templates/retro.md](templates/retro.md) — retro and actions.
 - [scheme/](scheme/live.html) — the live diagram; the root `live.html` only redirects to it from the old address.
-- `test/` — checks for the skill and the diagram; run them with `npm test`.
+- `scripts/` — checks for the skill and the diagram; run them with `npm test`.
+- [standards/](standards/README.md) — a copy of the shared code standard; it is not edited here.
 - [SECURITY.md](SECURITY.md) — how to report a vulnerability.
 - [AGENTS.md](AGENTS.md) — for the agent that edits this repository.
 

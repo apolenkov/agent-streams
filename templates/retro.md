@@ -2,9 +2,9 @@
 
 ## What got in the way
 
-| When | Event | Root | Where else it's the same |
-| --- | --- | --- | --- |
-| <hh:mm> | <what happened> | <why> | <places> |
+| When    | Event           | Root  | Where else it's the same |
+| ------- | --------------- | ----- | ------------------------ |
+| <hh:mm> | <what happened> | <why> | <places>                 |
 
 ## Action (one)
 

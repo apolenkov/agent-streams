@@ -1,21 +1,25 @@
 // The checks have to fail on a spoiled scheme: each mutant breaks one place of one script.
 // The file names follow the code: draw.js builds the picture, play.js moves it through the steps.
-const assert = require("node:assert/strict");
-const { afterEach, test } = require("node:test");
-const checks = require("./checks.js");
-const { open, close } = require("./page.js");
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+
+import { close, open } from "./page.ts";
+import { checks } from "./page-checks.ts";
 
 afterEach(close);
 
-const MUTANTS = [
+/** What breaks, the check that has to see it, the script, and the text to replace with another. */
+type Mutant = readonly [
+  title: string,
+  check: keyof typeof checks,
+  file: string,
+  from: string,
+  to: string,
+];
+
+const MUTANTS: readonly Mutant[] = [
   ["steps lead to a missing arrow", "data", "steps.js", '"you-phone"', '"you-fone"'],
-  [
-    "a tip says nothing",
-    "data",
-    "notes.js",
-    'why: "A rule acts',
-    'why: "", old: "A rule acts',
-  ],
+  ["a tip says nothing", "data", "notes.js", 'why: "A rule acts', 'why: "", old: "A rule acts'],
   ["a window is not drawn", "data", "draw.js", "windows.map(", "windows.slice(1).map("],
   [
     "back does not wrap",
@@ -50,7 +54,13 @@ const MUTANTS = [
     "[what, who] = step.says",
   ],
   ["a bad step is not red", "content", "play.js", '"bad" ? "onbad" : "on"', '"bad" ? "on" : "on"'],
-  ["the doer is not lit", "content", "play.js", "both.includes(card.dataset.by)", "false"],
+  [
+    "the doer is not lit",
+    "content",
+    "play.js",
+    "both.some((one) => one === card.dataset.by)",
+    "false",
+  ],
   ["the ink is not shared", "content", "looks.js", "HARNESSES, INK }", "HARNESSES }"],
   ["a tip drops the program line", "tips", "live-tips.js", '["A program checks", program],', ""],
   [
@@ -62,17 +72,19 @@ const MUTANTS = [
   ],
 ];
 
-MUTANTS.forEach(([title, check, file, from, to]) => {
+for (const [title, check, file, from, to] of MUTANTS) {
   test(`caught: ${title}`, () => {
-    let spoiled = false;
-    const change = (name, source) => {
+    const spoiled: string[] = [];
+    const change = (name: string, source: string): string => {
       if (name !== file) return source;
       assert.ok(source.includes(from), `${from} is not in ${file}`);
-      spoiled = true;
+      spoiled.push(name);
       return source.replace(from, () => to);
     };
     const page = open({ change });
-    assert.ok(spoiled);
-    assert.throws(() => checks[check](page), assert.AssertionError);
+    assert.deepEqual(spoiled, [file]);
+    assert.throws(() => {
+      checks[check](page);
+    }, assert.AssertionError);
   });
-});
+}

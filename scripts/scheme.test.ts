@@ -1,24 +1,33 @@
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const { afterEach, test } = require("node:test");
-const checks = require("./checks.js");
-const { open, close, SCRIPTS, PAGE } = require("./page.js");
+// Runs the real scripts of scheme/ in the stand-in browser: the page draws, plays and answers the reader.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, test } from "node:test";
+
+import { close, open, PAGE, SCRIPTS } from "./page.ts";
+import { checks } from "./page-checks.ts";
+
+/** live.css in two parts: the inside of :root and everything after it. */
+function readCss(): { root: string; rest: string } {
+  const css = readFileSync(join(PAGE, "live.css"), "utf8");
+  const { groups } = /:root\s*\{(?<root>[^}]*)\}(?<rest>[\s\S]*)/u.exec(css) ?? {};
+  assert.ok(groups, "live.css has no :root");
+  return { root: groups.root ?? "", rest: groups.rest ?? "" };
+}
 
 afterEach(close);
 
 test("the page asks only for files that exist", () => {
-  [...SCRIPTS, "live.css"].forEach((name) =>
-    assert.ok(fs.existsSync(path.join(PAGE, name)), name),
-  );
+  for (const name of [...SCRIPTS, "live.css"]) assert.ok(existsSync(join(PAGE, name)), name);
 });
 
-test("the colours in the CSS agree with the palette in colors.js", () => {
+test("the colors in the CSS agree with the palette in colors.js", () => {
   open();
-  const css = fs.readFileSync(path.join(PAGE, "live.css"), "utf8");
-  const [, root] = /:root\s*\{([^}]*)\}/.exec(css);
   const vars = Object.fromEntries(
-    [...root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]+);/g)].map(([, name, hex]) => [name, hex]),
+    [...readCss().root.matchAll(/--([a-z-]+):\s*(#[0-9a-f]+);/gu)].map(([, name = "", hex]) => [
+      name,
+      hex,
+    ]),
   );
   const { COLORS } = globalThis;
   assert.equal(vars.ink, COLORS.ink);
@@ -29,20 +38,43 @@ test("the colours in the CSS agree with the palette in colors.js", () => {
   assert.equal(vars.msg, COLORS.grey);
 });
 
-test("live.css keeps every colour in :root, and every variable used", () => {
-  const css = fs.readFileSync(path.join(PAGE, "live.css"), "utf8");
-  const [, root, rest] = /:root\s*\{([^}]*)\}([\s\S]*)/.exec(css);
-  assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(rest), false, "a colour outside :root");
-  [...root.matchAll(/--([a-z-]+):/g)].forEach(([, name]) =>
-    assert.ok(rest.includes(`var(--${name})`), `--${name} is declared but nobody reads it`),
-  );
+test("live.css keeps every color in :root, and every variable used", () => {
+  const { root, rest } = readCss();
+  assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/u.test(rest), false, "a color outside :root");
+  for (const [, name = ""] of root.matchAll(/--([a-z-]+):/gu)) {
+    assert.ok(rest.includes(`var(--${name})`), `--${name} is declared but nobody reads it`);
+  }
 });
 
-test("steps, arrows, blocks and tips agree with each other", () => checks.data(open()));
-test("buttons go back and forth round the steps", () => checks.navigation(open()));
-test("the show plays to the last step and stops", () => checks.playing(open()));
-test("a step shows its title, words, light and doer", () => checks.content(open()));
-test("a tip opens on a block and closes", () => checks.tips(open()));
+test("steps, arrows, blocks and tips agree with each other", () => {
+  assert.doesNotThrow(() => {
+    checks.data(open());
+  });
+});
+
+test("buttons go back and forth round the steps", () => {
+  assert.doesNotThrow(() => {
+    checks.navigation(open());
+  });
+});
+
+test("the show plays to the last step and stops", () => {
+  assert.doesNotThrow(() => {
+    checks.playing(open());
+  });
+});
+
+test("a step shows its title, words, light and doer", () => {
+  assert.doesNotThrow(() => {
+    checks.content(open());
+  });
+});
+
+test("a tip opens on a block and closes", () => {
+  assert.doesNotThrow(() => {
+    checks.tips(open());
+  });
+});
 
 test("less motion: no autoplay, no ball on the way", () => {
   const page = open({ calm: true });
@@ -54,9 +86,9 @@ test("less motion: no autoplay, no ball on the way", () => {
 
 test("the address picks the step, a wrong number means the first", () => {
   const page = open({ hash: "#3" });
-  assert.match(page.find("num").textContent, /^3 of /);
+  assert.match(page.find("num").textContent, /^3 of /u);
   assert.equal(page.find("play").textContent, "Play");
-  assert.match(open({ hash: "#999" }).find("num").textContent, /^1 of /);
+  assert.match(open({ hash: "#999" }).find("num").textContent, /^1 of /u);
 });
 
 test("pause holds the step, play goes on, speed switches", () => {
@@ -77,7 +109,7 @@ test("on a narrow screen the page scrolls after the ball", () => {
   const page = open();
   const wrap = page.find("wrap");
   Object.assign(wrap, { scrollWidth: 1500, clientWidth: 360 });
-  page.find("scheme").box = { top: 100, bottom: 990, height: 890 };
+  page.find("scheme").box = { left: 0, top: 100, bottom: 990, width: 1500, height: 890 };
   let farthest = 0;
   while (page.tick()) farthest = Math.max(farthest, wrap.scrollLeft);
   assert.ok(farthest > 0);
@@ -87,7 +119,7 @@ test("on a narrow screen the page scrolls after the ball", () => {
 test("without a mouse a tip opens by touch and stays on scroll", () => {
   const page = open({ hovers: false });
   const block = page.find("goal");
-  block.box = { left: 1100, top: 700, bottom: 780, width: 100 };
+  block.box = { left: 1100, top: 700, bottom: 780, width: 100, height: 80 };
   block.emit("mouseenter");
   assert.equal(page.find("tip").hidden, true);
   block.emit("click");
@@ -100,8 +132,8 @@ test("without a mouse a tip opens by touch and stays on scroll", () => {
 
 test("the line about the last change is shown", () => {
   const page = open();
-  assert.match(page.find("updated").textContent, /^updated \d/);
-  assert.equal(page.find("changes").children.length, globalThis.UPDATES.lines.length);
+  assert.match(page.find("updated").textContent, /^updated \d/u);
+  assert.equal(page.find("changes").children.length, globalThis.UPDATES?.lines.length);
   const none = open({
     change: (name, source) => (name === "updates.js" ? "" : source),
   });

@@ -1,6 +1,6 @@
 :root {
   /* A hand-copied echo of the palette in scheme/colors.js: CSS cannot read a script.
-     test/scheme.test.js checks that the two agree and that this is the only place with colours. */
+     test/scheme.test.ts checks that the two agree and that this is the only place with colors. */
   --ink: #233645;
   --red: #d6102a;
   --blue: #2f6f9f;
