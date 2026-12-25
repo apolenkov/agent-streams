@@ -1,9 +1,8 @@
 name: page
 
 # Opens the diagram page from the disk in the Chrome of the runner. Everything else is checked by npm test.
+# It starts by hand only, to save the minutes of the runners.
 on:
-  push:
-    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:

@@ -1,5 +1,5 @@
 // Opens scheme/live.html from the disk in Google Chrome, as a reader does, on a computer and on a phone.
-// It needs Chrome on the machine, so it is not a part of npm test: GitHub runs it on every pushed branch.
+// It needs Chrome on the machine, so it is not a part of npm test. On GitHub it is started by hand.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
