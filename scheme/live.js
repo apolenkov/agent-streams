@@ -1,7 +1,7 @@
 // Draws the scheme of story.js, plays its steps and shows notes.js. It opens from the disk, so it is a plain script.
 const { blocks, arrows, labels, windows, steps } = globalThis.STORY;
-const { SIGNS, HARNESSES } = globalThis.LOOKS;
-const INK = "#233645";
+const { SIGNS, HARNESSES, INK } = globalThis.LOOKS;
+const { wireTip, put } = globalThis.TIPS;
 const RED = "#d6102a";
 const GREEN = "#2e7d5b";
 const AMBER = "#e0a100";
@@ -31,12 +31,6 @@ const shape = (line, parent, more = {}) => {
       element.setAttribute(key, value);
     });
   if (text !== undefined) element.textContent = text;
-  parent.append(element);
-  return element;
-};
-const put = (parent, name, content = "") => {
-  const element = document.createElement(name);
-  element.textContent = content;
   parent.append(element);
   return element;
 };
@@ -422,7 +416,6 @@ byId("updates").hidden = UPDATES === undefined;
 byId("updated").textContent = `изменено ${UPDATES?.at.replace(" МСК", "")}`;
 UPDATES?.lines.forEach((line) => put(byId("changes"), "li", line));
 
-const { wireTip } = globalThis.TIPS;
 [...blocks, PANELS.find(({ id }) => id === "themes")].forEach(wireTip);
 
 setPlaying(show.playing);
