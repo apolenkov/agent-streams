@@ -64,7 +64,7 @@
   const opener =
     (block, id, title) =>
     (pinned = false, keyboard = false) => {
-      if (state.restoring || (state.pinned && !pinned)) return;
+      if (!pinned && (state.restoring || state.pinned)) return;
       state.owner?.setAttribute(EXPANDED, "false");
       state.owner = block;
       state.pinned = pinned;
@@ -106,16 +106,24 @@
       });
     }
   };
+  const resumeTips = () => {
+    state.restoring = false;
+  };
+  /** @param {boolean} leavingTip */
+  const dismissTip = (leavingTip) => {
+    const owner = state.keyboard ? state.owner : null;
+    hide();
+    if (owner === null) return;
+    state.restoring = true;
+    owner.focus({ preventScroll: true });
+    // Native Tab now moves from the owner in either direction. Suppress transient
+    // tips through that focus change without blocking explicit activation.
+    if (leavingTip) setTimeout(resumeTips, 0);
+    else resumeTips();
+  };
   addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      const owner = state.keyboard ? state.owner : null;
-      hide();
-      if (owner !== null) {
-        state.restoring = true;
-        owner.focus({ preventScroll: true });
-        state.restoring = false;
-      }
-    }
+    if (event.key === "Escape") dismissTip(false);
+    if (event.key === "Tab" && state.keyboard) dismissTip(true);
   });
   tip.addEventListener("blur", hide);
   // A pinned tip stays while it is read; a transient mouse tip closes when the page scrolls.
