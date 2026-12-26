@@ -3,7 +3,7 @@
 // What every field means is in scripts/scheme-types.ts; draw.js draws it, play.js plays it.
 
 {
-  const { digest } = globalThis.RULES;
+  const { digest, reviewTime } = globalThis.RULES;
   /** @type {Story} */
   const STORY = {
     blocks: [
@@ -30,9 +30,9 @@
         at: "68 486 192 160",
         title: "Scheduler",
         lines: [
-          "hourly: retro",
+          "hourly checks",
           "every 3 h: remind",
-          "every 6 h: review",
+          `${reviewTime}: retro`,
           `${digest.morning}, ${digest.evening}: digest`,
         ],
         kind: "program",
@@ -46,6 +46,7 @@
         title: "Task list",
         lines: ["every word logged,", "every job a card"],
       },
+      { id: "cloud", at: "550 229 210 40", title: globalThis.RULES.cloud, lines: [] },
       {
         id: "ultra",
         by: "main",
@@ -152,7 +153,7 @@
         by: "main",
         at: "40 100 180 110",
         title: "Retro",
-        lines: ["every hour, deep", "every six hours"],
+        lines: globalThis.RULES.retroLines,
       },
       {
         id: "mech",
@@ -174,6 +175,8 @@
       { id: "phone-dis", d: "M275 274H400V305" },
       { id: "you-dis", d: "M220 360H280" },
       { id: "dis-list", d: "M490 370H550" },
+      { id: "list-cloud", d: "M610 305V269" },
+      { id: "cloud-list", d: "M632 269V305" },
       { id: "list-plan", d: "M760 345H830" },
       { id: "plan-work", d: "M1040 345H1080" },
       { id: "plan-opus", d: "M1000 290V260H1130V230" },
@@ -204,6 +207,8 @@
       { id: "all-ret", d: "M800 56H130V100", kind: "gain" },
     ],
     labels: [
+      { at: "542 286", text: globalThis.RULES.issue },
+      { at: "716 293", text: globalThis.RULES.result },
       { at: "250 342", text: "idea" },
       { at: "250 432", text: "digest", kind: "g" },
       { at: "455 474", text: "deadlines, failures", kind: "g" },

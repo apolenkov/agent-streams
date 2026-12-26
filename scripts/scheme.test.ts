@@ -7,7 +7,7 @@ import { afterEach, test } from "node:test";
 import type { FakeElement } from "./fake-element.ts";
 import { read, ROOT } from "./files.ts";
 import { close, open, SCHEME, SCRIPTS } from "./page.ts";
-import { checks } from "./page-checks.ts";
+import { checks, oldSchedule } from "./page-checks.ts";
 
 const readScheme = (name: string): string => read(join(SCHEME, name));
 
@@ -118,6 +118,32 @@ test("steps, arrows, blocks and tips agree with each other", () => {
   assert.doesNotThrow(() => {
     checks.data(open());
   });
+});
+
+test("the cloud agent takes a labeled issue and hands the result back to this computer", () => {
+  checks.cloud(open());
+});
+
+test("the diagram separates automatic checks, daily review and digests", () => {
+  checks.schedule(open());
+});
+
+test("the installed skill follows the diagram schedule", () => {
+  const skill = read("skills/streams/SKILL.md");
+  const readme = read("README.md");
+  for (const guide of [readme, skill]) {
+    assert.match(guide, /The skill installs no scripts or timers/u);
+    assert.match(guide, /hourly check/u);
+    assert.match(guide, /An optional external script checks each stream hourly without a model/u);
+    assert.match(guide, /alerts the dispatcher only if work deviates from the plan/u);
+  }
+  assert.match(readme, /The dispatcher does the hourly check/u);
+  assert.match(skill, /The watchdog is an hourly check\.[^\n]*the dispatcher does it by hand/u);
+  const rules = read("skills/streams/rules.md");
+
+  assert.ok(skill.includes("10:20 and 20:20 MSK"));
+  assert.ok(rules.includes("a day, for example at 21:00 MSK, and one more on request"));
+  assert.doesNotMatch([readme, skill, rules].join(" "), oldSchedule);
 });
 
 test("buttons go back and forth round the steps", () => {

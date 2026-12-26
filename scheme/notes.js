@@ -9,6 +9,12 @@
   /** @type {{ tips: Record<TipId, Tip> }} */
   const NOTES = {
     tips: {
+      cloud: {
+        why: "The lead on this computer keeps the card. The cloud agent works on the issue.",
+        who: RULES.cloud,
+        out: RULES.result,
+        rules: [...RULES.assign, ...RULES.finish],
+      },
       you: {
         why: "Say the idea, look at the finished thing. You set the goal, the priority and the look of the screen.",
         who: "you",
@@ -39,16 +45,16 @@
         ],
       },
       clock: {
-        why: "Wakes the Dispatcher by the clock so nothing gets forgotten. Decides nothing itself.",
+        why: `${RULES.hourlyCheck}. ${RULES.alert}.`,
         who: NO_MODEL,
-        out: "the “time to” signal",
+        out: "an alert when a stream needs attention",
         rules: [
+          "The skill installs no timer. The Dispatcher checks by hand unless you supply an external script.",
           `Every minute: windows and workers. Trusts ${RULES.lastLineOnly}.`,
           "Every 5 minutes: refresh the dashboard, the page with all topics. A mismatch with reality shows in red.",
-          `${RULES.retro}: ${RULES.retroLooksAt}.`,
           "Every 3 hours: remind the windows of their task and rules.",
-          `The deep review at ${RULES.deepReview.early}, ${RULES.deepReview.last}: no more than one fix for the Mechanic.`,
-          `A digest to you at ${RULES.digest.morning} and ${RULES.digest.evening} MSK.`,
+          `${RULES.retro}, the Dispatcher reviews progress and suggests at most one change to the Mechanic.`,
+          `You get a digest at ${RULES.digestTimes}.`,
           `At night: long measurements, the Dispatcher decides. After ${RULES.noFullChecks}.`,
           `Every ${RULES.ownGoal} with an end hour.`,
           "Runs while the Dispatcher window is open. Missed an hour: it catches up on the next.",
@@ -192,7 +198,7 @@
         rules: ["While one thing waits, it does the next.", "A day closes no less than it starts."],
       },
       ret: {
-        why: "Every hour, in detail every six hours, and after any failure: we look at where we went wrong and what you did not like.",
+        why: `${RULES.retro}, we review what went wrong and what you asked us to change.`,
         who: "the dispatcher",
         out: "one or two causes, no more",
         rules: ["Numbers decide whether the fix helped."],

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 
 import type { FakeElement } from "./fake-element.ts";
+import { read } from "./files.ts";
 import type { OpenPage } from "./page.ts";
 
 type Check = (page: OpenPage) => void;
@@ -138,4 +139,106 @@ const tips: Check = (page) => {
   assert.equal(tip.hidden, true);
 };
 
-export const checks = { data, navigation, playing, content, tips };
+export const oldSchedule =
+  /Review the retro several times a day|hourly: retro|every hour, deep|retro every hour|every (?:six|6) h|09:20|20:30/iu;
+
+const schedule: Check = ({ story, steps }) => {
+  const lines = (id: string): string[] | undefined =>
+    story.blocks.find((block) => block.id === id)?.lines;
+  const { clock, ret } = globalThis.NOTES.tips;
+  const hourly = /An optional script checks each stream hourly without a model/u;
+  const alert = /alerts the Dispatcher only if work deviates from the plan/u;
+  const daily = "Daily at 21:00 MSK and on request";
+  const digest = "10:20 and 20:20 MSK";
+  const scheduleNotes = clock.rules?.join(" ") ?? "";
+  assert.match(steps.find(({ at }) => at === "clock")?.title ?? "", hourly);
+  assert.match(steps.find(({ at }) => at === "clock")?.note ?? "", alert);
+  assert.match(clock.why, hourly);
+  assert.match(clock.why, alert);
+  assert.equal(steps.find(({ at }) => at === "ret")?.note, daily);
+  assert.ok(ret.why.includes(daily));
+  assert.ok(scheduleNotes.includes("The skill installs no timer."));
+  assert.ok(
+    scheduleNotes.includes("The Dispatcher checks by hand unless you supply an external script."),
+  );
+  assert.ok(scheduleNotes.includes(daily));
+  assert.ok(scheduleNotes.includes(digest));
+  assert.ok(steps.find(({ via }) => via?.includes("dis-you"))?.note.includes(digest));
+  assert.deepEqual(lines("ret"), ["Daily at 21:00 MSK", "and on request"]);
+  const panel = lines("clock");
+  assert.ok(panel?.includes("hourly checks"));
+  assert.ok(panel?.includes("21:00 MSK: retro"));
+  assert.ok(panel?.includes("10:20, 20:20: digest"));
+  const visible = JSON.stringify([story, steps, globalThis.NOTES, globalThis.UPDATES]);
+  assert.doesNotMatch(visible, oldSchedule);
+};
+
+export const GUIDE = "skills/streams/rules.md";
+
+function checkOrder(text: string): void {
+  assert.match(text, /lead on this computer records .*goal, conditions and deadline on the card/u);
+  assert.match(text, /spec if behavior changes .*one assignee in one repository/u);
+  assert.match(text, /cloud agent takes only issues with its label/u);
+  assert.ok(text.includes("ready → wip → review"));
+  assert.match(
+    text,
+    /checks cannot run or another lead owns .*attaches a patch to the issue, sets review and opens no branch/u,
+  );
+  assert.match(text, /lead on this computer applies and tests each patch/u);
+  assert.match(
+    text,
+    /one lead. The cloud agent merges in repositories it leads. The lead on this computer merges everything else, including patches/u,
+  );
+  assert.match(
+    text,
+    /Every merge, including a patch, requires the usual independent acceptance, two reviews and passing checks/u,
+  );
+  assert.match(text, /After merge, the cloud agent closes the issue with the commit number/u);
+  assert.match(
+    text,
+    /lead on this computer ticks the condition and closes the card when all conditions pass/u,
+  );
+}
+
+function checkRoute({ blocks, arrows, labels }: OpenPage["story"]): void {
+  const block = blocks.find(({ id }) => id === "cloud");
+  assert.equal(block?.title, "Cloud agent");
+  assert.equal(block.by, undefined);
+  assert.equal(arrows.find(({ id }) => id === "list-cloud")?.d, "M610 305V269");
+  assert.equal(arrows.find(({ id }) => id === "cloud-list")?.d, "M632 269V305");
+  assert.equal(labels.find(({ at }) => at === "542 286")?.text, "issue + label");
+  assert.equal(labels.find(({ at }) => at === "716 293")?.text, "commit or patch");
+}
+
+function checkNotes(send: string, back: string): void {
+  assert.equal(send, "One issue, one assignee, one repository. The rest of the work stays here.");
+  assert.equal(back, "Two reviews and passing checks come before every merge, a patch included.");
+}
+
+function cloud(page: OpenPage, guide = read(GUIDE)): void {
+  checkRoute(page.story);
+  assert.equal(globalThis.RULES.whoMerges, "only the repository’s lead session merges");
+  const index = page.steps.findIndex(({ at }) => at === "cloud");
+  assert.equal(stepAt(page, index - 1).at, "plan");
+  const send = stepAt(page, index);
+  const back = stepAt(page, index + 1);
+  assert.deepEqual(send.via, ["list-cloud"]);
+  assert.deepEqual(back.via, ["cloud-list"]);
+  assert.equal(back.at, "list");
+  assert.equal(send.by, "main");
+  assert.equal(back.by, "cloud");
+  assert.deepEqual(back.state, ["working", "done"]);
+  assert.match(send.title, /lead on this computer opens an issue.*label/u);
+  assert.equal(back.title, "Cloud agent returns a commit or patch");
+  const section = guide.split("## Two machines, one stream")[1]?.split("##")[0] ?? "";
+  for (const text of [section, globalThis.NOTES.tips.cloud.rules?.join(" ") ?? ""])
+    checkOrder(text);
+  checkNotes(send.note, back.note);
+  stepForward(page, index);
+  assert.deepEqual(lit(page), ["main"]);
+  stepForward(page, 1);
+  assert.deepEqual(lit(page), []);
+  assert.equal(page.find("by").hidden, true);
+}
+
+export const checks = { cloud, data, navigation, playing, content, tips, schedule };

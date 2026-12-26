@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "npm run standards:verify && npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
-    "test:unit": "node scripts/test-gate.ts 72 --experimental-test-coverage \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"scripts/*.test.ts\"",
+    "test:unit": "node scripts/test-gate.ts 110 --experimental-test-coverage \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"scripts/*.test.ts\"",
     "test:browser": "node scripts/test-gate.ts 7 \"scripts/*.spec.ts\"",
     "standards:verify": "node standards/verify-hash.ts",
     "typecheck": "tsc -p tsconfig.json --pretty false && tsc -p tsconfig.scheme.json --pretty false",

@@ -16,7 +16,7 @@ declare global {
 
   /** The blocks of the drawing: story.js draws each of them, notes.js has a tip for each. */
   type BlockId =
-    | ("you" | "dis" | "clock" | "phone" | "list")
+    | ("you" | "dis" | "clock" | "phone" | "list" | "cloud")
     | ("ultra" | "opus" | "oc" | "plan" | "work" | "fast")
     | ("acc" | "rev" | "full" | "pub" | "clean" | "goal")
     | ("ret" | "mech" | "rr");
@@ -103,8 +103,8 @@ declare global {
     errands?: boolean;
     /** Does not work everywhere yet. */
     soon?: boolean;
-    /** Who does it when not the block. */
-    by?: Harness;
+    /** Who does it when not the block. The cloud agent has no legend sign. */
+    by?: Harness | "cloud";
   }
 
   /** What the picture is made of; steps.js holds the steps of the show. */
@@ -122,6 +122,11 @@ declare global {
 
   /** The words that several data files say. */
   interface Rules {
+    cloud: string;
+    issue: string;
+    result: string;
+    assign: string[];
+    finish: string[];
     vendor: string;
     reviewers: string;
     writers: string;
@@ -138,11 +143,16 @@ declare global {
     ownGoal: string;
     evening: string;
     eveningTests: string;
+    hourlyCheck: string;
+    alert: string;
+    /** Short clock label for the daily review. */
+    reviewTime: string;
+    /** The two lines on the review block. */
+    retroLines: string[];
+    /** Full schedule, including requests. */
     retro: string;
-    retroLooksAt: string;
-    /** The hours of the deep review: all but the last, and the last. */
-    deepReview: { early: string; last: string };
     digest: { morning: string; evening: string };
+    digestTimes: string;
     noFullChecks: string;
   }
 

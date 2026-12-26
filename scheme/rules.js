@@ -4,14 +4,33 @@
   const VENDOR = "a model from another vendor";
   const LAST_LINE = "the last line of an answer";
   const EVENING = "once in the evening";
+  const REVIEW_TIME = "21:00 MSK";
+  const RETRO_LINES = [`Daily at ${REVIEW_TIME}`, "and on request"];
+  const DIGEST = { morning: "10:20", evening: "20:20" };
   /** @type {Rules} */
   const RULES = {
+    cloud: "Cloud agent",
+    issue: "issue + label",
+    result: "commit or patch",
+    assign: [
+      "The lead on this computer records the owner's request, goal, conditions and deadline on the card.",
+      "For selected work, the lead writes a spec if behavior changes and opens a labeled issue for one assignee in one repository.",
+      "The cloud agent takes only issues with its label, writes code and tracks ready → wip → review.",
+      "If checks cannot run or another lead owns the repository, the cloud agent attaches a patch to the issue, sets review and opens no branch.",
+    ],
+    finish: [
+      "The lead on this computer applies and tests each patch.",
+      "Each repository has one lead. The cloud agent merges in repositories it leads. The lead on this computer merges everything else, including patches.",
+      "Every merge, including a patch, requires the usual independent acceptance, two reviews and passing checks.",
+      "After merge, the cloud agent closes the issue with the commit number.",
+      "The lead on this computer ticks the condition and closes the card when all conditions pass.",
+    ],
     vendor: VENDOR,
     reviewers: `Opus that did not write it, and ${VENDOR}`,
     writers: "Opus and Sonnet write, the rest — a low-cost worker",
     score: "a score out of 1000",
     mergeNeeds: "without “passed” from review and green tests",
-    whoMerges: "only the home window merges",
+    whoMerges: "only the repository’s lead session merges",
     yourYes: "first publish, letters to people, money, access",
     lastLine: LAST_LINE,
     lastLineOnly: `${LAST_LINE}, not the window icon`,
@@ -19,10 +38,13 @@
     ownGoal: "window works toward its own goal",
     evening: EVENING,
     eveningTests: `${EVENING}, all finished work at once`,
-    retro: "Retro every hour",
-    retroLooksAt: "sessions, work, plan, corrections",
-    deepReview: { early: "02:35, 08:35, 14:35", last: "20:30 MSK" },
-    digest: { morning: "09:20", evening: "20:30" },
+    hourlyCheck: "An optional script checks each stream hourly without a model",
+    alert: "It alerts the Dispatcher only if work deviates from the plan",
+    reviewTime: REVIEW_TIME,
+    retroLines: RETRO_LINES,
+    retro: RETRO_LINES.join(" "),
+    digest: DIGEST,
+    digestTimes: `${DIGEST.morning} and ${DIGEST.evening} MSK`,
     noFullChecks: "02:15 MSK we schedule no full checks",
   };
   globalThis.RULES = RULES;

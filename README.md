@@ -27,6 +27,8 @@ The idea is simple: one topic — one window — one lead session, and it drives
                                    merge -> cleanup
 ```
 
+[Two machines, one stream](skills/streams/rules.md#two-machines-one-stream) explains how this computer and a cloud agent share work through a labeled issue.
+
 The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) shows the path of a task step by step and opens on a phone too. On it the lead session is called Lead, the workers Agent swarm and Worker, the scheduled check Scheduler.
 
 ## What you need
@@ -37,7 +39,7 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 - A task board, any kind: a tracker or a `tasks.md` file.
 - For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
-The skill itself ships no scripts: where automation looks tempting, checks are done by hand. Scripts exist only for the diagram page and the checks of this repository.
+The skill installs no scripts or timers. The dispatcher does the hourly check by hand. An optional external script checks each stream hourly without a model and alerts the dispatcher only if work deviates from the plan. You supply that script yourself. This repository includes scripts only for the diagram page and repository checks.
 
 ## Install
 

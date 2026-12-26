@@ -14,6 +14,18 @@
 - Don't do things that fix no bug, protect no data and go unnoticed.
 - No work of your own — write down what should wake you, and close the window.
 
+## Two machines, one stream
+
+The lead on this computer records the owner's request, goal, conditions and deadline on the card.
+For selected work, the lead writes a spec if behavior changes and opens a labeled issue for one assignee in one repository.
+The cloud agent takes only issues with its label, writes code and tracks ready → wip → review.
+If checks cannot run or another lead owns the repository, the cloud agent attaches a patch to the issue, sets review and opens no branch.
+The lead on this computer applies and tests each patch.
+Each repository has one lead. The cloud agent merges in repositories it leads. The lead on this computer merges everything else, including patches.
+Every merge, including a patch, requires the usual independent acceptance, two reviews and passing checks.
+After merge, the cloud agent closes the issue with the commit number.
+The lead on this computer ticks the condition and closes the card when all conditions pass.
+
 ## Window goal
 
 Every work window gets a `/goal`: 3–6 checkable items, proof in the answer, an end hour, a spend limit.
@@ -67,7 +79,7 @@ Short, result first. At the end: what's left and what you need from them, or “
 ## Retro
 
 - A failure, an owner's correction or a stall — an immediate line in the [retro log](templates/retro.md).
-- Review the retro several times a day.
+- Hold one retrospective a day, for example at 21:00 MSK, and one more on request.
 - One new action per review: what we change, the number now, the target, the check date.
 - On the check date, measure. Better — keep it; not better — roll it back.
 - A new rule replaces an old one. Rules don't grow.

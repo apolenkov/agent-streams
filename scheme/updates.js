@@ -3,10 +3,12 @@
   const RULES = globalThis.RULES;
   /** @type {Updates} */
   const UPDATES = {
-    at: "24.12 18:05 MSK",
+    at: "26.12 20:15 MSK",
     lines: [
+      `${RULES.cloud} takes a labeled issue and returns a ${RULES.result} to this computer.`,
       `Review now carries two signs: ${RULES.reviewers}`,
-      `${RULES.retro}: ${RULES.retroLooksAt}`,
+      `${RULES.hourlyCheck}. ${RULES.alert}.`,
+      `${RULES.retro}, we review progress. Digests arrive at ${RULES.digestTimes}.`,
       `Important topics: ${RULES.writers}`,
       "Before showing you, Sonnet walks the page as a newcomer",
       `Low-priority topics: all tests ${RULES.evening}`,
