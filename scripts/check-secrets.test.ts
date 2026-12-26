@@ -17,6 +17,7 @@ const HOOK_FILES = [
   "lefthook.yml",
   ".gitleaks.toml",
   "scripts/push-ranges.ts",
+  "scripts/scan-secrets.ts",
   "scripts/push-refs.ts",
 ];
 
@@ -257,4 +258,56 @@ test("a clean real push reaches the receiver", () => {
 function stagedScan(cwd: string, stage: string, setting: string) {
   if (setting !== "command") return hook(cwd, stage);
   return hook(cwd, stage, { env: { ...fixtureEnv, GIT_CONFIG_PARAMETERS: "'color.diff=always'" } });
+}
+
+const sample = () => {
+  const password = randomBytes(6).toString("hex");
+  const token = ["gh", "p_", randomBytes(18).toString("hex")].join("");
+  const body = randomBytes(64).toString("base64");
+  const label = ["PRIVATE", "KEY"].join(" ");
+  const text = [
+    `curl -u "user:${password}" -H "Authorization: Bearer ${token}"`,
+    `login ${password} -----BEGIN ${label}-----`,
+    body,
+    `-----END ${label}-----`,
+  ].join("\n");
+  return { text, values: [password, token, body] };
+};
+function verifySafe(output: string, values: readonly string[], tag: boolean): void {
+  for (const value of values) assert.ok(!output.includes(value), "unexpected adjacent value");
+  assert.ok(!/\b(?:Finding|Match|Secret):/u.test(output), "unexpected context");
+  assert.ok(output.includes("RuleID") && output.includes("private-key"));
+  assert.ok(output.includes(tag ? "Line: 6" : "Line: 1"));
+}
+
+function prepareFinding(cwd: string, source: string, text: string): void {
+  if (source === "tag annotation") {
+    git(cwd, "tag", "-a", "sample", "-m", text);
+  } else if (source === "commit message") {
+    git(cwd, "commit", "--allow-empty", "-m", text);
+  } else {
+    writeFileSync(join(cwd, "example.txt"), text);
+    git(cwd, "add", ".");
+    if (source === "outgoing") commitBase(cwd);
+  }
+}
+
+for (const source of ["staged", "outgoing", "commit message", "tag annotation"]) {
+  test(`only locations are printed for ${source}`, () => {
+    withFixture((cwd) => {
+      const { text, values } = sample();
+      const base = commitBase(cwd);
+      prepareFinding(cwd, source, text);
+      const tag = source === "tag annotation";
+      const head = git(cwd, "rev-parse", tag ? "refs/tags/sample" : "HEAD");
+      const result =
+        source === "staged"
+          ? hook(cwd, "pre-commit")
+          : prePush(cwd, tag ? pushRef("refs/tags/sample", head, ZERO) : branch(head, base));
+      assert.equal(result.status, 1);
+      const output = result.stdout + result.stderr;
+      verifySafe(output, values, tag);
+      if (tag || source === "commit message") assert.ok(output.includes(source));
+    });
+  });
 }
