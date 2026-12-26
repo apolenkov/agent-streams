@@ -19,7 +19,14 @@ pre-commit:
         set -eu
         : {files}
         test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
-        GIT_NO_REPLACE_OBJECTS=1 gitleaks git --pre-commit --staged --no-banner --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+        # Explicit git -c options take precedence over GIT_CONFIG_COUNT.
+        export GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'color.diff=false'"
+        export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.diff GIT_CONFIG_VALUE_0=false
+        status=0
+        output="$(GIT_NO_REPLACE_OBJECTS=1 gitleaks git --pre-commit --staged --no-banner --verbose --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null 2>&1)" || status=$?
+        printf '%s\n' "$output" >&2
+        case "$output" in *"stderr is not empty"*) exit 1 ;; esac
+        test "$status" -eq 0 || exit "$status"
 # Before a push: every script of standards/checks.json by name and the tests; together they are npm test.
 # Lefthook skips a command when the push has no changed files; the constant file keeps every check running.
 pre-push:
@@ -46,7 +53,7 @@ pre-push:
           kind="$(git cat-file -t "$object")"
           while test "$kind" = tag; do
             annotation="$(git cat-file tag "$object")"
-            printf '%s\n' "$annotation" | gitleaks stdin --no-banner --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+            printf '%s\n' "$annotation" | gitleaks stdin --verbose --no-banner --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
             object="$(printf '%s\n' "$annotation" | sed -n '1s/^object //p')"
             case "$object" in ''|*[!0-9a-f]*) exit 1 ;; esac
             case ${#object} in 40|64) ;; *) exit 1 ;; esac
@@ -55,9 +62,16 @@ pre-push:
           test "$kind" = commit
           # Scan commit messages separately; capture Git's status before handing text to Gitleaks.
           messages="$(git log --format=%B "$range" --)"
-          printf '%s\n' "$messages" | gitleaks stdin --no-banner --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+          printf '%s\n' "$messages" | gitleaks stdin --verbose --no-banner --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
           # Separate merge-parent diffs include content introduced only at merge resolution.
-          gitleaks git --no-banner --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null --log-opts="--diff-merges=separate $range"
+          # Explicit git -c options take precedence over GIT_CONFIG_COUNT.
+          export GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'color.diff=false'"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.diff GIT_CONFIG_VALUE_0=false
+          status=0
+          output="$(gitleaks git --no-banner --verbose --redact=100 --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null --log-opts="--diff-merges=separate $range" 2>&1)" || status=$?
+          printf '%s\n' "$output" >&2
+          case "$output" in *"stderr is not empty"*) exit 1 ;; esac
+          test "$status" -eq 0 || exit "$status"
         done <<EOF
         $outgoing
         EOF

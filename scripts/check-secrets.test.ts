@@ -193,3 +193,68 @@ test("an update excludes earlier history even when it contains a synthetic findi
     assert.equal(prePush(cwd, branch(head, ZERO)).status, 1);
   });
 });
+
+function realPush(cwd: string, setting = "") {
+  const remote = join(cwd, ".git", "receiver.git");
+  git(cwd, "init", "--bare", remote);
+  const executable = join(ROOT, "node_modules/.bin/lefthook");
+  writeFileSync(
+    join(cwd, ".git/hooks/pre-push"),
+    `#!/bin/sh\nexec "${executable}" run pre-push --job secrets --no-auto-install\n`,
+    { mode: EXECUTABLE_MODE },
+  );
+  return spawnSync(
+    "git",
+    [...(setting === "command" ? ["-c", "color.diff=always"] : []), "push", remote, "main"],
+    { cwd, env: fixtureEnv, encoding: "utf8" },
+  );
+}
+
+function configureScan(cwd: string, setting: string): void {
+  if (setting.startsWith("color")) git(cwd, "config", setting, "always");
+  if (setting === "warning") writeFileSync(join(cwd, ".git/info/attributes"), "!neg text\n");
+}
+
+function checkDiagnostic(output: string, setting: string, head: string): void {
+  if (setting === "warning") {
+    assert.ok(output.includes("stderr is not empty"));
+    return;
+  }
+  for (const marker of ["RuleID", "File", "example.txt", "Line", "REDACTED"]) {
+    assert.ok(output.includes(marker), marker);
+  }
+  if (head) assert.ok(output.includes("Commit") && output.includes(head));
+}
+
+for (const setting of ["color.ui", "color.diff", "plain", "warning", "command"]) {
+  for (const stage of ["pre-commit", "pre-push"]) {
+    test(`${stage} reports redacted findings or Git warnings under ${setting}`, () => {
+      withFixture((cwd, file) => {
+        const token = syntheticToken();
+        writeFileSync(file, setting === "warning" ? "public sample\n" : `sample=${token}\n`);
+        git(cwd, "add", ".");
+        const head = stage === "pre-push" ? commitBase(cwd) : "";
+        configureScan(cwd, setting);
+        const result = head ? realPush(cwd, setting) : stagedScan(cwd, stage, setting);
+        assert.equal(result.status, 1);
+        const output = result.stdout + result.stderr;
+        assert.ok(!output.includes(token));
+        if (head) assert.equal(git(cwd, "ls-remote", ".git/receiver.git"), "");
+        checkDiagnostic(output, setting, head);
+      });
+    });
+  }
+}
+
+test("a clean real push reaches the receiver", () => {
+  withFixture((cwd) => {
+    const head = commitBase(cwd);
+    assert.equal(realPush(cwd).status, 0);
+    assert.ok(git(cwd, "ls-remote", ".git/receiver.git").includes(head));
+  });
+});
+
+function stagedScan(cwd: string, stage: string, setting: string) {
+  if (setting !== "command") return hook(cwd, stage);
+  return hook(cwd, stage, { env: { ...fixtureEnv, GIT_CONFIG_PARAMETERS: "'color.diff=always'" } });
+}
