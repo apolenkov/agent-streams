@@ -13,6 +13,13 @@ pre-commit:
       run: npm run ls-lint
     spell:
       run: npm run spell
+    secrets:
+      files: echo package.json
+      run: |
+        set -eu
+        : {files}
+        test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
+        GIT_NO_REPLACE_OBJECTS=1 node scripts/scan-secrets.ts staged git --pre-commit --staged --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
 # Before a push: every script of standards/checks.json by name and the tests; together they are npm test.
 # Lefthook skips a command when the push has no changed files; the constant file keeps every check running.
 pre-push:
@@ -22,6 +29,38 @@ pre-push:
       files: echo package.json
       use_stdin: true
       run: ": {files} && node scripts/check-push-tree.ts"
+    - name: secrets
+      files: echo package.json
+      use_stdin: true
+      run: |
+        set -eu
+        : {files}
+        export GIT_NO_REPLACE_OBJECTS=1
+        outgoing="$(node scripts/push-ranges.ts)"
+        test -n "$outgoing" || exit 0
+        test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
+        while IFS=' ' read -r sha range; do
+          test -n "$sha" || continue
+          # An annotated tag can carry its own text outside the commit diff.
+          object="$sha"
+          kind="$(git cat-file -t "$object")"
+          while test "$kind" = tag; do
+            annotation="$(git cat-file tag "$object")"
+            printf '%s\n' "$annotation" | node scripts/scan-secrets.ts "tag annotation" stdin --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+            object="$(printf '%s\n' "$annotation" | sed -n '1s/^object //p')"
+            case "$object" in ''|*[!0-9a-f]*) exit 1 ;; esac
+            case ${#object} in 40|64) ;; *) exit 1 ;; esac
+            kind="$(git cat-file -t "$object")"
+          done
+          test "$kind" = commit
+          # Scan commit messages separately; capture Git's status before handing text to Gitleaks.
+          messages="$(git log --format=%B "$range" --)"
+          printf '%s\n' "$messages" | node scripts/scan-secrets.ts "commit message" stdin --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+          # Separate merge-parent diffs include content introduced only at merge resolution.
+          node scripts/scan-secrets.ts outgoing git --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null --log-opts="--diff-merges=separate $range"
+        done <<EOF
+        $outgoing
+        EOF
     - name: stock-checks
       group:
         parallel: true

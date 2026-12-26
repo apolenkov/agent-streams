@@ -5,19 +5,29 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { gitFixtureEnvironment } from "./git-fixture.ts";
+
 const CHECK = join(import.meta.dirname, "check-push-tree.ts");
 
 test("outgoing gate distinguishes checked bytes from stale Git state and wrong refs", () => {
   const cwd = mkdtempSync(join(tmpdir(), "outgoing-tree-"));
   const alternate = mkdtempSync(join(tmpdir(), "alternate-tree-"));
+  // Simulate a parent hook pointing to another repository, even in standalone runs.
+  const env = gitFixtureEnvironment({ ...process.env, GIT_DIR: join(alternate, "foreign") });
+  assert.equal(env.GIT_DIR, undefined);
   const git = (...args: string[]): string =>
-    execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+    execFileSync("git", args, {
+      cwd,
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
   const run = (input: string, overrides: NodeJS.ProcessEnv = {}, directory = cwd) =>
     spawnSync(process.execPath, [CHECK], {
       cwd: directory,
       input,
       encoding: "utf8",
-      env: { ...process.env, ...overrides },
+      env: { ...env, ...overrides },
     });
   const file = join(cwd, "example.txt");
   try {
@@ -36,7 +46,8 @@ test("outgoing gate distinguishes checked bytes from stale Git state and wrong r
     const push = (sha: string) => run(refs(sha));
     assert.equal(push(head).status, 0);
     assert.equal(push(first).status, 1);
-    assert.equal(run("").status, 1);
+    assert.equal(run("").status, 0);
+    assert.equal(run("  ").status, 1);
     assert.equal(run("bad refs\n").status, 1);
     const timing = statSync(file);
     writeFileSync(file, "dirty\n");
@@ -55,6 +66,12 @@ test("outgoing gate distinguishes checked bytes from stale Git state and wrong r
       git("update-index", disable, "example.txt");
     }
     writeFileSync(join(cwd, "extra.txt"), "untracked");
+    const deletion = `(delete) ${"0".repeat(head.length)} refs/heads/old ${first}\n`;
+    assert.equal(run(deletion).status, 0);
+    assert.equal(run(deletion + deletion.replace("old", "older")).status, 0);
+    assert.equal(run(deletion + "invalid\n").status, 1);
+    assert.match(run(deletion + refs(head)).stderr, /Untracked files/u);
+    assert.match(run(refs(first) + deletion).stderr, /not checked-out HEAD/u);
     assert.match(push(head).stderr, /Untracked files/u);
     git("add", "-N", "extra.txt");
     assert.equal(git("diff", "--cached", "--name-only", "HEAD"), "");
@@ -65,7 +82,7 @@ test("outgoing gate distinguishes checked bytes from stale Git state and wrong r
     const index = join(alternate, "index");
     execFileSync("git", ["read-tree", "HEAD"], {
       cwd,
-      env: { ...process.env, GIT_INDEX_FILE: index },
+      env: { ...env, GIT_INDEX_FILE: index },
     });
     writeFileSync(file, "dirty\n");
     git("add", ".");
