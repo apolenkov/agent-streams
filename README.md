@@ -82,7 +82,7 @@ The skill, the part you install:
 The rest of the repository:
 
 - [scheme/](scheme/live.html) — the live diagram; the root `live.html` only redirects to it from the old address.
-- `scripts/` — checks for the skill and the diagram. `npm ci && npm test` runs them all (Node 24.2 or newer); the packages are for the checks only.
+- `scripts/` — checks for the skill and the diagram. `npm ci && npm test` runs the static checks and unit tests (Node 24.2 or newer). With Google Chrome installed, `npm run test:browser` separately checks the live page. To use an existing Chromium executable instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its path before running the same command (for example, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm run test:browser` in a shell). Both test commands require a complete passing result; the packages are for the checks only.
 - [standards/](standards/README.md) — a copy of the shared code standard; it is not edited here.
 - [SECURITY.md](SECURITY.md) — how to report a vulnerability.
 - [AGENTS.md](AGENTS.md) — for the agent that edits this repository.

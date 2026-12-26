@@ -144,6 +144,35 @@ test("a tip opens on a block and closes", () => {
   });
 });
 
+test("the keyboard can reopen a dismissed tip and keep it open for reading", () => {
+  const page = open();
+  const block = page.find("dis");
+  const tip = page.find("tip");
+  block.emit("focus");
+  for (const key of ["Enter", " "]) {
+    page.page.emit("keydown", { key: "Escape" });
+    assert.equal(tip.hidden, true);
+    let prevented = false;
+    block.emit("keydown", {
+      key,
+      preventDefault: () => {
+        prevented = true;
+      },
+    });
+    assert.equal(tip.hidden, false);
+    assert.equal(block.getAttribute("aria-expanded"), "true");
+    assert.equal(prevented, true);
+    block.emit("mouseleave");
+    page.page.emit("scroll");
+    page.find("goal").emit("mouseenter");
+    assert.match(tip.textContent, /^Dispatcher/u);
+    assert.equal(tip.hidden, false);
+  }
+  page.page.emit("keydown", { key: "Escape" });
+  assert.equal(tip.hidden, true);
+  assert.equal(block.getAttribute("aria-expanded"), "false");
+});
+
 test("less motion: no autoplay, no ball on the way", () => {
   const page = open({ calm: true });
   assert.equal(page.find("play").textContent, "Play");
