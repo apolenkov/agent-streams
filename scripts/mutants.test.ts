@@ -18,6 +18,25 @@ type Mutant = readonly [
 ];
 
 const MUTANTS: readonly Mutant[] = [
+  ["the hourly check uses a model", "schedule", "rules.js", "without a model", "with a model"],
+  [
+    "the scheduler always alerts",
+    "schedule",
+    "rules.js",
+    "only if work deviates from the plan",
+    "every hour",
+  ],
+  ["the retro runs early", "schedule", "rules.js", "21:00 MSK", "20:30 MSK"],
+  ["the diagram drops requests", "schedule", "story.js", "and on request", "only"],
+  ["the morning digest moves", "schedule", "rules.js", "10:20", "09:20"],
+  ["the evening digest moves", "schedule", "rules.js", "20:20", "20:30"],
+  [
+    "a tip keeps the former schedule beside the new one",
+    "schedule",
+    "notes.js",
+    "Every 3 hours:",
+    "Retro every hour. Every 3 hours:",
+  ],
   ["steps lead to a missing arrow", "data", "steps.js", '"you-phone"', '"you-fone"'],
   ["a tip says nothing", "data", "notes.js", 'why: "A rule acts', 'why: "", old: "A rule acts'],
   ["a window is not drawn", "data", "draw.js", "windows.map(", "windows.slice(1).map("],

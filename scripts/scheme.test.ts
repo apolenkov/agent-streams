@@ -120,6 +120,20 @@ test("steps, arrows, blocks and tips agree with each other", () => {
   });
 });
 
+test("the diagram separates automatic checks, daily review and digests", () => {
+  checks.schedule(open());
+});
+
+test("the installed skill follows the diagram schedule", () => {
+  const skill = read("skills/streams/SKILL.md");
+  const rules = read("skills/streams/rules.md");
+  assert.match(skill, /checks each stream hourly without a model/u);
+  assert.match(skill, /alerts the dispatcher only if work deviates from the plan/u);
+  assert.ok(skill.includes("10:20 and 20:20 MSK"));
+  assert.ok(rules.includes("daily at 21:00 MSK and on request"));
+  assert.doesNotMatch(rules, /Review the retro several times a day/u);
+});
+
 test("buttons go back and forth round the steps", () => {
   assert.doesNotThrow(() => {
     checks.navigation(open());

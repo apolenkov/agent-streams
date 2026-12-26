@@ -3,7 +3,7 @@
 // What every field means is in scripts/scheme-types.ts; draw.js draws it, play.js plays it.
 
 {
-  const { digest } = globalThis.RULES;
+  const { digest, reviewTime } = globalThis.RULES;
   /** @type {Story} */
   const STORY = {
     blocks: [
@@ -30,9 +30,9 @@
         at: "68 486 192 160",
         title: "Scheduler",
         lines: [
-          "hourly: retro",
+          "hourly checks",
           "every 3 h: remind",
-          "every 6 h: review",
+          `${reviewTime}: retro`,
           `${digest.morning}, ${digest.evening}: digest`,
         ],
         kind: "program",
@@ -152,7 +152,7 @@
         by: "main",
         at: "40 100 180 110",
         title: "Retro",
-        lines: ["every hour, deep", "every six hours"],
+        lines: [`Daily at ${reviewTime}`, "and on request"],
       },
       {
         id: "mech",

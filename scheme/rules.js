@@ -4,6 +4,8 @@
   const VENDOR = "a model from another vendor";
   const LAST_LINE = "the last line of an answer";
   const EVENING = "once in the evening";
+  const REVIEW_TIME = "21:00 MSK";
+  const DIGEST = { morning: "10:20", evening: "20:20" };
   /** @type {Rules} */
   const RULES = {
     vendor: VENDOR,
@@ -19,10 +21,12 @@
     ownGoal: "window works toward its own goal",
     evening: EVENING,
     eveningTests: `${EVENING}, all finished work at once`,
-    retro: "Retro every hour",
-    retroLooksAt: "sessions, work, plan, corrections",
-    deepReview: { early: "02:35, 08:35, 14:35", last: "20:30 MSK" },
-    digest: { morning: "09:20", evening: "20:30" },
+    hourlyCheck: "A script checks each stream hourly without a model",
+    alert: "It alerts the Dispatcher only if work deviates from the plan",
+    reviewTime: REVIEW_TIME,
+    retro: `Daily at ${REVIEW_TIME} and on request`,
+    digest: DIGEST,
+    digestTimes: `${DIGEST.morning} and ${DIGEST.evening} MSK`,
     noFullChecks: "02:15 MSK we schedule no full checks",
   };
   globalThis.RULES = RULES;
