@@ -23,3 +23,16 @@ updates:
       security-updates:
         applies-to: security-updates
         patterns: ["*"]
+  - package-ecosystem: github-actions
+    directories: ["/"]
+    schedule:
+      interval: cron
+      cronjob: "0 9 1,15 * *"
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: all-updates
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
