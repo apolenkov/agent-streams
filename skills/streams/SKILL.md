@@ -21,7 +21,7 @@ A stream is one topic: its own window, its own lead session, its own state file.
 
 You need a dispatcher, a mechanic and a watchdog with several streams. With one stream, the owner plays these roles.
 
-The skill installs no scripts or timers. Check each stream by hand every hour. Look for stalled work, unanswered questions, missed deadlines, compacted context and low quotas. You can automate this check yourself. An optional external script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan.
+The watchdog is an hourly check. The skill installs no scripts or timers, so the dispatcher does it by hand. Check each stream by hand every hour. Look for stalled work, unanswered questions, missed deadlines, compacted context and low quotas. You can automate this check yourself. An optional external script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan.
 
 Which model to take for a role — [roles.md](roles.md).
 
@@ -43,7 +43,7 @@ An owner's thought:
 4. Hand it to the stream that has this topic and record it in the task.
 5. Answer the owner in three lines: understood this way, added on my own, not taking.
 
-Each task needs a responsible stream, a next step and a deadline. Record every request in a task and explain any wait. Send the owner a digest at 10:20 and 20:20 MSK.
+Each task needs a responsible stream, a next step and a deadline. Record every request in a task and explain any wait. Send the owner a digest twice a day, for example at 10:20 and 20:20 MSK (UTC+3). Set your own hours.
 
 ## What to read
 

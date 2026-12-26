@@ -22,7 +22,7 @@
     ownGoal: "window works toward its own goal",
     evening: EVENING,
     eveningTests: `${EVENING}, all finished work at once`,
-    hourlyCheck: "A script checks each stream hourly without a model",
+    hourlyCheck: "An optional script checks each stream hourly without a model",
     alert: "It alerts the Dispatcher only if work deviates from the plan",
     reviewTime: REVIEW_TIME,
     retroLines: RETRO_LINES,
