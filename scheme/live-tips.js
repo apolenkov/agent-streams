@@ -1,10 +1,25 @@
 // The tips of the blocks: what a block is for, who does it, what comes out and what checks it.
 {
-  const { element, byId, put } = globalThis.PAGE;
+  const { element, byId, put, clamp } = globalThis.PAGE;
   const { tips } = globalThis.NOTES;
   const tip = byId("tip");
+  const state = {
+    owner: /** @type {HTMLElement | SVGElement | null} */ (null),
+    pinned: false,
+    keyboard: false,
+    restoring: false,
+  };
+  const EXPANDED = "aria-expanded";
   const hide = () => {
     tip.hidden = true;
+    state.owner?.setAttribute(EXPANDED, "false");
+    state.owner = null;
+    state.pinned = false;
+    state.keyboard = false;
+    tip.classList.remove("pinned");
+  };
+  const hideTransient = () => {
+    if (!state.pinned) hide();
   };
   const GAP = 14;
   const hovers = matchMedia("(hover: hover)").matches;
@@ -27,6 +42,8 @@
     const list = put(tip, "ul");
     rules.forEach((rule) => put(list, "li", rule));
     list.hidden = rules.length === 0;
+    tip.setAttribute("aria-label", name);
+    tip.scrollTop = 0;
     tip.hidden = false;
   };
   /** @param {Element} block */
@@ -35,36 +52,74 @@
     tip.classList.toggle("high", top + bottom > innerHeight);
     const x = Math.min(innerWidth - tip.offsetWidth - EDGE, left + (width - tip.offsetWidth) / 2);
     const under = bottom + GAP;
-    const over = Math.max(EDGE, top - tip.offsetHeight - GAP);
+    const over = top - tip.offsetHeight - GAP;
+    const y = under + tip.offsetHeight <= innerHeight - EDGE ? under : over;
     tip.style.setProperty("--x", `${Math.max(EDGE, x)}px`);
-    tip.style.setProperty("--y", `${under + tip.offsetHeight < innerHeight ? under : over}px`);
+    tip.style.setProperty(
+      "--y",
+      `${clamp(y, EDGE, Math.max(EDGE, innerHeight - tip.offsetHeight - EDGE))}px`,
+    );
   };
-  /** @type {Tips["wireTip"]} */
-  const wireTip = ({ id, title }) => {
-    const block = element(id);
-    const open = () => {
+  /** @param {HTMLElement | SVGElement} block @param {TipId} id @param {string} title */
+  const opener =
+    (block, id, title) =>
+    (pinned = false, keyboard = false) => {
+      if (state.restoring || (state.pinned && !pinned)) return;
+      state.owner?.setAttribute(EXPANDED, "false");
+      state.owner = block;
+      state.pinned = pinned;
+      state.keyboard = keyboard;
+      block.setAttribute(EXPANDED, "true");
+      tip.classList.toggle("pinned", pinned);
       fillTip(id, title);
       placeTip(block);
+      if (keyboard) tip.focus({ preventScroll: true });
     };
+  /** @type {Tips["wireTip"]} */
+  const wireTip = ({ id, title }) => {
+    const block = /** @type {HTMLElement | SVGElement} */ (element(id));
+    const open = opener(block, id, title);
     block.setAttribute("tabindex", "0");
     block.setAttribute("role", "button");
     block.setAttribute("aria-label", `${title}: ${tips[id].why}`);
+    block.setAttribute("aria-controls", "tip");
+    block.setAttribute(EXPANDED, "false");
     block.classList.add("tipped");
-    // Under a finger only a touch counts: a tip that covers the block would close itself.
-    (hovers ? ["mouseenter", "focus", "click"] : ["click"]).forEach((event) => {
-      block.addEventListener(event, open);
+    block.addEventListener("click", () => {
+      open(true);
     });
+    block.addEventListener("keydown", (event) => {
+      const { key } = /** @type {KeyboardEvent} */ (event);
+      if (key !== "Enter" && key !== " ") return;
+      event.preventDefault();
+      open(true, true);
+    });
+    // A transient tip follows the mouse; activating a block keeps its details open for reading.
     if (hovers) {
+      ["mouseenter", "focus"].forEach((event) => {
+        block.addEventListener(event, () => {
+          open();
+        });
+      });
       ["mouseleave", "blur"].forEach((event) => {
-        block.addEventListener(event, hide);
+        block.addEventListener(event, hideTransient);
       });
     }
   };
   addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hide();
+    if (event.key === "Escape") {
+      const owner = state.keyboard ? state.owner : null;
+      hide();
+      if (owner !== null) {
+        state.restoring = true;
+        owner.focus({ preventScroll: true });
+        state.restoring = false;
+      }
+    }
   });
-  // A tip under the finger stays while the page scrolls and closes with a touch beside it.
-  if (hovers) addEventListener("scroll", hide, { passive: true });
+  tip.addEventListener("blur", hide);
+  // A pinned tip stays while it is read; a transient mouse tip closes when the page scrolls.
+  if (hovers) addEventListener("scroll", hideTransient, { passive: true });
   addEventListener("click", (event) => {
     const target = /** @type {Element} */ (event.target);
     if (target.closest(".tipped, #tip") === null) hide();

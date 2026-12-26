@@ -35,10 +35,14 @@ interface Opened {
   readonly problems: string[];
 }
 
-async function openPage(width: number, reducedMotion: "reduce" | "no-preference"): Promise<Opened> {
+async function openPage(
+  width: number,
+  reducedMotion: "reduce" | "no-preference",
+  height = 900,
+): Promise<Opened> {
   assert.ok(shared.browser, "Chrome did not start");
   const phone = width < PHONE;
-  const viewport = { width, height: 900 };
+  const viewport = { width, height };
   const page = await shared.browser.newPage({
     viewport,
     reducedMotion,
@@ -73,6 +77,27 @@ const wrongColors = (page: Page): Promise<string[]> =>
     return wrong.map((element) => element.outerHTML);
   });
 
+/** The entire visible detail panel must fit, even when its content needs scrolling. */
+async function tipInside(page: Page): Promise<void> {
+  const tip = await page.locator("#tip").boundingBox();
+  const viewport = page.viewportSize();
+  assert.ok(tip && viewport, "the tip or viewport is missing");
+  assert.ok(
+    tip.x >= 0 &&
+      tip.x + tip.width <= viewport.width &&
+      tip.y >= 0 &&
+      tip.y + tip.height <= viewport.height,
+    `the tip is at ${tip.x}, ${tip.y}, ${tip.width} by ${tip.height}`,
+  );
+}
+
+async function waitForTipEnd(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const detail = document.querySelector("#tip");
+    return detail !== null && detail.scrollTop + detail.clientHeight >= detail.scrollHeight - 1;
+  });
+}
+
 for (const width of WIDTHS) {
   test(`at ${width} px every step fits the window, in its colors and with a clean console`, async () => {
     const { page, problems } = await openPage(width, "reduce");
@@ -96,17 +121,62 @@ for (const width of WIDTHS) {
     const block = page.locator("#you");
     await (width < PHONE ? block.tap() : block.click());
     await page.locator("#tip").waitFor();
-    const tip = await page.locator("#tip").boundingBox();
-    assert.ok(tip, "the tip did not open");
-    assert.ok(
-      tip.x >= 0 && tip.x + tip.width <= width,
-      `the tip is at ${tip.x}, ${tip.width} wide`,
-    );
+    await tipInside(page);
     assert.equal(await sideways(page), 0);
     assert.deepEqual(problems, []);
     await page.close();
   });
 }
+
+test("a long desktop tip fits a short window and can be read to the end with the mouse", async () => {
+  const { page, problems } = await openPage(1280, "reduce", 800);
+  try {
+    const block = page.locator("#dis");
+    const tip = page.locator("#tip");
+    await block.click();
+    await tip.waitFor();
+    await tipInside(page);
+    assert.ok(await tip.evaluate((element) => element.scrollHeight > element.clientHeight));
+    await tip.hover();
+    await page.mouse.wheel(0, 2000);
+    await waitForTipEnd(page);
+    assert.equal(await tip.isVisible(), true);
+    await page.mouse.click(0, 0);
+    assert.equal(await tip.isVisible(), false);
+    assert.deepEqual(problems, []);
+  } finally {
+    await page.close();
+  }
+});
+
+test("Enter and Space reopen a dismissed tip, allow keyboard scrolling, and Escape returns focus", async () => {
+  const { page, problems } = await openPage(1280, "reduce", 800);
+  try {
+    const block = page.locator("#dis");
+    const tip = page.locator("#tip");
+    await block.focus();
+    await page.keyboard.press("Escape");
+    for (const key of ["Enter", "Space"]) {
+      assert.equal(await tip.isVisible(), false);
+      const scrollY = await page.evaluate(() => globalThis.scrollY);
+      await page.keyboard.press(key);
+      assert.equal(await tip.isVisible(), true, "the key must reopen the tip");
+      assert.equal(await block.getAttribute("aria-expanded"), "true");
+      assert.ok(await tip.evaluate((element) => element.ownerDocument.activeElement === element));
+      assert.equal(await page.evaluate(() => globalThis.scrollY), scrollY);
+      await tipInside(page);
+      await page.keyboard.press("End");
+      await waitForTipEnd(page);
+      await page.keyboard.press("Escape");
+      assert.equal(await tip.isVisible(), false);
+      assert.equal(await block.getAttribute("aria-expanded"), "false");
+      assert.ok(await block.evaluate((element) => element.ownerDocument.activeElement === element));
+    }
+    assert.deepEqual(problems, []);
+  } finally {
+    await page.close();
+  }
+});
 
 test("the checks above notice a wide page, a wrong color and an error", async () => {
   const { page, problems } = await openPage(360, "reduce");

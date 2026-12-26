@@ -3,6 +3,7 @@
 interface FakeEvent {
   readonly target?: FakeElement;
   readonly key?: string;
+  readonly preventDefault?: () => void;
 }
 type Listener = (event: FakeEvent) => void;
 type Self = () => FakeElement;
@@ -49,6 +50,7 @@ interface Tree {
 interface Behavior {
   readonly addEventListener: (type: string, listener: Listener) => void;
   readonly emit: (type: string, event?: FakeEvent) => void;
+  readonly focus: () => void;
   readonly getBoundingClientRect: () => Box;
   readonly getTotalLength: () => number;
   readonly getPointAtLength: (length: number) => { x: number; y: number };
@@ -167,6 +169,9 @@ function behavior(self: Self): Behavior {
     },
     emit: (type, event = { target: self() }) => {
       for (const listener of listeners.get(type) ?? []) listener(event);
+    },
+    focus: () => {
+      self().emit("focus");
     },
     getBoundingClientRect: () => self().box,
     getTotalLength: () => PATH_LENGTH,
