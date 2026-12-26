@@ -129,15 +129,16 @@ test("the installed skill follows the diagram schedule", () => {
   const readme = read("README.md");
   for (const guide of [readme, skill]) {
     assert.match(guide, /The skill installs no scripts or timers/u);
-    assert.match(guide, /Check each stream by hand every hour/u);
+    assert.match(guide, /hourly check/u);
     assert.match(guide, /An optional external script checks each stream hourly without a model/u);
     assert.match(guide, /alerts the dispatcher only if work deviates from the plan/u);
   }
+  assert.match(readme, /The dispatcher does the hourly check/u);
   assert.match(skill, /The watchdog is an hourly check\.[^\n]*the dispatcher does it by hand/u);
   const rules = read("skills/streams/rules.md");
 
   assert.ok(skill.includes("10:20 and 20:20 MSK"));
-  assert.ok(rules.includes("daily at 21:00 MSK and on request"));
+  assert.ok(rules.includes("a day, for example at 21:00 MSK, and one more on request"));
   assert.doesNotMatch([readme, skill, rules].join(" "), oldSchedule);
 });
 

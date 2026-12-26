@@ -145,7 +145,7 @@ const schedule: Check = ({ story, steps }) => {
   const lines = (id: string): string[] | undefined =>
     story.blocks.find((block) => block.id === id)?.lines;
   const { clock, ret } = globalThis.NOTES.tips;
-  const hourly = /checks each stream hourly without a model/u;
+  const hourly = /An optional script checks each stream hourly without a model/u;
   const alert = /alerts the Dispatcher only if work deviates from the plan/u;
   const daily = "Daily at 21:00 MSK and on request";
   const digest = "10:20 and 20:20 MSK";
@@ -157,7 +157,9 @@ const schedule: Check = ({ story, steps }) => {
   assert.equal(steps.find(({ at }) => at === "ret")?.note, daily);
   assert.ok(ret.why.includes(daily));
   assert.ok(scheduleNotes.includes("The skill installs no timer."));
-  assert.ok(scheduleNotes.includes("Check by hand unless you supply an external script."));
+  assert.ok(
+    scheduleNotes.includes("The Dispatcher checks by hand unless you supply an external script."),
+  );
   assert.ok(scheduleNotes.includes(daily));
   assert.ok(scheduleNotes.includes(digest));
   assert.ok(steps.find(({ via }) => via?.includes("dis-you"))?.note.includes(digest));

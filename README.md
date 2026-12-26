@@ -37,7 +37,7 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 - A task board, any kind: a tracker or a `tasks.md` file.
 - For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
-The skill installs no scripts or timers. Check each stream by hand every hour. An optional external script checks each stream hourly without a model and alerts the dispatcher only if work deviates from the plan. You supply that script yourself. This repository includes scripts only for the diagram page and repository checks.
+The skill installs no scripts or timers. The dispatcher does the hourly check by hand. An optional external script checks each stream hourly without a model and alerts the dispatcher only if work deviates from the plan. You supply that script yourself. This repository includes scripts only for the diagram page and repository checks.
 
 ## Install
 
