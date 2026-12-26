@@ -19,6 +19,13 @@ updates:
       default-days: 7
     patterns: ["*"]
     multi-ecosystem-group: all-updates
+    # typescript-eslint supports TypeScript below 6.1: a newer one breaks `npm ci`. Drop this rule once it does.
+    # The Node types follow the oldest Node named in `engines`: raise the limit together with it.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      - dependency-name: "@types/node"
+        versions: [">=25"]
     groups:
       security-updates:
         applies-to: security-updates
