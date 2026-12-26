@@ -57,13 +57,25 @@ To update, run the same commands in an empty folder. If you once cloned the whol
 
 Start with one stream. No dispatcher or mechanic yet: you play their roles.
 
-1. Pick a repository and one topic.
-2. Create a folder for working files outside the repository, for example `~/streams`.
-3. Copy the [stream template](skills/streams/templates/stream.md) there and name it after the topic. Fill in the goal, two or three tasks and a deadline.
+1. Pick a repository and one topic, for example payments.
+2. Create a folder for working files outside the repository:
+
+   ```sh
+   mkdir -p ~/streams
+   ```
+
+3. Copy the installed stream template to a file named after your topic:
+
+   ```sh
+   cp ~/.claude/skills/streams/templates/stream.md ~/streams/payments.md
+   ```
+
+   Fill in the goal, two or three tasks and a deadline.
+
 4. Open a window in the repository and run `claude`.
-5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/topic.md, and drive the stream to completion.”
+5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/payments.md, and drive the stream to completion.” For another topic, use its own filename in step 3 and the same path in this message.
 6. Set the goal with `/goal`: what must be ready and what proves it.
-7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a [brief](skills/streams/templates/brief.md) and a [receipt](skills/streams/templates/receipt.md): copy the text of both templates — the other model has no skill. Merging needs both verdicts.
+7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a brief and a receipt: copy the text of `~/.claude/skills/streams/templates/brief.md` and `~/.claude/skills/streams/templates/receipt.md` — both are installed and remain available after you delete the clone. The other model has no skill. Merging needs both verdicts.
 
 What you should see: a plan in the task, a branch with code, check output, two review receipts with scores, a merge and a cleanup. In 10 minutes the stream is running; how long the work takes depends on the task.
 
