@@ -22,7 +22,12 @@ const shared: { browser?: Browser } = {};
 
 before(async () => {
   mkdirSync(PICTURES, { recursive: true });
-  shared.browser = await chromium.launch({ channel: "chrome" });
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  if (executablePath === "")
+    throw new Error("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH must not be empty");
+  shared.browser = await chromium.launch(
+    executablePath === undefined ? { channel: "chrome" } : { executablePath },
+  );
 });
 
 after(async () => {
