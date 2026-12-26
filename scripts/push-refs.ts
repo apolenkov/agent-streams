@@ -29,7 +29,6 @@ function parseRef(line: string): PushRef {
 }
 
 export function parsePushRefs(input: string): readonly PushRef[] {
-  const lines = input.trim().split("\n").filter(Boolean);
-  if (lines.length === 0) throw new Error("No outgoing refs supplied by Git; use the normal push");
-  return lines.map(parseRef);
+  if (input === "") return [];
+  return input.replace(/\n$/u, "").split("\n").map(parseRef);
 }

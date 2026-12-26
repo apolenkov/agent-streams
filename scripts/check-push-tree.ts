@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import { isZero, parsePushRefs } from "./push-refs.ts";
+import { isZero, parsePushRefs, type PushRef } from "./push-refs.ts";
 
 const OWNER_EXECUTE = 0o100;
 const SHA1_HEX_LENGTH = 40;
@@ -60,9 +60,9 @@ const paths = (output: string): string[] => output.split("\0").filter(Boolean);
 const commit = (ref: string): string =>
   git(["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`]).trim();
 
-function checkRefs(input: string, head: string): void {
-  for (const { local, sha } of parsePushRefs(input)) {
-    if (!isZero(sha) && (commit(local) !== head || commit(sha) !== head)) {
+function checkRefs(refs: readonly PushRef[], head: string): void {
+  for (const { local, sha } of refs) {
+    if (commit(local) !== head || commit(sha) !== head) {
       throw new Error(
         "Outgoing commit is not checked-out HEAD; check out the branch before pushing",
       );
@@ -137,6 +137,8 @@ function checkFile(root: string, entry: TreeEntry): void {
 }
 
 function checkTree(input: string): void {
+  const refs = parsePushRefs(input).filter(({ sha }) => !isZero(sha));
+  if (refs.length === 0) return;
   if (
     process.env.GIT_REPLACE_REF_BASE ||
     git(["for-each-ref", "--format=%(refname)", "refs/replace"]).trim()
@@ -147,7 +149,7 @@ function checkTree(input: string): void {
   }
   const root = checkContext();
   const head = commit("HEAD");
-  checkRefs(input, head);
+  checkRefs(refs, head);
   const entries = paths(git(["ls-tree", "-r", "-z", "--full-tree", head])).map(parseEntry);
   checkIndex(entries);
   for (const entry of entries) checkFile(root, entry);

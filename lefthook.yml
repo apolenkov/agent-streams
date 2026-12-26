@@ -35,9 +35,10 @@ pre-push:
       run: |
         set -eu
         : {files}
-        test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
         export GIT_NO_REPLACE_OBJECTS=1
         outgoing="$(node scripts/push-ranges.ts)"
+        test -n "$outgoing" || exit 0
+        test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
         while IFS=' ' read -r sha range; do
           test -n "$sha" || continue
           # An annotated tag can carry its own text outside the commit diff.

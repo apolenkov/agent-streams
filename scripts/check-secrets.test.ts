@@ -111,7 +111,7 @@ test("native secret hooks reject synthetic staged and outgoing findings, includi
     assertRedacted(prePush(cwd, branch(head, ZERO)), token);
     assert.equal(prePush(cwd, pushRef("refs/heads/old", ZERO, base)).status, 0);
     assertRedacted(prePush(cwd, branch(base, ZERO) + branch(head, base)), token);
-    assert.equal(prePush(cwd).status, 1);
+    assert.equal(prePush(cwd).status, 0);
     assert.equal(prePush(cwd, "invalid\n").status, 1);
 
     git(cwd, "tag", "light", base);
