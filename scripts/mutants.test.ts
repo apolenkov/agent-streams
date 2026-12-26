@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
+import { read } from "./files.ts";
 import { close, open } from "./page.ts";
-import { checks } from "./page-checks.ts";
+import { checks, GUIDE } from "./page-checks.ts";
 
 afterEach(close);
 
@@ -17,7 +18,42 @@ type Mutant = readonly [
   to: string,
 ];
 
+function breakOrder(title: string, [from, to]: [string, string], field = "RULES.finish"): Mutant[] {
+  const change = `${field}.map(line => line.replace(${JSON.stringify(from)}, ${JSON.stringify(to)}))`;
+  return [
+    [`${title} in skill`, "cloud", GUIDE, from, to],
+    [`${title} in tip`, "cloud", "notes.js", field, change],
+  ];
+}
+
 const MUTANTS: readonly Mutant[] = [
+  ["reversed arrow 610 305V269", "cloud", "story.js", "610 305V269", "610 269V305"],
+  ["reversed arrow 632 269V305", "cloud", "story.js", "632 269V305", "632 305V269"],
+  ["missing issue label", "cloud", "story.js", "text: globalThis.RULES.issue", 'text: ""'],
+  ["missing result label", "cloud", "story.js", "text: globalThis.RULES.result", 'text: ""'],
+  ["cloud worker sign", "cloud", "story.js", 'id: "cloud",', 'id: "cloud", by: "helper",'],
+  ["wrong actor for main", "cloud", "steps.js", 'by: "main"', 'by: "cloud"'],
+  ["wrong actor for cloud", "cloud", "steps.js", 'by: "cloud"', 'by: "main"'],
+  [
+    "lost done badge",
+    "cloud",
+    "steps.js",
+    "says: [RULES.cloud, RULES.result],\n      state: USUAL,",
+    "says: [RULES.cloud, RULES.result],",
+  ],
+  ["a step without reviews", "cloud", "steps.js", "Two reviews and passing checks", "Checks"],
+  ["issue before plan", "cloud", "steps.js", 'at: "plan"', 'at: "list"'],
+  ...breakOrder("no reviews", ["two reviews and ", ""]),
+  ...breakOrder("open issue", ["closes the issue", "leaves the issue"]),
+  ...breakOrder("open card", ["closes the card", "leaves the card"]),
+  ...breakOrder("second branch", ["opens no branch", "opens another branch"], "RULES.assign"),
+  ...breakOrder("unchecked patch", ["applies and tests", "applies"]),
+  ...breakOrder("patch bypass", [
+    "Every merge, including a patch,",
+    "Merge a patch without checks. Other work",
+  ]),
+  ...breakOrder("wrong number", ["commit number", "version number"]),
+  ["only local merges", "cloud", "rules.js", "repository’s lead session", "home window"],
   ["another block keeps hourly retro", "schedule", "story.js", "an idea in,", "hourly: retro"],
   ["another block keeps deep checks", "schedule", "story.js", "an idea in,", "every hour, deep"],
   ["the script looks built in", "schedule", "rules.js", "An optional script", "A script"],
@@ -111,9 +147,10 @@ for (const [title, check, file, from, to] of MUTANTS) {
       return source.replace(from, () => to);
     };
     const page = open({ change });
+    const guide = change(GUIDE, read(GUIDE));
     assert.deepEqual(spoiled, [file]);
     assert.throws(() => {
-      checks[check](page);
+      checks[check](page, guide);
     }, assert.AssertionError);
   });
 }

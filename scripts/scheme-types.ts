@@ -103,8 +103,8 @@ declare global {
     errands?: boolean;
     /** Does not work everywhere yet. */
     soon?: boolean;
-    /** Who does it when not the block. */
-    by?: Harness;
+    /** Who does it when not the block. The cloud agent has no legend sign. */
+    by?: Harness | "cloud";
   }
 
   /** What the picture is made of; steps.js holds the steps of the show. */
@@ -125,8 +125,8 @@ declare global {
     cloud: string;
     issue: string;
     result: string;
-    statuses: string;
-    merger: string;
+    assign: string[];
+    finish: string[];
     vendor: string;
     reviewers: string;
     writers: string;

@@ -145,7 +145,7 @@
     const note = put(byId("cap"), "small", step.note);
     if (step.soon) put(note, "em", "rolling out");
     const block = blocks.find(({ id }) => id === step.at);
-    const by = step.by ?? block?.by;
+    const by = step.by === "cloud" ? undefined : (step.by ?? block?.by);
     /** @type {Harness[]} */
     const both = [by, step.by === undefined ? block?.beside : undefined].filter(
       (one) => one !== undefined,

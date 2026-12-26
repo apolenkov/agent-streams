@@ -46,7 +46,7 @@
         title: "Task list",
         lines: ["every word logged,", "every job a card"],
       },
-      { id: "cloud", by: "helper", at: "550 229 210 40", title: globalThis.RULES.cloud, lines: [] },
+      { id: "cloud", at: "550 229 210 40", title: globalThis.RULES.cloud, lines: [] },
       {
         id: "ultra",
         by: "main",

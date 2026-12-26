@@ -16,14 +16,15 @@
 
 ## Two machines, one stream
 
-The agent on this computer records the owner's request on a card. If behavior changes, write a spec first.
-Open an issue for one assignee in one repository. The cloud agent takes only issues with its label.
-Track progress on the issue (ready → wip → review). Write the code and run the checks.
-If checks cannot run in the cloud, attach a patch to the issue, set review and stop. This computer applies the patch and runs the checks.
-For another agent's repository, send a patch in the issue without opening a branch.
-Return a version or patch to this computer. After checks pass, get approval from a model from another vendor.
-Only the designated agent for each repository merges into main.
-Close the issue with the version number, then tick the condition on the card. Close the card when all conditions pass.
+The lead on this computer records the owner's request, goal, conditions and deadline on the card.
+For selected work, the lead writes a spec if behavior changes and opens a labeled issue for one assignee in one repository.
+The cloud agent takes only issues with its label, writes code and tracks ready → wip → review.
+If checks cannot run or another lead owns the repository, the cloud agent attaches a patch to the issue, sets review and opens no branch.
+The lead on this computer applies and tests each patch.
+Each repository has one lead. The cloud agent merges in repositories it leads. The lead on this computer merges everything else, including patches.
+Every merge, including a patch, requires the usual independent acceptance, two reviews and passing checks.
+After merge, the cloud agent closes the issue with the commit number.
+The lead on this computer ticks the condition and closes the card when all conditions pass.
 
 ## Window goal
 

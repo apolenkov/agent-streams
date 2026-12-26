@@ -121,29 +121,7 @@ test("steps, arrows, blocks and tips agree with each other", () => {
 });
 
 test("the cloud agent takes a labeled issue and hands the result back to this computer", () => {
-  const { story, steps } = open();
-  const { cloud } = globalThis.NOTES.tips;
-  const guide =
-    read("skills/streams/rules.md").split("## Two machines, one stream")[1]?.split("##")[0] ?? "";
-  const index = steps.findIndex(({ at }) => at === "cloud");
-  assert.equal(story.blocks.find(({ id }) => id === "cloud")?.title, "Cloud agent");
-  assert.deepEqual(steps[index]?.via, ["list-cloud"]);
-  assert.deepEqual(steps[index + 1]?.via, ["cloud-list"]);
-  assert.match(steps[index].title, /issue.*label/u);
-  assert.match(steps[index + 1]?.title ?? "", /version or patch/u);
-  for (const text of [
-    guide,
-    cloud.rules?.join(" ") ?? "",
-    steps
-      .slice(index, index + 2)
-      .map(({ title, note }) => title + note)
-      .join(" "),
-  ]) {
-    assert.match(text, /label/u);
-    assert.ok(text.includes(globalThis.RULES.statuses));
-    assert.match(text, /checks cannot run.*patch/iu);
-    assert.ok(text.includes(globalThis.RULES.merger));
-  }
+  checks.cloud(open());
 });
 
 test("the diagram separates automatic checks, daily review and digests", () => {
