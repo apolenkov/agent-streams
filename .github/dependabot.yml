@@ -1,0 +1,38 @@
+# Version updates: twice a month by cron, merged into one pull request per run,
+# so bot pull requests stay few. The commit prefix keeps titles in Conventional Commits form.
+version: 2
+multi-ecosystem-groups:
+  all-updates:
+    schedule:
+      interval: cron
+      cronjob: "0 9 1,15 * *"
+    commit-message:
+      prefix: "build(deps)"
+    open-pull-requests-limit: 1
+updates:
+  - package-ecosystem: npm
+    directories: ["/"]
+    schedule:
+      interval: cron
+      cronjob: "0 9 1,15 * *"
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: all-updates
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directories: ["/"]
+    schedule:
+      interval: cron
+      cronjob: "0 9 1,15 * *"
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: all-updates
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
