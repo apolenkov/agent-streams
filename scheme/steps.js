@@ -47,6 +47,20 @@
       state: USUAL,
     },
     {
+      at: "cloud",
+      via: ["list-cloud"],
+      title: "The agent on this computer opens an issue with the cloud agent’s label",
+      note: `If behavior changes, write the spec first. One issue, one assignee, one repository. ${RULES.statuses}`,
+      says: ["This computer", RULES.issue],
+    },
+    {
+      at: "list",
+      via: ["cloud-list"],
+      title: `${RULES.cloud} returns a ${RULES.result}`,
+      note: `If checks cannot run, this computer takes the patch from the issue. ${RULES.merger}`,
+      says: [RULES.cloud, "Patch attached for local checks"],
+    },
+    {
       at: "plan",
       via: ["list-plan"],
       title: "Plan: the goal, how we check it, the due date",

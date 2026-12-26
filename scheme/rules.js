@@ -9,6 +9,11 @@
   const DIGEST = { morning: "10:20", evening: "20:20" };
   /** @type {Rules} */
   const RULES = {
+    cloud: "Cloud agent",
+    issue: "issue + label",
+    result: "version or patch",
+    statuses: "ready → wip → review",
+    merger: "Only the designated agent for each repository merges into main.",
     vendor: VENDOR,
     reviewers: `Opus that did not write it, and ${VENDOR}`,
     writers: "Opus and Sonnet write, the rest — a low-cost worker",

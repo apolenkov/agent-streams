@@ -9,6 +9,18 @@
   /** @type {{ tips: Record<TipId, Tip> }} */
   const NOTES = {
     tips: {
+      cloud: {
+        why: "The cloud agent works on the same card as the agent on this computer.",
+        who: RULES.cloud,
+        out: RULES.result,
+        rules: [
+          `Take only issues with your label. Follow ${RULES.statuses}.`,
+          "If checks cannot run, attach a patch to the issue, set review and stop. This computer applies and tests it.",
+          "For another agent’s repository, send a patch in the issue without opening a branch.",
+          `Check the code and get approval from ${RULES.vendor}. ${RULES.merger}`,
+          "Close the issue with the version number, then tick the condition on the card. Close the card when all conditions pass.",
+        ],
+      },
       you: {
         why: "Say the idea, look at the finished thing. You set the goal, the priority and the look of the screen.",
         who: "you",

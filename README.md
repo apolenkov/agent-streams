@@ -27,6 +27,8 @@ The idea is simple: one topic — one window — one lead session, and it drives
                                    merge -> cleanup
 ```
 
+[Two machines, one stream](skills/streams/rules.md#two-machines-one-stream) explains how this computer and a cloud agent share work through a labeled issue.
+
 The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) shows the path of a task step by step and opens on a phone too. On it the lead session is called Lead, the workers Agent swarm and Worker, the scheduled check Scheduler.
 
 ## What you need

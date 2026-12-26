@@ -126,6 +126,9 @@ for (const width of WIDTHS) {
       assert.equal(await page.locator("#num").innerText(), `${step} of ${count}`);
       assert.equal(await sideways(page), 0, `step ${step} is wider than the window`);
       assert.deepEqual(await wrongColors(page), [], `step ${step}`);
+      if (await page.locator("#cloud.on").count()) {
+        await page.screenshot({ path: join(PICTURES, `cloud-${width}.png`), fullPage: true });
+      }
       await page.locator("#next").click();
     }
     assert.deepEqual(problems, []);

@@ -16,7 +16,7 @@ declare global {
 
   /** The blocks of the drawing: story.js draws each of them, notes.js has a tip for each. */
   type BlockId =
-    | ("you" | "dis" | "clock" | "phone" | "list")
+    | ("you" | "dis" | "clock" | "phone" | "list" | "cloud")
     | ("ultra" | "opus" | "oc" | "plan" | "work" | "fast")
     | ("acc" | "rev" | "full" | "pub" | "clean" | "goal")
     | ("ret" | "mech" | "rr");
@@ -122,6 +122,11 @@ declare global {
 
   /** The words that several data files say. */
   interface Rules {
+    cloud: string;
+    issue: string;
+    result: string;
+    statuses: string;
+    merger: string;
     vendor: string;
     reviewers: string;
     writers: string;

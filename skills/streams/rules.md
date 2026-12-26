@@ -14,6 +14,17 @@
 - Don't do things that fix no bug, protect no data and go unnoticed.
 - No work of your own — write down what should wake you, and close the window.
 
+## Two machines, one stream
+
+The agent on this computer records the owner's request on a card. If behavior changes, write a spec first.
+Open an issue for one assignee in one repository. The cloud agent takes only issues with its label.
+Track progress on the issue (ready → wip → review). Write the code and run the checks.
+If checks cannot run in the cloud, attach a patch to the issue, set review and stop. This computer applies the patch and runs the checks.
+For another agent's repository, send a patch in the issue without opening a branch.
+Return a version or patch to this computer. After checks pass, get approval from a model from another vendor.
+Only the designated agent for each repository merges into main.
+Close the issue with the version number, then tick the condition on the card. Close the card when all conditions pass.
+
 ## Window goal
 
 Every work window gets a `/goal`: 3–6 checkable items, proof in the answer, an end hour, a spend limit.
