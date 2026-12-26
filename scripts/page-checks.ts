@@ -138,4 +138,38 @@ const tips: Check = (page) => {
   assert.equal(tip.hidden, true);
 };
 
-export const checks = { data, navigation, playing, content, tips };
+export const oldSchedule =
+  /Review the retro several times a day|hourly: retro|every hour, deep|retro every hour|every (?:six|6) h|09:20|20:30/iu;
+
+const schedule: Check = ({ story, steps }) => {
+  const lines = (id: string): string[] | undefined =>
+    story.blocks.find((block) => block.id === id)?.lines;
+  const { clock, ret } = globalThis.NOTES.tips;
+  const hourly = /An optional script checks each stream hourly without a model/u;
+  const alert = /alerts the Dispatcher only if work deviates from the plan/u;
+  const daily = "Daily at 21:00 MSK and on request";
+  const digest = "10:20 and 20:20 MSK";
+  const scheduleNotes = clock.rules?.join(" ") ?? "";
+  assert.match(steps.find(({ at }) => at === "clock")?.title ?? "", hourly);
+  assert.match(steps.find(({ at }) => at === "clock")?.note ?? "", alert);
+  assert.match(clock.why, hourly);
+  assert.match(clock.why, alert);
+  assert.equal(steps.find(({ at }) => at === "ret")?.note, daily);
+  assert.ok(ret.why.includes(daily));
+  assert.ok(scheduleNotes.includes("The skill installs no timer."));
+  assert.ok(
+    scheduleNotes.includes("The Dispatcher checks by hand unless you supply an external script."),
+  );
+  assert.ok(scheduleNotes.includes(daily));
+  assert.ok(scheduleNotes.includes(digest));
+  assert.ok(steps.find(({ via }) => via?.includes("dis-you"))?.note.includes(digest));
+  assert.deepEqual(lines("ret"), ["Daily at 21:00 MSK", "and on request"]);
+  const panel = lines("clock");
+  assert.ok(panel?.includes("hourly checks"));
+  assert.ok(panel?.includes("21:00 MSK: retro"));
+  assert.ok(panel?.includes("10:20, 20:20: digest"));
+  const visible = JSON.stringify([story, steps, globalThis.NOTES, globalThis.UPDATES]);
+  assert.doesNotMatch(visible, oldSchedule);
+};
+
+export const checks = { data, navigation, playing, content, tips, schedule };

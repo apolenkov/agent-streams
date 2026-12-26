@@ -108,6 +108,19 @@ for (const width of WIDTHS) {
     const { page, problems } = await openPage(width, "reduce");
     const count = Number((await page.locator("#num").innerText()).split(" of ")[1]);
     assert.ok(count > 1, "the page shows no steps");
+    const schedule = page.locator("#clock, #ret");
+    assert.equal(await schedule.count(), 2);
+    const overflow = await schedule.evaluateAll((blocks) =>
+      blocks.flatMap((block) => {
+        const box = block.querySelector("rect.box")?.getBoundingClientRect();
+        if (!box) return [block.id];
+        return [...block.querySelectorAll("text")].flatMap((label) => {
+          const rect = label.getBoundingClientRect();
+          return rect.left < box.left || rect.right > box.right ? [label.textContent] : [];
+        });
+      }),
+    );
+    assert.deepEqual(overflow, [], "schedule labels must fit their blocks");
     await page.screenshot({ path: join(PICTURES, `live-${width}.png`), fullPage: true });
     for (let step = 1; step <= count; step += 1) {
       assert.equal(await page.locator("#num").innerText(), `${step} of ${count}`);

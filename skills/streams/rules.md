@@ -67,7 +67,7 @@ Short, result first. At the end: what's left and what you need from them, or “
 ## Retro
 
 - A failure, an owner's correction or a stall — an immediate line in the [retro log](templates/retro.md).
-- Review the retro several times a day.
+- Hold one retrospective a day, for example at 21:00 MSK, and one more on request.
 - One new action per review: what we change, the number now, the target, the check date.
 - On the check date, measure. Better — keep it; not better — roll it back.
 - A new rule replaces an old one. Rules don't grow.

@@ -138,11 +138,16 @@ declare global {
     ownGoal: string;
     evening: string;
     eveningTests: string;
+    hourlyCheck: string;
+    alert: string;
+    /** Short clock label for the daily review. */
+    reviewTime: string;
+    /** The two lines on the review block. */
+    retroLines: string[];
+    /** Full schedule, including requests. */
     retro: string;
-    retroLooksAt: string;
-    /** The hours of the deep review: all but the last, and the last. */
-    deepReview: { early: string; last: string };
     digest: { morning: string; evening: string };
+    digestTimes: string;
     noFullChecks: string;
   }
 
