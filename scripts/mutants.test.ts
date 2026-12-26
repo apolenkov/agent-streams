@@ -18,6 +18,8 @@ type Mutant = readonly [
 ];
 
 const MUTANTS: readonly Mutant[] = [
+  ["another block keeps hourly retro", "schedule", "story.js", "an idea in,", "hourly: retro"],
+  ["another block keeps deep checks", "schedule", "story.js", "an idea in,", "every hour, deep"],
   ["the hourly check uses a model", "schedule", "rules.js", "without a model", "with a model"],
   [
     "the scheduler always alerts",
@@ -27,7 +29,7 @@ const MUTANTS: readonly Mutant[] = [
     "every hour",
   ],
   ["the retro runs early", "schedule", "rules.js", "21:00 MSK", "20:30 MSK"],
-  ["the diagram drops requests", "schedule", "story.js", "and on request", "only"],
+  ["the diagram drops requests", "schedule", "rules.js", "and on request", "only"],
   ["the morning digest moves", "schedule", "rules.js", "10:20", "09:20"],
   ["the evening digest moves", "schedule", "rules.js", "20:20", "20:30"],
   [

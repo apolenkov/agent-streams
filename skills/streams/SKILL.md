@@ -21,7 +21,7 @@ A stream is one topic: its own window, its own lead session, its own state file.
 
 You need a dispatcher, a mechanic and a watchdog with several streams. With one stream, the owner plays these roles.
 
-The watchdog script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan. It checks for stalled work, unanswered questions, missed deadlines, compacted context and low quotas. If the script is unavailable, check the windows by hand.
+The skill installs no scripts or timers. Check each stream by hand every hour. Look for stalled work, unanswered questions, missed deadlines, compacted context and low quotas. You can automate this check yourself. An optional external script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan.
 
 Which model to take for a role — [roles.md](roles.md).
 

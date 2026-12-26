@@ -140,8 +140,11 @@ declare global {
     eveningTests: string;
     hourlyCheck: string;
     alert: string;
-    /** The short clock label and the full schedule, including owner requests. */
+    /** Short clock label for the daily review. */
     reviewTime: string;
+    /** The two lines on the review block. */
+    retroLines: string[];
+    /** Full schedule, including requests. */
     retro: string;
     digest: { morning: string; evening: string };
     digestTimes: string;

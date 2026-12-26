@@ -5,6 +5,7 @@
   const LAST_LINE = "the last line of an answer";
   const EVENING = "once in the evening";
   const REVIEW_TIME = "21:00 MSK";
+  const RETRO_LINES = [`Daily at ${REVIEW_TIME}`, "and on request"];
   const DIGEST = { morning: "10:20", evening: "20:20" };
   /** @type {Rules} */
   const RULES = {
@@ -24,7 +25,8 @@
     hourlyCheck: "A script checks each stream hourly without a model",
     alert: "It alerts the Dispatcher only if work deviates from the plan",
     reviewTime: REVIEW_TIME,
-    retro: `Daily at ${REVIEW_TIME} and on request`,
+    retroLines: RETRO_LINES,
+    retro: RETRO_LINES.join(" "),
     digest: DIGEST,
     digestTimes: `${DIGEST.morning} and ${DIGEST.evening} MSK`,
     noFullChecks: "02:15 MSK we schedule no full checks",

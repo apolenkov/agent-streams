@@ -43,6 +43,7 @@
         who: NO_MODEL,
         out: "an alert when a stream needs attention",
         rules: [
+          "The skill installs no timer. Check by hand unless you supply an external script.",
           `Every minute: windows and workers. Trusts ${RULES.lastLineOnly}.`,
           "Every 5 minutes: refresh the dashboard, the page with all topics. A mismatch with reality shows in red.",
           "Every 3 hours: remind the windows of their task and rules.",

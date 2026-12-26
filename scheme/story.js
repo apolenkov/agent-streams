@@ -152,7 +152,7 @@
         by: "main",
         at: "40 100 180 110",
         title: "Retro",
-        lines: [`Daily at ${reviewTime}`, "and on request"],
+        lines: globalThis.RULES.retroLines,
       },
       {
         id: "mech",

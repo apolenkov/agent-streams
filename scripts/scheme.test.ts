@@ -7,7 +7,7 @@ import { afterEach, test } from "node:test";
 import type { FakeElement } from "./fake-element.ts";
 import { read, ROOT } from "./files.ts";
 import { close, open, SCHEME, SCRIPTS } from "./page.ts";
-import { checks } from "./page-checks.ts";
+import { checks, oldSchedule } from "./page-checks.ts";
 
 const readScheme = (name: string): string => read(join(SCHEME, name));
 
@@ -126,12 +126,18 @@ test("the diagram separates automatic checks, daily review and digests", () => {
 
 test("the installed skill follows the diagram schedule", () => {
   const skill = read("skills/streams/SKILL.md");
+  const readme = read("README.md");
+  for (const guide of [readme, skill]) {
+    assert.match(guide, /The skill installs no scripts or timers/u);
+    assert.match(guide, /Check each stream by hand every hour/u);
+    assert.match(guide, /An optional external script checks each stream hourly without a model/u);
+    assert.match(guide, /alerts the dispatcher only if work deviates from the plan/u);
+  }
   const rules = read("skills/streams/rules.md");
-  assert.match(skill, /checks each stream hourly without a model/u);
-  assert.match(skill, /alerts the dispatcher only if work deviates from the plan/u);
+
   assert.ok(skill.includes("10:20 and 20:20 MSK"));
   assert.ok(rules.includes("daily at 21:00 MSK and on request"));
-  assert.doesNotMatch(rules, /Review the retro several times a day/u);
+  assert.doesNotMatch([readme, skill, rules].join(" "), oldSchedule);
 });
 
 test("buttons go back and forth round the steps", () => {
