@@ -10,4 +10,4 @@
 - `standards/` is a copy of a shared standard with a checksum: never edit it. What does not apply here is in `standards.local.json`, with a reason. No linter exceptions, no switching comments, no `--no-verify`.
 - Before pushing, the outgoing ref must resolve to the checked-out HEAD and the default Git context, index, and tracked bytes must match before and after all checks. Clear hidden index flags and commit or stash pending changes first.
 - The packages are for the checks only: the page and the skill use none.
-- This is a public repository: no personal or work names, addresses or secrets here.
+- This is a public repository: no personal or work names, addresses or secrets here. Use the verified Gitleaks version documented in CONTRIBUTING.md; the staged and outgoing scans are mandatory and redacted.
