@@ -2,6 +2,8 @@
 
 ## What got in the way
 
+Facts, at most three mistakes.
+
 | When    | Event           | Root  | Where else it's the same |
 | ------- | --------------- | ----- | ------------------------ |
 | <hh:mm> | <what happened> | <why> | <places>                 |
@@ -13,7 +15,9 @@
 - What to measure: <number>
 - Now: <value>
 - Target: <value>
-- Check: <when>
+- Lesson in skill or instructions: <where, what>
+- Message to streams: <correction>
+- Check on next task: <proof>
 
 ## Check of the last action
 

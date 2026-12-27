@@ -148,7 +148,7 @@ const schedule: Check = ({ story, steps }) => {
   const { clock, ret } = globalThis.NOTES.tips;
   const hourly = /An optional script checks each stream hourly without a model/u;
   const alert = /alerts the Dispatcher only if work deviates from the plan/u;
-  const daily = "Daily at 21:00 MSK and on request";
+  const daily = "Once daily at 21:00 MSK";
   const digest = "10:20 and 20:20 MSK";
   const scheduleNotes = clock.rules?.join(" ") ?? "";
   assert.match(steps.find(({ at }) => at === "clock")?.title ?? "", hourly);
@@ -164,7 +164,7 @@ const schedule: Check = ({ story, steps }) => {
   assert.ok(scheduleNotes.includes(daily));
   assert.ok(scheduleNotes.includes(digest));
   assert.ok(steps.find(({ via }) => via?.includes("dis-you"))?.note.includes(digest));
-  assert.deepEqual(lines("ret"), ["Daily at 21:00 MSK", "and on request"]);
+  assert.deepEqual(lines("ret"), ["Once daily", "21:00 MSK"]);
   const panel = lines("clock");
   assert.ok(panel?.includes("hourly checks"));
   assert.ok(panel?.includes("21:00 MSK: retro"));
@@ -187,16 +187,27 @@ function checkOrder(text: string): void {
   assert.match(text, /lead on this computer applies and tests each patch/u);
   assert.match(
     text,
-    /one lead. The cloud agent merges in repositories it leads. The lead on this computer merges everything else, including patches/u,
+    /one lead. For product work, the cloud agent merges in repositories it leads. The lead on this computer merges other product work, including patches/u,
   );
   assert.match(
     text,
-    /Every merge, including a patch, requires the usual independent acceptance, two reviews and passing checks/u,
+    /Every product merge, including a patch, requires the usual independent acceptance, two reviews and passing checks/u,
   );
-  assert.match(text, /After merge, the cloud agent closes the issue with the commit number/u);
+  checkClosure(text);
+}
+
+function checkClosure(text: string): void {
   assert.match(
     text,
-    /lead on this computer ticks the condition and closes the card when all conditions pass/u,
+    /For rules, skills and scripts, one model writes, another reviews, and the Dispatcher merges after passing checks/u,
+  );
+  assert.match(
+    text,
+    /After merge, the cloud agent closes the issue with the release, file or frame link and commit number/u,
+  );
+  assert.match(
+    text,
+    /lead on this computer ticks the condition and closes the card when all conditions pass and the proof link is checked/u,
   );
 }
 
@@ -212,12 +223,18 @@ function checkRoute({ blocks, arrows, labels }: OpenPage["story"]): void {
 
 function checkNotes(send: string, back: string): void {
   assert.equal(send, "One issue, one assignee, one repository. The rest of the work stays here.");
-  assert.equal(back, "Two reviews and passing checks come before every merge, a patch included.");
+  assert.equal(
+    back,
+    "Two reviews and passing checks come before every product merge, a patch included.",
+  );
 }
 
 function cloud(page: OpenPage, guide = read(GUIDE)): void {
   checkRoute(page.story);
-  assert.equal(globalThis.RULES.whoMerges, "only the repository’s lead session merges");
+  assert.equal(
+    globalThis.RULES.whoMerges,
+    "only the repository’s lead session merges product work",
+  );
   const index = page.steps.findIndex(({ at }) => at === "cloud");
   assert.equal(stepAt(page, index - 1).at, "plan");
   const send = stepAt(page, index);
@@ -227,7 +244,7 @@ function cloud(page: OpenPage, guide = read(GUIDE)): void {
   assert.equal(back.at, "list");
   assert.equal(send.by, "main");
   assert.equal(back.by, "cloud");
-  assert.deepEqual(back.state, ["working", "done"]);
+  assert.deepEqual(back.state, ["working", "returned"]);
   assert.match(send.title, /lead on this computer opens an issue.*label/u);
   assert.equal(back.title, "Cloud agent returns a commit or patch");
   const section = guide.split("## Two machines, one stream")[1]?.split("##")[0] ?? "";

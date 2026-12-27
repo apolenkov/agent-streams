@@ -8,7 +8,7 @@ Priority: <high | medium | low>
 
 ## Tasks
 
-- [ ] <task> — criterion: <what proves it> — due <when>
+- [ ] <task> — state: <replied | working | done> — criterion: <what proves it> — proof link: <release, file or frame> — due <when>
 
 ## State
 
@@ -16,7 +16,7 @@ Priority: <high | medium | low>
 
 ## Waiting for
 
-<what, from whom, until what hour, why it can't be sooner>
+<what, from whom, until what hour, why it can't be sooner, event that ends the pause>
 
 ## Fallback
 
