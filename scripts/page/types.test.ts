@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import ts from "typescript";
 
-import { read, ROOT } from "./files.ts";
+import { read, ROOT } from "../files.ts";
 
 const SCHEME = join(ROOT, "scheme");
 

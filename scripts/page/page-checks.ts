@@ -1,8 +1,8 @@
 // What the page has to do. scheme.test.ts runs these on the real scripts, mutants.test.ts on spoiled ones.
 import assert from "node:assert/strict";
 
+import { read } from "../files.ts";
 import type { FakeElement } from "./fake-element.ts";
-import { read } from "./files.ts";
 import type { OpenPage } from "./page.ts";
 
 type Check = (page: OpenPage) => void;

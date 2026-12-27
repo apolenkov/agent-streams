@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { read, ROOT } from "./files.ts";
+import { read, ROOT } from "../files.ts";
 
 /** A published page and the file it is made of. */
 const PAGES: ReadonlyMap<string, string> = new Map([

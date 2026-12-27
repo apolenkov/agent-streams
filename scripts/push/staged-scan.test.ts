@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-const root = resolve(import.meta.dirname, "..");
+const root = resolve(import.meta.dirname, "..", "..");
 // Exercise the actual CLI boundary, including env's exit code when PATH is empty.
 const failures = [
   ["invalid finding", "echo '[null]'", /Invalid Gitleaks report.*exit 0.*\.gitleaks\.toml/u],

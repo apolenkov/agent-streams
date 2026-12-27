@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 
 import { chromium } from "playwright-core";
 
-import { ROOT } from "./files.ts";
+import { ROOT } from "../files.ts";
 import { SCHEME } from "./page.ts";
 
 test("Tab and Shift+Tab leave a keyboard tip at the adjacent diagram block", async () => {

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { read } from "./files.ts";
+import { read } from "../files.ts";
 import { close, open } from "./page.ts";
 import { checks, GUIDE } from "./page-checks.ts";
 

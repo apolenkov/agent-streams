@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInThisContext } from "node:vm";
 
+import { read, ROOT } from "../files.ts";
 import { type FakeElement, fakeElement } from "./fake-element.ts";
-import { read, ROOT } from "./files.ts";
 
 /** The folder of the page, from the root. */
 export const SCHEME = "scheme";

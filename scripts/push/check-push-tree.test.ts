@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { gitFixtureEnvironment } from "./git-fixture.ts";
 
-const CHECK = join(import.meta.dirname, "check-push-tree.ts");
+const CHECK = join(import.meta.dirname, "..", "check-push-tree.ts");
 
 test("outgoing gate distinguishes checked bytes from stale Git state and wrong refs", () => {
   const cwd = mkdtempSync(join(tmpdir(), "outgoing-tree-"));
