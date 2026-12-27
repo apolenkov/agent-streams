@@ -8,7 +8,7 @@ import { test } from "node:test";
 
 import { fixtureEnv } from "./git-fixture.ts";
 
-const ROOT = resolve(import.meta.dirname, "..");
+const ROOT = resolve(import.meta.dirname, "..", "..");
 const SHA_LENGTH = 40;
 const TOKEN_BYTES = 27;
 const EXECUTABLE_MODE = 0o755;

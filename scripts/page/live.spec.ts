@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 import { type Browser, chromium, type Page } from "playwright-core";
 
-import { ROOT } from "./files.ts";
+import { ROOT } from "../files.ts";
 import { SCHEME } from "./page.ts";
 
 const ADDRESS = pathToFileURL(join(ROOT, SCHEME, "live.html")).href;

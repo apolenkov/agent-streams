@@ -4,8 +4,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
 
+import { read, ROOT } from "../files.ts";
 import type { FakeElement } from "./fake-element.ts";
-import { read, ROOT } from "./files.ts";
 import { close, open, SCHEME, SCRIPTS } from "./page.ts";
 import { checks, oldSchedule } from "./page-checks.ts";
 
