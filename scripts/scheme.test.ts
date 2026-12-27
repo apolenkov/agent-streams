@@ -156,7 +156,8 @@ test("the installed skill follows the diagram schedule", () => {
   const rules = read("skills/streams/rules.md");
 
   assert.ok(skill.includes("10:20 and 20:20 MSK"));
-  assert.ok(rules.includes("a day, for example at 21:00 MSK, and one more on request"));
+  assert.ok(rules.includes("a day, for example at 21:00 MSK."));
+  assert.doesNotMatch(rules, /one more on request/u);
   assert.doesNotMatch([readme, skill, rules].join(" "), oldSchedule);
 });
 

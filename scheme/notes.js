@@ -32,7 +32,7 @@
         eye: "no program can check your words against anything",
         program: "The Scheduler looks at windows, workers, memory and the queue every minute",
         rules: [
-          "Takes care of your requests, due dates and the queue. Writes no code and merges nothing.",
+          "Takes care of your requests, due dates and the queue. Writes no code; merges process tasks only.",
           "Runs the process; the windows decide the content.",
           "Picks the model by how hard the work is.",
           "Limit out: takes the next in line; back: the previous one.",
@@ -53,7 +53,7 @@
           `Every minute: windows and workers. Trusts ${RULES.lastLineOnly}.`,
           "Every 5 minutes: refresh the dashboard, the page with all topics. A mismatch with reality shows in red.",
           "Every 3 hours: remind the windows of their task and rules.",
-          `${RULES.retro}, the Dispatcher reviews progress and suggests at most one change to the Mechanic.`,
+          `${RULES.retro}, the Dispatcher records facts and up to three mistakes.`,
           `You get a digest at ${RULES.digestTimes}.`,
           `At night: long measurements, the Dispatcher decides. After ${RULES.noFullChecks}.`,
           `Every ${RULES.ownGoal} with an end hour.`,
@@ -77,6 +77,8 @@
         program: "a sweep finds requests without work on its own",
         rules: [
           "Every card has a due date.",
+          "A reply is not done; a release, file or frame link is needed.",
+          "Every pause names the event that ends it.",
           "No cap on the number of cards, topics start right away.",
           "Split the big: the main part now, the rest with a later due date.",
           "Once a day we check that nothing was lost.",
@@ -85,11 +87,11 @@
       plan: {
         why: "Fixing a plan is cheaper than fixing finished work.",
         who: SMART,
-        out: "steps, a check, a due date by the hour; a picture for a new screen",
+        out: "steps, a check, a due date by the hour; a new screen on the test stand",
         program: "something big without a plan never merges",
         rules: [
           "You give the meaning, we work out the rest.",
-          "A new look is made one page at a time: the next one after your “yes”.",
+          "A new look is shown on the test stand one page at a time: the next one after your “yes”.",
         ],
       },
       opus: {
@@ -142,7 +144,8 @@
           "is every button clear, does nothing jump, is it visible who does it and by what hour.",
           "A remark of yours on one page gets checked, within the hour, on every similar page.",
           "On an important plan and at acceptance we call in a second opinion too.",
-          "A new look opens on your screen.",
+          "Read sign-in, permissions, data and sending before showing the screen.",
+          "The owner approves the shown version on the test stand before the full run. If the screen changes, get fresh agreement.",
         ],
       },
       rev: {
@@ -153,7 +156,7 @@
         program: "without “passed” the merge is refused",
         rules: [
           "After the fixes it looks again, in the same tab.",
-          "The author always answers: read, fixing, back by such-and-such an hour.",
+          "The author answers: read, fixing, back by such-and-such an hour. A reply is not completion.",
         ],
       },
       full: {
@@ -164,7 +167,7 @@
         program: "the queue admits one check at a time and writes its result",
         rules: [
           `High priority goes first. Low — ${RULES.eveningTests}.`,
-          "Into the queue only after green fast checks on the same set of changes.",
+          "One full run after fast checks, both reviews, and owner approval of any new screen, on the same changes.",
           "Retrying reds only with a reason. Long measurements at night.",
           "Over 20 minutes: only with your consent.",
         ],
@@ -185,7 +188,7 @@
         why: "So that branches, tabs and old cards do not pile up.",
         who: "the window that did the work",
         out: "card in the archive, leftovers gone",
-        program: "a card cannot be closed without proof",
+        program: "a card cannot be closed without a release, file or frame link",
         rules: [
           "Leftovers go to the trash with a list. Meeting recordings stay untouched.",
           "A topic is finished: its window closes right away.",
@@ -195,18 +198,24 @@
         why: "The “done” condition for a window. After every step a separate model checks whether it is met.",
         who: "the main agent's /goal command",
         out: "the window never drops work halfway",
-        rules: ["While one thing waits, it does the next.", "A day closes no less than it starts."],
+        rules: [
+          "Each pause names its resume event; while waiting, do the next task.",
+          "A day closes no less than it starts.",
+        ],
       },
       ret: {
-        why: `${RULES.retro}, we review what went wrong and what you asked us to change.`,
+        why: `${RULES.retro}, facts first, up to three mistakes.`,
         who: "the dispatcher",
-        out: "one or two causes, no more",
-        rules: ["Numbers decide whether the fix helped."],
+        out: "one correction and a lesson in the skill or instructions",
+        rules: [
+          "Message the streams about the lesson.",
+          "Check on the next task; numbers decide whether the fix helped.",
+        ],
       },
       mech: {
-        why: "The Mechanic answers for the rules, the skills and the Mac's network. Takes no one else's topics.",
-        who: "the main agent, a window of its own",
-        out: "a new rule in place of the old one",
+        why: "A change to the rules, skills or scripts is a task.",
+        who: "one model writes, another reviews",
+        out: "a checked change for the Dispatcher to merge",
         rules: [
           "Agreed: written into the skill, it works on any computer.",
           "The whole way of working fits on one page.",
@@ -216,7 +225,7 @@
       rr: {
         why: "A rule acts on every window, so the rule gets checked too.",
         who: SECOND,
-        out: `“accepted” or “dropped”, ${RULES.score}`,
+        out: `“accepted” or “dropped”, ${RULES.score}; the Dispatcher merges the accepted change after checks`,
       },
       themes: {
         why: "The topic windows carry the work from plan to the end. One window, one topic.",

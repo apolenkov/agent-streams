@@ -1,8 +1,8 @@
 ---
 name: streams
-description: "Work in streams: one topic — one window — one lead session that drives its tasks to the end. Use when the user says “stream”, “streams”, “lead session”, “dispatcher”, “mechanic”, “watchdog”, “retro”; when you need to run several jobs in parallel, resume them after a break, hand assignments out to agents, send work for review, close a task, or find out what was dropped."
+description: "Work in streams: one topic — one window — one lead session that drives its tasks to the end. Use when the user says “stream”, “streams”, “lead session”, “dispatcher”, “watchdog”, “retro”; when you need to run several jobs in parallel, resume them after a break, hand assignments out to agents, send work for review, close a task, or find out what was dropped."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Working in streams
@@ -11,17 +11,17 @@ A stream is one topic: its own window, its own lead session, its own state file.
 
 ## Roles
 
-| Role                             | What it does                                                                         | What it doesn't do                     |
-| -------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------- |
-| Owner, the human the work is for | sets the goal and priorities, does what an agent physically cannot                   | doesn't relay messages between windows |
-| Dispatcher, one                  | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code, merges nothing         |
-| Mechanic                         | changes the rules based on retro results                                             | takes no tasks from topics             |
-| Lead session of a stream         | drives a topic to the end: plan, work, merge, cleanup                                | doesn't take on someone else's work    |
-| Worker                           | one assignment from a brief                                                          | doesn't widen the scope, doesn't merge |
-| Reviewers, two                   | check and score; both are required                                                   | don't edit someone else's work         |
-| Watchdog                         | notices when someone is stuck                                                        | makes no decisions                     |
+| Role                             | What it does                                                                         | What it doesn't do                        |
+| -------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Owner, the human the work is for | sets the goal and priorities, does what an agent physically cannot                   | doesn't relay messages between windows    |
+| Dispatcher, one                  | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code; merges process tasks only |
+| Lead session of a stream         | drives a topic to the end: plan, work, merge, cleanup                                | doesn't take on someone else's work       |
+| Worker                           | one assignment from a brief                                                          | doesn't widen the scope, doesn't merge    |
+| Product reviewers, two           | check and score; both are required                                                   | don't edit someone else's work            |
+| Watchdog                         | notices when someone is stuck                                                        | makes no decisions                        |
 
-You need a dispatcher, a mechanic and a watchdog with several streams. With one stream, the owner plays these roles.
+With several streams, use a Dispatcher and a Watchdog. With one stream, the owner plays both roles.
+A rule, skill or script change is a task: one model writes it, another reviews it, and the Dispatcher merges it after the checks.
 
 The watchdog is an hourly check. The skill installs no scripts or timers, so the dispatcher does it by hand. Look for stalled work, unanswered questions, missed deadlines, compacted context and low quotas. You can automate this check yourself. An optional external script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan.
 
@@ -45,7 +45,7 @@ An owner's thought:
 4. Hand it to the stream that has this topic and record it in the task.
 5. Answer the owner in three lines: understood this way, added on my own, not taking.
 
-Each task needs a responsible stream, a next step and a deadline. Record every request in a task and explain any wait. Send the owner a digest twice a day, for example at 10:20 and 20:20 MSK (UTC+3). Set your own hours.
+Each task needs a responsible stream, a next step and a deadline. Record every request in a task. Every pause records the event that ends it. A reply is not done; done requires a release, file or frame link. Send the owner a digest twice a day, for example at 10:20 and 20:20 MSK (UTC+3). Set your own hours.
 
 ## What to read
 
@@ -54,4 +54,4 @@ Each task needs a responsible stream, a next step and a deadline. Record every r
 | Lead session — at startup and after context compaction | [rules.md](rules.md), its stream file                 |
 | Worker                                                 | only their own [brief](templates/brief.md)            |
 | Reviewer                                               | the brief and the [receipt](templates/receipt.md)     |
-| Dispatcher and mechanic                                | this file, the rules, the [retro](templates/retro.md) |
+| Dispatcher                                             | this file, the rules, the [retro](templates/retro.md) |

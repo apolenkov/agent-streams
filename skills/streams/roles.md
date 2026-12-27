@@ -5,14 +5,15 @@ Tiers: **strong** — reasons and decides; **mid-tier** — writes code from a f
 | Role                                          | Which model                                                             | If the limit runs out                                        |
 | --------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Dispatcher                                    | strong                                                                  | mid-tier; put off new ideas                                  |
-| Mechanic                                      | strong                                                                  | wait                                                         |
 | Lead session                                  | strong                                                                  | mid-tier, only for work already started from a finished plan |
 | Worker: code and tests for important topics   | strong and mid-tier together                                            | mid-tier from another vendor                                 |
 | Worker: code and tests for other topics       | low-cost, accepted by a strong or mid-tier                              | mid-tier                                                     |
 | Worker: search, cross-checks, repetitive work | low-cost                                                                | mid-tier                                                     |
 | Acceptance                                    | strong or mid-tier, not the author                                      | mid-tier in a fresh session                                  |
-| Review                                        | another vendor plus another strong model, not the author: both required | a third vendor; none at all — wait                           |
+| Product review                                | another vendor plus another strong model, not the author: both required | a third vendor; none at all — wait                           |
 | Watchdog                                      | no model                                                                | the walk by hand                                             |
+
+For a rule, skill or script task, one model writes and another reads the change; the Dispatcher merges it after passing checks.
 
 Replacement rules:
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Review process changes as tasks; the Dispatcher merges them.
+- Approve new screens on the test stand before the full run.
+- Record completion links, resume events and daily retrospective lessons.
+
 ## 1.0.0
 
 - Run parallel jobs, one topic and lead session per stream.

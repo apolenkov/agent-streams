@@ -1,6 +1,8 @@
 # Agent streams
 
-![Four frames: many jobs at once, none lost (done, in progress, needs you); one topic, one window, one lead session; acceptance by another agent and two independent reviews before each merge; visible completion (task card closed, branches cleaned up, review receipts filed, stream retro recorded)](docs/gif/overview.gif)
+![Four frames: many jobs at once, none lost (done, in progress, needs you); one topic, one window, one lead session; acceptance by another agent and two independent reviews before each product merge; visible completion (task card closed, branches cleaned up, review receipts filed, stream retro recorded)](docs/gif/overview.gif)
+
+The animation shows the product workflow; process tasks follow the separate path below.
 
 A Claude Code skill for running several jobs without losing track of them. Each topic has its own window,
 lead session and state file. The lead drives its tasks to completion; the author never accepts their own work.
@@ -10,8 +12,8 @@ lead session and state file. The lead drives its tasks to completion; the author
 ```text
                 Owner: goal, priorities
                            |
-                      Dispatcher -------- Mechanic
-                           |               (rules)
+                      Dispatcher
+                           |
            +---------------+---------------+
            |               |               |
         Stream A         Stream B         Stream C
@@ -21,10 +23,18 @@ lead session and state file. The lead drives its tasks to completion; the author
            |
       independent acceptance
            |
+      new screen: owner approves on the test stand
+           |
       two independent reviews
            |
-      full tests -> merge -> close -> cleanup
+      one full run -> merge -> close with proof -> cleanup
 ```
+
+Rules, skills and scripts: one model writes → another reviews → Dispatcher merges.
+
+Replied ≠ done: a release, file or frame link proves completion. Every pause names the event that ends it.
+
+Daily retro: facts → up to three mistakes → fix → lesson in skill or instruction → message to streams → check on the next task.
 
 [Two machines, one stream](skills/streams/rules.md#two-machines-one-stream) explains how this computer and a cloud agent share work through a labeled issue.
 
@@ -36,7 +46,7 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 - git.
 - Any terminal with windows or tabs: a terminal multiplexer or a plain terminal app.
 - A task board, any kind: a tracker or a `tasks.md` file.
-- For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
+- For product merges: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
 The skill installs no scripts or timers. The dispatcher does the hourly check by hand.
 
@@ -66,7 +76,7 @@ To update, run the Install commands above in an empty folder, then check the ins
 
 ## First run in 10 minutes
 
-Start with one stream. No dispatcher or mechanic yet: you play their roles.
+Start with one stream. You act as Dispatcher and Watchdog.
 
 1. Pick a repository and one topic, for example payments.
 2. Create a folder for working files outside the repository:
@@ -87,14 +97,14 @@ Start with one stream. No dispatcher or mechanic yet: you play their roles.
 5. Tell the lead: “You are the lead session of this stream. Read the streams skill and
    ~/streams/payments.md, and drive it to completion.” For another topic, use the filename from step 3.
 6. Set the `/goal`: what must be ready and what proves it.
-7. After independent acceptance, open two fresh review windows:
+7. For product work, after independent acceptance, open two fresh review windows:
    - A strong model that did not write the code (for example `claude --model opus`).
    - A model from another vendor that did not write the code.
 
    Give both the text of `~/.claude/skills/streams/templates/brief.md` and
    `~/.claude/skills/streams/templates/receipt.md`. The templates remain installed after deleting
-   the clone; the other model has no skill. Merge only with two PASS receipts and a green full run on the same
-   commit, with main still up to date.
+   the clone; the other model has no skill. For a new screen, have sign-in, permissions, data and sending reviewed before showing it on the test stand.
+   After the owner agrees to the shown version and both reviews PASS, run the full suite once on the same commit. If the screen changes, get fresh agreement before running again. Merge only if green and main is still up to date.
 
 Expect a task plan, a branch, check output, two scored receipts, a merge and cleanup. The stream starts in
 about 10 minutes; task duration varies.
