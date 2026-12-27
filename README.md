@@ -51,7 +51,15 @@ cp -R agent-streams/skills/streams/. ~/.claude/skills/streams/
 
 Only the skill is installed: `SKILL.md`, `rules.md`, `roles.md` and `templates/`. The diagram page and the checks stay in the clone, and you can delete it.
 
-To update, run the same commands in an empty folder. If you once cloned the whole repository into `~/.claude/skills/streams`, move that folder away first: after a `git pull` there the skill is no longer in its root.
+Check the installed version (the skill — not the clone):
+
+```sh
+grep '^  version:' ~/.claude/skills/streams/SKILL.md
+```
+
+Compare it with the latest entry in [CHANGELOG.md](CHANGELOG.md). If the command prints nothing, your installed skill predates the version field.
+
+To update, run the Install commands above in an empty folder, then check the installed version again. If you once cloned the whole repository into `~/.claude/skills/streams`, move that folder away first: after a `git pull` there the skill is no longer in its root.
 
 ## First run in 10 minutes
 
@@ -96,10 +104,50 @@ The skill, the part you install:
 The rest of the repository:
 
 - [scheme/](scheme/live.html) — the live diagram; the root `live.html` only redirects to it from the old address.
-- `scripts/` — checks for the skill and the diagram. `npm ci && npm test` runs the static checks and unit tests (Node 24.2 or newer). With Google Chrome installed, `npm run test:browser` separately checks the live page. To use an existing Chromium executable instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its path before running the same command (for example, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm run test:browser` in a shell). Both test commands require a complete passing result; the packages are for the checks only.
+- `scripts/` — checks for the skill and the diagram (see the setup below).
 - [standards/](standards/README.md) — a copy of the shared code standard; it is not edited here.
 - [SECURITY.md](SECURITY.md) — how to report a vulnerability.
 - [AGENTS.md](AGENTS.md) — for the agent that edits this repository.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — local checks and the required secret scanner.
+
+### Run the checks
+
+Before running the checks, install [Node.js](https://nodejs.org/en/download) 24.2 or newer (with npm),
+[Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and
+[Google Chrome](https://www.google.com/chrome/) for the browser checks. The packages are for the checks only.
+
+- macOS: with Homebrew, run `brew install node gitleaks` and `brew install --cask google-chrome`.
+  If Homebrew does not install Gitleaks 8.30.1, use the matching release archive and verify its checksum
+  as described in [CONTRIBUTING.md](CONTRIBUTING.md).
+- Linux: download a supported Node.js binary for your architecture from its official page, verify the published
+  checksums, extract it and put its `bin/` on `PATH`. Download the matching Gitleaks 8.30.1 release archive
+  and checksums; verify the archive's SHA-256, extract it and put the `gitleaks` executable on `PATH`.
+  Download the Chrome package for your distribution and install it with its package manager.
+
+Check the tools before installing the repository dependencies:
+
+```sh
+node --version
+npm --version
+gitleaks version
+```
+
+Node must be at least 24.2 and Gitleaks must report 8.30.1. For Chrome, check
+`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version` on macOS or
+`google-chrome --version` on Linux. With an existing Chromium executable instead, check its `--version`
+and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its full path for the browser checks.
+
+From the folder containing the clone (skip `cd` if you are already inside it):
+
+```sh
+cd agent-streams
+npm ci && npm test
+npm run test:browser
+```
+
+The first command pair runs the static checks and unit tests; the last checks the live page in Chrome.
+For a different Chromium executable, run `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm run test:browser`.
+Both test commands require a complete passing result.
 
 ## License
 

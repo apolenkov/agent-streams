@@ -11,19 +11,33 @@ import { checks, oldSchedule } from "./page-checks.ts";
 
 const readScheme = (name: string): string => read(join(SCHEME, name));
 
-/** live.css in two parts: the inside of :root and everything after it. */
+/** Stylesheets in page order, including any additional file linked by the HTML. */
+function stylesheets(): string[] {
+  return [...readScheme("live.html").matchAll(/<link\b[^>]*>/gu)].flatMap(([tag]) => {
+    if (!/\brel\s*=\s*["']stylesheet["']/u.test(tag)) return [];
+    const [, name] = /\bhref\s*=\s*["']([^"']+)["']/u.exec(tag) ?? [];
+    assert.ok(name, "stylesheet link has no href");
+    return [name];
+  });
+}
+
+/** All linked styles in two parts: the inside of the first :root and everything after it. */
 function readCss(): { root: string; rest: string } {
-  const css = readScheme("live.css");
-  const { groups } = /:root\s*\{(?<root>[^}]*)\}(?<rest>[\s\S]*)/u.exec(css) ?? {};
-  assert.ok(groups, "live.css has no :root");
+  const css = stylesheets().map(readScheme).join("\n");
+  const { groups } = /^\s*:root\s*\{(?<root>[^}]*)\}(?<rest>[\s\S]*)/u.exec(css) ?? {};
+  assert.ok(groups, "the first stylesheet has no initial :root");
   return { root: groups.root ?? "", rest: groups.rest ?? "" };
 }
 
 afterEach(close);
 
 test("the page asks only for files that exist", () => {
-  for (const name of [...SCRIPTS, "live.css"])
+  for (const name of [...SCRIPTS, ...stylesheets()])
     assert.ok(existsSync(join(ROOT, SCHEME, name)), name);
+});
+
+test("the drawing precedes the tips and the phone overrides", () => {
+  assert.deepEqual(stylesheets(), ["live.css", "live-tips.css", "live-mobile.css"]);
 });
 
 const COLOR = /#[0-9a-fA-F]{3,8}\b|rgba?\(/u;
@@ -44,7 +58,7 @@ function paintedVariables(): string[] {
   });
 }
 
-test("live.css is the only place with colors, and every variable is used", () => {
+test("the first palette is the only place with colors, and every variable is used", () => {
   const { root, rest } = readCss();
   assert.doesNotMatch(rest, COLOR, "a color outside :root");
   for (const name of [...SCRIPTS, "live.html"]) assert.doesNotMatch(readScheme(name), COLOR, name);

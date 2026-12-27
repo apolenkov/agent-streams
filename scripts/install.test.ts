@@ -88,11 +88,23 @@ test("the commands of the README install the skill and nothing else", () => {
   ]);
 });
 
-test("SKILL.md names the skill and says when to use it", () => {
+function installedHeader(): string {
   const [, header] = /^---\n([\s\S]*?)\n---\n/u.exec(readInstalled("SKILL.md")) ?? [];
   assert.ok(header, "SKILL.md has no header");
+  return header;
+}
+
+test("SKILL.md names the skill and says when to use it", () => {
+  const header = installedHeader();
   assert.match(header, /^name: streams$/mu);
   assert.match(header, /^description: "?[^"\s].{40,}/mu);
+});
+
+test("the installed skill version matches the first changelog entry", () => {
+  const [, version] = /^metadata:\n {2}version: "(\d+\.\d+\.\d+)"$/mu.exec(installedHeader()) ?? [];
+  assert.ok(version, "SKILL.md has no string metadata.version");
+  const [, latest] = /^## (.+)$/mu.exec(read("CHANGELOG.md")) ?? [];
+  assert.equal(latest, version);
 });
 
 test("every file that SKILL.md leads to is in place", () => {
