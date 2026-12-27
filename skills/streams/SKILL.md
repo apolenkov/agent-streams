@@ -1,6 +1,8 @@
 ---
 name: streams
 description: "Work in streams: one topic — one window — one lead session that drives its tasks to the end. Use when the user says “stream”, “streams”, “lead session”, “dispatcher”, “mechanic”, “watchdog”, “retro”; when you need to run several jobs in parallel, resume them after a break, hand assignments out to agents, send work for review, close a task, or find out what was dropped."
+metadata:
+  version: "1.0.0"
 ---
 
 # Working in streams

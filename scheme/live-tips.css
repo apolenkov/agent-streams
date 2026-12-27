@@ -1,0 +1,54 @@
+.hint {
+  color: var(--grey);
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.tip {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  z-index: 40;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 17px;
+  pointer-events: none;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.tip.pinned {
+  pointer-events: auto;
+}
+.tip:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -4px;
+}
+.tip b {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+.tip p {
+  margin: 0 0 6px;
+}
+.tip p:last-child {
+  margin: 0;
+}
+.tipped {
+  cursor: help;
+  outline: none;
+}
+.tipped:hover .box,
+.tipped:focus-visible .box {
+  stroke: var(--blue);
+  stroke-width: 5;
+}
+.tip ul {
+  margin: 8px 0 0;
+  padding: 8px 0 0 18px;
+  border-top: 1px solid var(--tip-rule);
+}
