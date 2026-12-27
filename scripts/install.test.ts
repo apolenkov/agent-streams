@@ -50,7 +50,12 @@ function publish(): string {
 
 function install(): void {
   const [, commands = ""] = /## Install\n\n```sh\n([^`]*)```/u.exec(read("README.md")) ?? [];
-  assert.ok(commands.includes(ADDRESS), "README.md has no install commands");
+  const clones = commands.split("\n").filter((line) => line.includes("git clone"));
+  assert.deepEqual(
+    clones,
+    [`git clone --depth 1 ${ADDRESS}`],
+    "README.md clones only this address",
+  );
   const folder = join(WORK, "folder");
   mkdirSync(HOME);
   mkdirSync(folder);
