@@ -38,7 +38,7 @@
     "globals": "17.15.0",
     "jiti": "2.7.0",
     "jscpd": "5.4.4",
-    "knip": "6.56.2",
+    "knip": "6.57.0",
     "lefthook": "2.3.3",
     "playwright-core": "1.66.1",
     "prettier": "3.10.3",
@@ -46,6 +46,6 @@
     "typescript-eslint": "8.76.0"
   },
   "overrides": {
-    "deepmerge-ts": "8.0.2"
+    "deepmerge-ts": "8.0.3"
   }
 }
