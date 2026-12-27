@@ -4,7 +4,7 @@ This repository is in English: tests fail on Cyrillic in any file outside the al
 
 ## Local checks
 
-Install [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) before testing or committing. On macOS run `brew install gitleaks` and check `gitleaks version`. If the version differs, use the matching release archive after verifying its checksum.
+Install [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) before testing or committing. On macOS run `brew install gitleaks` and check `gitleaks version`. If the version differs, download the matching release archive. Run `shasum -a 256 FILE` (replace `FILE` with the downloaded archive), then compare the result with the checksum file from that same release before using it.
 
 The commit hook scans staged changes. The push hook scans outgoing commit diffs (including merge resolutions), messages and annotated tags. Both hooks redact findings and block the operation if the scanner is unavailable or fails. Inline allow comments and local ignore files cannot suppress findings.
 
