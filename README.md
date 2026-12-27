@@ -2,13 +2,8 @@
 
 ![Four frames: many jobs at once, none lost (done, in progress, needs you); one topic, one window, one lead session; acceptance by another agent and two independent reviews before each merge; visible completion (task card closed, branches cleaned up, review receipts filed, stream retro recorded)](docs/gif/overview.gif)
 
-A skill for Claude Code. It helps you run several jobs at once through agents and never lose one.
-
-Who it helps: you give agents more than one job, and it's hard to tell what's done, what's checked and what was dropped.
-
-What you get: every topic has its own window and its own lead session, work passes acceptance and two independent reviews before merge, and every task's state lives in its own file.
-
-The idea is simple: one topic — one window — one lead session, and it drives its topic's tasks to the end. The author never accepts their own work.
+A Claude Code skill for running several jobs without losing track of them. Each topic has its own window,
+lead session and state file. The lead drives its tasks to completion; the author never accepts their own work.
 
 ## How it works
 
@@ -22,9 +17,13 @@ The idea is simple: one topic — one window — one lead session, and it drives
         Stream A         Stream B         Stream C
       lead session
            |
-     plan -> work -> acceptance -> review -> all tests
-                                                 |
-                                   merge -> cleanup
+      plan -> work
+           |
+      independent acceptance
+           |
+      two independent reviews
+           |
+      full tests -> merge -> close -> cleanup
 ```
 
 [Two machines, one stream](skills/streams/rules.md#two-machines-one-stream) explains how this computer and a cloud agent share work through a labeled issue.
@@ -39,7 +38,11 @@ The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) s
 - A task board, any kind: a tracker or a `tasks.md` file.
 - For merging: two reviews. One by a strong model that didn't write the code, the other by an agent on a model from another vendor.
 
-The skill installs no scripts or timers. The dispatcher does the hourly check by hand. An optional external script checks each stream hourly without a model and alerts the dispatcher only if work deviates from the plan. You supply that script yourself. This repository includes scripts only for the diagram page and repository checks.
+The skill installs no scripts or timers. The dispatcher does the hourly check by hand.
+
+An optional external script checks each stream hourly without a model and alerts the dispatcher only if work deviates from the plan. You supply that script yourself.
+
+Repository scripts serve only the diagram page and checks.
 
 ## Install
 
@@ -81,11 +84,20 @@ Start with one stream. No dispatcher or mechanic yet: you play their roles.
    Fill in the goal, two or three tasks and a deadline.
 
 4. Open a window in the repository and run `claude`.
-5. Write: “You are the lead session of this stream. Read the streams skill and the file ~/streams/payments.md, and drive the stream to completion.” For another topic, use its own filename in step 3 and the same path in this message.
-6. Set the goal with `/goal`: what must be ready and what proves it.
-7. When the session sends work for review, open two more windows: a new `claude` session on a strong model (for example `claude --model opus`) and one on a model from another vendor. Give each a brief and a receipt: copy the text of `~/.claude/skills/streams/templates/brief.md` and `~/.claude/skills/streams/templates/receipt.md` — both are installed and remain available after you delete the clone. The other model has no skill. Merging needs both verdicts.
+5. Tell the lead: “You are the lead session of this stream. Read the streams skill and
+   ~/streams/payments.md, and drive it to completion.” For another topic, use the filename from step 3.
+6. Set the `/goal`: what must be ready and what proves it.
+7. After independent acceptance, open two fresh review windows:
+   - A strong model that did not write the code (for example `claude --model opus`).
+   - A model from another vendor that did not write the code.
 
-What you should see: a plan in the task, a branch with code, check output, two review receipts with scores, a merge and a cleanup. In 10 minutes the stream is running; how long the work takes depends on the task.
+   Give both the text of `~/.claude/skills/streams/templates/brief.md` and
+   `~/.claude/skills/streams/templates/receipt.md`. The templates remain installed after deleting
+   the clone; the other model has no skill. Merge only with two PASS receipts and a green full run on the same
+   commit, with main still up to date.
+
+Expect a task plan, a branch, check output, two scored receipts, a merge and cleanup. The stream starts in
+about 10 minutes; task duration varies.
 
 Once one stream runs smoothly, add a second, then a dispatcher.
 
@@ -112,19 +124,20 @@ The rest of the repository:
 
 ### Run the checks
 
-Before running the checks, install [Node.js](https://nodejs.org/en/download) 24.2 or newer (with npm),
-[Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and
-[Google Chrome](https://www.google.com/chrome/) for the browser checks. The packages are for the checks only.
+The packages are for the checks only. Install these tools before installing the repository dependencies:
 
-- macOS: with Homebrew, run `brew install node gitleaks` and `brew install --cask google-chrome`.
-  If Homebrew does not install Gitleaks 8.30.1, use the matching release archive and verify its checksum
-  as described in [CONTRIBUTING.md](CONTRIBUTING.md).
-- Linux: download a supported Node.js binary for your architecture from its official page, verify the published
-  checksums, extract it and put its `bin/` on `PATH`. Download the matching Gitleaks 8.30.1 release archive
-  and checksums; verify the archive's SHA-256, extract it and put the `gitleaks` executable on `PATH`.
-  Download the Chrome package for your distribution and install it with its package manager.
+- [Node.js](https://nodejs.org/en/download) 24.2 or newer (with npm) and
+  [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1).
+  - macOS: `brew install node gitleaks`. If Gitleaks is not 8.30.1, use the matching release archive
+    and verify its checksum ([CONTRIBUTING.md](CONTRIBUTING.md)).
+  - Linux: download a supported Node.js binary for your architecture and the Gitleaks 8.30.1 archive
+    from their official pages; verify the published checksums (SHA-256 for Gitleaks), extract them and put
+    Node's `bin/` folder and the `gitleaks` executable on `PATH`.
+- [Google Chrome](https://www.google.com/chrome/) for browser checks:
+  - macOS: `brew install --cask google-chrome`.
+  - Linux: download the package for your distribution and install it with its package manager.
 
-Check the tools before installing the repository dependencies:
+Check the Node and Gitleaks versions against the requirements above:
 
 ```sh
 node --version
@@ -132,10 +145,9 @@ npm --version
 gitleaks version
 ```
 
-Node must be at least 24.2 and Gitleaks must report 8.30.1. For Chrome, check
-`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version` on macOS or
-`google-chrome --version` on Linux. With an existing Chromium executable instead, check its `--version`
-and set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its full path for the browser checks.
+Check Chrome with `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version` on macOS or
+`google-chrome --version` on Linux. With an existing Chromium instead, check its `--version` and set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its full path for browser checks.
 
 From the folder containing the clone (skip `cd` if you are already inside it):
 
