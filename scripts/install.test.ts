@@ -40,8 +40,8 @@ function run(commands: string, folder: string): void {
 }
 
 /** A repository with the files as they are now: the last commit may be older than the change under test. */
-function publish(): string {
-  const source = join(WORK, "origin/agent-streams");
+function publish(folder = "origin"): string {
+  const source = join(WORK, folder, "agent-streams");
   for (const file of tracked()) {
     cpSync(join(ROOT, file), join(source, file), { recursive: true });
   }
@@ -58,7 +58,12 @@ function install(folder: string, origin: string): void {
     "README.md clones only this address",
   );
   mkdirSync(folder);
-  run(commands.replaceAll(ADDRESS, origin), folder);
+  // A local file URL may contain shell or replacement metacharacters.
+  const quotedOrigin = `'${origin.replaceAll("'", "'\\''")}'`;
+  run(
+    commands.replaceAll(ADDRESS, () => quotedOrigin),
+    folder,
+  );
 }
 
 mkdirSync(HOME);
@@ -135,4 +140,10 @@ test("updating the installed skill preserves neighbouring skills and local files
   assert.equal(readInstalled("SKILL.md"), current);
   assert.equal(readFileSync(otherSkill, "utf8"), "another skill\n");
   assert.equal(readFileSync(localNote, "utf8"), "owner notes\n");
+});
+
+test("the install commands use a literal local origin with shell metacharacters", () => {
+  const unusualOrigin = publish("origin-$&'$$");
+  install(join(WORK, "literal-origin"), unusualOrigin);
+  assert.equal(readInstalled("SKILL.md"), read("skills/streams/SKILL.md"));
 });

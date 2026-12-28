@@ -143,7 +143,7 @@
     byId("num").textContent = `${show.index + 1} of ${steps.length}`;
     byId("cap").textContent = step.title;
     const note = put(byId("cap"), "small", step.note);
-    if (step.soon) put(note, "em", "rolling out");
+    if (step.soon) put(note, "em", byId("later").textContent);
     const block = blocks.find(({ id }) => id === step.at);
     const by = step.by === "cloud" ? undefined : (step.by ?? block?.by);
     /** @type {Harness[]} */

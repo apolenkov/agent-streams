@@ -8,10 +8,7 @@
 // read what the scripts above them fill: scheme.test.ts checks the order of their tags in live.html.
 
 declare global {
-  /**
-   * Who does the work of a block: a harness of the main agent, of another vendor, a low-cost worker,
-   * or a program with no model in it.
-   */
+  /** A lead, an independent reviewer, a helper or an automated check. */
   type Harness = "main" | "second" | "helper" | "program";
 
   /** The blocks of the drawing: story.js draws each of them, notes.js has a tip for each. */
@@ -101,7 +98,7 @@ declare global {
     tone?: "bad" | "good";
     /** The helpers take and return small tasks. */
     errands?: boolean;
-    /** Does not work everywhere yet. */
+    /** A fix is pending on this step. */
     soon?: boolean;
     /** Who does it when not the block. The cloud agent has no legend sign. */
     by?: Harness | "cloud";
@@ -122,27 +119,26 @@ declare global {
 
   /** The words that several data files say. */
   interface Rules {
+    process: string;
     cloud: string;
     issue: string;
     result: string;
     assign: string[];
     finish: string[];
-    vendor: string;
     reviewers: string;
     writers: string;
     score: string;
-    /** What a merge does not happen without. */
+    /** What the lead checks before merging. */
     mergeNeeds: string;
     whoMerges: string;
     /** What waits for the word of the owner. */
     yourYes: string;
-    /** What tells that a worker has finished. */
-    lastLine: string;
-    lastLineOnly: string;
     phoneQuiet: string;
-    ownGoal: string;
-    evening: string;
-    eveningTests: string;
+    monitor: string;
+    dashboard: string;
+    waiting: string;
+    preview: string;
+    night: string;
     hourlyCheck: string;
     alert: string;
     /** Short clock label for the daily review. */
@@ -153,7 +149,6 @@ declare global {
     retro: string;
     digest: { morning: string; evening: string };
     digestTimes: string;
-    noFullChecks: string;
   }
 
   /** What the tip of a block says. */

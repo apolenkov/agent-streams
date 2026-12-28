@@ -142,7 +142,11 @@ test("the diagram separates automatic checks, daily review and digests", () => {
   checks.schedule(open());
 });
 
-test("the installed skill follows the diagram schedule", () => {
+test("the diagram shows the current roles, approvals and checks", () => {
+  checks.workflow(open());
+});
+
+test("the installed skill describes the optional hourly check and gives a sample schedule", () => {
   const skill = read("skills/streams/SKILL.md");
   const readme = read("README.md");
   for (const guide of [readme, skill]) {
@@ -276,6 +280,10 @@ test("the line about the last change is shown", () => {
     change: (name, source) => (name === "updates.js" ? "" : source),
   });
   assert.equal(none.find("updates").hidden, true);
+});
+
+test("the displayed update time belongs to the complete list of changes", () => {
+  checks.changes(open());
 });
 
 test("closing the page gives the real timers and clock back", () => {

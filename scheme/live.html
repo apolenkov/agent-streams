@@ -17,9 +17,9 @@
         <ul id="changes"></ul>
       </details>
       <ul class="lead">
-        <li>One topic — one window, and its lead session carries it to the end.</li>
-        <li>Work is always accepted by another, never by whoever made it.</li>
-        <li>You set the goal and approve a new screen on the test stand before the full run.</li>
+        <li>Each topic has one window and one lead who sees it through.</li>
+        <li>An agent who did not write the change checks it against the criteria on the card.</li>
+        <li>You approve new screens before the full run. At night the Dispatcher can step in.</li>
       </ul>
       <div class="now" id="now">
         <span class="num" id="num"></span>
@@ -35,16 +35,16 @@
         ></span>
       </div>
       <ul class="legend">
-        <li data-by="main" title="Claude Code: runs the topics, accepts the work">
+        <li data-by="main" title="The lead coordinates the work and checks the pieces">
           <svg class="sign"><use href="#sign-main"></use></svg>main
         </li>
-        <li data-by="second" title="A model from another vendor">
+        <li data-by="second" title="An independent reviewer from another model family">
           <svg class="sign"><use href="#sign-second"></use></svg>second opinion
         </li>
-        <li data-by="helper" title="Low-cost worker: writes medium and low priority topics">
-          <svg class="sign"><use href="#sign-helper"></use></svg>worker
+        <li data-by="helper" title="A helper handles a specific assignment">
+          <svg class="sign"><use href="#sign-helper"></use></svg>helper
         </li>
-        <li data-by="program" title="A program, no AI: it will not let an error through">
+        <li data-by="program" title="A program runs a check without a model">
           <svg class="sign"><use href="#sign-program"></use></svg>program
         </li>
         <li><i class="fix"></i>error</li>
@@ -56,11 +56,11 @@
           <i class="warn">!</i>no program
         </li>
         <li><i class="talk"></i>messages</li>
-        <li id="later" hidden><i class="later"></i>rolling out</li>
+        <li id="later" hidden><i class="later"></i>fix&nbsp;pending</li>
       </ul>
       <p class="hint">
-        Hover over a block for a preview. Click, touch, or press Enter or Space to read its details;
-        Escape or a click beside it closes them.
+        Hover over a block for a preview. Click, tap or press Enter or Space to read its details.
+        Press Escape or click outside to close them.
       </p>
       <div class="tip" id="tip" role="region" tabindex="-1" hidden></div>
       <div class="wrap" id="wrap">
@@ -72,8 +72,8 @@
         ></svg>
       </div>
       <p class="hint">
-        The program itself checks the tests, the merge and the closing — for big work, the plan too.
-        Acceptance, “read”, and the look at the live page still rest on the model's attention.
+        Programs check plans, test results and proof of completion. Another agent tries the page
+        before you see it. After publication the lead opens the live page and checks that it works.
       </p>
       <div class="feed" id="feed"></div>
       <footer></footer>
