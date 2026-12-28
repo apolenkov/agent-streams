@@ -3,20 +3,21 @@
   const RULES = globalThis.RULES;
   /** @type {Updates} */
   const UPDATES = {
-    at: "26.12 20:15 MSK",
+    at: "28.12 08:02 MSK",
     lines: [
-      `${RULES.cloud} takes a labeled issue and returns a ${RULES.result} to this computer.`,
-      `Review now carries two signs: ${RULES.reviewers}`,
+      "The phone forwards requests and shows the Dispatcher’s replies.",
+      RULES.writers,
+      "A new page starts with a mockup. An independent agent tries the page before the preview.",
+      RULES.preview,
+      RULES.mergeNeeds,
+      `${RULES.dashboard} ${RULES.waiting}`,
+      `${RULES.retro}, the Dispatcher reviews up to three mistakes.`,
+      `The ${RULES.process} block shows how the team turns one lesson into a change and tests it.`,
+      `Digests arrive at ${RULES.digestTimes}.`,
+      RULES.night,
+      `The ${RULES.cloud} returns a ${RULES.result}. The diagram explains who reviews each one.`,
       `${RULES.hourlyCheck}. ${RULES.alert}.`,
-      `${RULES.retro}, facts, fix, lesson, message to streams, next-task check. Digests arrive at ${RULES.digestTimes}.`,
-      `Important topics: ${RULES.writers}`,
-      "Owner sees the new screen on the test stand before the full run",
-      `Low-priority topics: all tests ${RULES.evening}`,
-      "The word log, the merge and the night became separate steps; the schedule in words",
-      "The whole process on one scheme: the phone, the night, who checks and with what",
-      "The road back to the repository page sits on top; the lessons table is gone",
-      `The Scheduler watches the workers too, and trusts ${RULES.lastLine}`,
-      "One full run after approval; long measurements at night",
+      "27.12 21:35 MSK · The diagram added preview approval before the full run and a follow-up check for each lesson.",
     ],
   };
   globalThis.UPDATES = UPDATES;

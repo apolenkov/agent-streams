@@ -28,7 +28,7 @@
   const HARNESSES = {
     main: "main agent",
     second: "second opinion",
-    helper: "low-cost worker",
+    helper: "helper",
     program: "program, no AI",
   };
   globalThis.LOOKS = { SIGNS, HARNESSES };

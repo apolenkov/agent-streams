@@ -20,7 +20,7 @@
         by: "main",
         at: "280 305 210 130",
         title: "Dispatcher",
-        lines: ["who, when, what;", "process task merges"],
+        lines: ["assigns work,", "tracks deadlines"],
         kind: "main",
         guard: true,
       },
@@ -31,7 +31,7 @@
         title: "Scheduler",
         lines: [
           "hourly checks",
-          "every 3 h: remind",
+          "reminders every 3 h",
           `${reviewTime}: retro`,
           `${digest.morning}, ${digest.evening}: digest`,
         ],
@@ -44,7 +44,7 @@
         by: "main",
         at: "550 305 210 130",
         title: "Task list",
-        lines: ["every word logged,", "every job a card"],
+        lines: ["requests logged,", "one card per task"],
       },
       { id: "cloud", at: "550 229 210 40", title: globalThis.RULES.cloud, lines: [] },
       {
@@ -52,14 +52,14 @@
         by: "main",
         at: "830 95 210 135",
         title: "Agent swarm",
-        lines: ["fast ones search", "and cross-check"],
+        lines: ["helpers search", "and cross-check"],
       },
       {
         id: "opus",
         by: "main",
         at: "1110 95 150 135",
         title: "Lead",
-        lines: ["splits,", "accepts"],
+        lines: ["plans and", "coordinates"],
         kind: "main",
       },
       {
@@ -67,7 +67,7 @@
         by: "helper",
         at: "1330 95 210 135",
         title: "Worker",
-        lines: ["low-cost model:", "easier topics"],
+        lines: ["code, tests and", "routine edits"],
         guard: true,
       },
       {
@@ -85,14 +85,14 @@
         by: "main",
         at: "1080 290 210 110",
         title: "Work",
-        lines: ["one writes,", "one accepts"],
+        lines: ["author checks", "each change"],
       },
       {
         id: "fast",
         by: "program",
         at: "1330 290 210 110",
         title: "Fast tests",
-        lines: ["and the phone", "look"],
+        lines: ["changed code", "and screen sizes"],
         kind: "program",
       },
       {
@@ -101,7 +101,7 @@
         by: "main",
         at: "1330 500 210 110",
         title: "Acceptance",
-        lines: ["independent check", "owner sees stand"],
+        lines: ["independent check", "and preview"],
       },
       {
         id: "rev",
@@ -111,7 +111,7 @@
         beside: "second",
         at: "1080 500 210 110",
         title: "Review",
-        lines: ["Opus and a model", "from another vendor"],
+        lines: ["two reviewers,", "two model families"],
       },
       {
         id: "full",
@@ -137,7 +137,7 @@
         by: "main",
         at: "1080 680 210 110",
         title: "Cleanup",
-        lines: ["all closed and tidied"],
+        lines: ["archive with proof"],
         guard: true,
       },
       {
@@ -145,7 +145,7 @@
         by: "main",
         at: "1330 680 210 110",
         title: "Goal",
-        lines: ["works day and night", "until it is done"],
+        lines: ["deadline and proof", "for each task"],
         kind: "goal",
       },
       {
@@ -159,7 +159,7 @@
         id: "mech",
         by: "main",
         at: "280 100 210 110",
-        title: "Rule task",
+        title: globalThis.RULES.process,
         lines: ["one model writes", "another reviews"],
       },
       {
