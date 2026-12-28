@@ -288,3 +288,60 @@ test("closing the page gives the real timers and clock back", () => {
   assert.equal(globalThis.performance, clock);
   assert.equal("document" in globalThis, false);
 });
+
+test("Escape returns keyboard focus to the block that opened the tip", () => {
+  const page = open({ calm: true });
+  const owner = page.find("dis");
+  const tip = page.find("tip");
+  const focused: string[] = [];
+  owner.addEventListener("focus", () => {
+    focused.push("owner");
+  });
+  tip.addEventListener("focus", () => {
+    focused.push("tip");
+  });
+  owner.emit("keydown", { key: "Enter", preventDefault: () => undefined });
+  assert.deepEqual(focused, ["tip"]);
+  page.page.emit("keydown", { key: "Escape" });
+  assert.deepEqual(focused, ["tip", "owner"]);
+  assert.equal(tip.hidden, true);
+  assert.equal(owner.getAttribute("aria-expanded"), "false");
+});
+
+test("Tab dismisses a keyboard tip and permits normal focus traversal", () => {
+  const page = open({ calm: true });
+  const owner = page.find("dis");
+  const tip = page.find("tip");
+  let returns = 0;
+  owner.addEventListener("focus", () => {
+    returns += 1;
+  });
+  owner.emit("keydown", { key: " ", preventDefault: () => undefined });
+  let prevented = false;
+  page.page.emit("keydown", {
+    key: "Tab",
+    preventDefault: () => {
+      prevented = true;
+    },
+  });
+  assert.equal(tip.hidden, true);
+  assert.equal(owner.getAttribute("aria-expanded"), "false");
+  assert.equal(returns, 1);
+  assert.equal(prevented, false);
+});
+
+test("a pinned tip remains horizontally readable at both edges of a narrow viewport", () => {
+  const page = open({ calm: true, hovers: false });
+  Object.assign(globalThis, { innerWidth: 360, innerHeight: 640 });
+  const block = page.find("goal");
+  const tip = page.find("tip");
+  tip.offsetWidth = 280;
+  for (const left of [-80, 345]) {
+    block.box = { left, width: 100, top: 100, bottom: 180, height: 80 };
+    block.emit("click");
+    const x = Number.parseFloat(tip.style.values["--x"] ?? "");
+    assert.ok(x >= 0, "tip text starts outside the viewport");
+    assert.ok(x + tip.offsetWidth <= 360, "tip text ends outside the viewport");
+    assert.equal(tip.hidden, false);
+  }
+});

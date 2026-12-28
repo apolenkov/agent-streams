@@ -10,6 +10,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -48,7 +49,7 @@ function publish(): string {
   return pathToFileURL(source).href;
 }
 
-function install(): void {
+function install(folder: string, origin: string): void {
   const [, commands = ""] = /## Install\n\n```sh\n([^`]*)```/u.exec(read("README.md")) ?? [];
   const clones = commands.split("\n").filter((line) => line.includes("git clone"));
   assert.deepEqual(
@@ -56,13 +57,13 @@ function install(): void {
     [`git clone --depth 1 ${ADDRESS}`],
     "README.md clones only this address",
   );
-  const folder = join(WORK, "folder");
-  mkdirSync(HOME);
   mkdirSync(folder);
-  run(commands.replaceAll(ADDRESS, publish()), folder);
+  run(commands.replaceAll(ADDRESS, origin), folder);
 }
 
-install();
+mkdirSync(HOME);
+const origin = publish();
+install(join(WORK, "folder"), origin);
 
 const readInstalled = (file: string): string => readFileSync(join(SKILL, file), "utf8");
 const installed = readdirSync(SKILL, { encoding: "utf8", recursive: true })
@@ -117,4 +118,21 @@ test("every file that SKILL.md leads to is in place", () => {
   for (const file of ["rules.md", "roles.md", "templates/brief.md", "templates/stream.md"]) {
     assert.ok(seen.has(file), `SKILL.md does not lead to ${file}`);
   }
+});
+
+test("updating the installed skill preserves neighbouring skills and local files", () => {
+  const sibling = join(HOME, ".claude", "skills", "other");
+  mkdirSync(sibling);
+  const otherSkill = join(sibling, "SKILL.md");
+  const localNote = join(SKILL, "local-note.md");
+  writeFileSync(otherSkill, "another skill\n");
+  writeFileSync(localNote, "owner notes\n");
+  const current = readInstalled("SKILL.md");
+  writeFileSync(join(SKILL, "SKILL.md"), "older installed version\n");
+
+  install(join(WORK, "update"), origin);
+
+  assert.equal(readInstalled("SKILL.md"), current);
+  assert.equal(readFileSync(otherSkill, "utf8"), "another skill\n");
+  assert.equal(readFileSync(localNote, "utf8"), "owner notes\n");
 });
