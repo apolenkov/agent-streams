@@ -1,11 +1,12 @@
-# Version updates: once a month by cron, merged into one pull request per run,
+# Version updates: on the 1st and 15th of each month at 09:00 UTC, merged into one pull request per run,
 # so bot pull requests stay few. The commit prefix keeps titles in Conventional Commits form.
 version: 2
 multi-ecosystem-groups:
   all-updates:
     schedule:
       interval: cron
-      cronjob: "0 9 1 * *"
+      cronjob: "0 9 1,15 * *"
+      timezone: UTC
     commit-message:
       prefix: "build(deps)"
     open-pull-requests-limit: 1
@@ -14,7 +15,8 @@ updates:
     directories: ["/"]
     schedule:
       interval: cron
-      cronjob: "0 9 1 * *"
+      cronjob: "0 9 1,15 * *"
+      timezone: UTC
     cooldown:
       default-days: 7
     patterns: ["*"]
@@ -34,7 +36,8 @@ updates:
     directories: ["/"]
     schedule:
       interval: cron
-      cronjob: "0 9 1 * *"
+      cronjob: "0 9 1,15 * *"
+      timezone: UTC
     cooldown:
       default-days: 7
     patterns: ["*"]
