@@ -96,39 +96,29 @@ interface BlockGeometry {
 interface SchemeGeometry {
   readonly view: Rect;
   readonly blocks: readonly BlockGeometry[];
+  readonly texts: readonly { id: string; text: string; rect: Rect }[];
 }
 
-/** The viewBox area in CSS pixels, mapped into the root SVG viewport (default xMidYMid meet). */
-async function viewBoxRect(page: Page): Promise<Rect> {
+/** Geometry in viewport CSS pixels. */
+async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
   return page.evaluate(() => {
     const svg = document.querySelector<SVGSVGElement>("#scheme");
     if (svg === null) throw new Error("#scheme is missing");
+    const plain = ({ left, top, right, bottom }: DOMRect): Rect => ({ left, top, right, bottom });
     const box = svg.viewBox.baseVal;
     const area = svg.getBoundingClientRect();
     const scale = Math.min(area.width / box.width, area.height / box.height);
     const width = box.width * scale;
     const height = box.height * scale;
-    return {
-      left: area.left + (area.width - width) / 2,
-      top: area.top + (area.height - height) / 2,
-      right: area.left + (area.width + width) / 2,
-      bottom: area.top + (area.height + height) / 2,
-    };
-  });
-}
-
-/** Visible blocks with a rect.box and all their visible texts, in CSS pixels. */
-async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
-  const view = await viewBoxRect(page);
-  const blocks = await page.evaluate(() => {
-    const svg = document.querySelector<SVGSVGElement>("#scheme");
-    if (svg === null) throw new Error("#scheme is missing");
-    const plain = (rect: DOMRect): Rect => ({
-      left: rect.left,
-      top: rect.top,
-      right: rect.right,
-      bottom: rect.bottom,
-    });
+    // Default xMidYMid meet.
+    const view = plain(
+      new DOMRect(
+        area.left + (area.width - width) / 2,
+        area.top + (area.height - height) / 2,
+        width,
+        height,
+      ),
+    );
     const opaque = (element: Element | null): boolean =>
       element === null ||
       (Number(getComputedStyle(element).opacity) > 0 && opaque(element.parentElement));
@@ -141,6 +131,7 @@ async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
       return marks.find((mark) => text.classList.contains(`${mark}-text`)) ?? "";
     };
     const owner = "g:has(> rect.box)";
+    const visibleTexts = [...svg.querySelectorAll<SVGTextElement>("text")].filter(visible);
     const circleOf = (text: SVGTextElement, mark: string): SVGCircleElement | null => {
       if (mark === "") return null;
       const parent = text.parentElement;
@@ -148,17 +139,17 @@ async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
         ...(group?.querySelectorAll<SVGCircleElement>(`:scope > circle.${mark}`) ?? []),
       ];
       const local = circles(parent);
-      // Never borrow a circle from another nested group or another block.
+      // A marker uses only its own group.
       const candidates = (local.length > 0 ? local : circles(parent?.closest("g") ?? null)).filter(
         visible,
       );
       return candidates.length === 1 ? (candidates[0] ?? null) : null;
     };
-    return [...svg.querySelectorAll<SVGGElement>(owner)].flatMap((block) => {
+    const blocks = [...svg.querySelectorAll<SVGGElement>(owner)].flatMap((block) => {
       const box = block.querySelector<SVGRectElement>(":scope > rect.box");
       if (box === null || !visible(box)) return [];
-      const texts = [...block.querySelectorAll<SVGTextElement>("text")]
-        .filter((text) => text.closest(owner) === block && visible(text))
+      const texts = visibleTexts
+        .filter((text) => text.closest(owner) === block)
         .map((text) => {
           const mark = markOf(text);
           const circle = circleOf(text, mark);
@@ -171,8 +162,13 @@ async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
         });
       return [{ id: block.id, box: plain(box.getBoundingClientRect()), texts }];
     });
+    const texts = visibleTexts.map((text) => ({
+      id: text.id || (text.closest('g[id]:not([id=""])')?.id ?? text.textContent),
+      text: text.textContent,
+      rect: plain(text.getBoundingClientRect()),
+    }));
+    return { view, blocks, texts };
   });
-  return { view, blocks };
 }
 
 /** Sides of inner that cross outer by more than the tolerance. */
@@ -188,36 +184,39 @@ function overshoots(inner: Rect, outer: Rect, tolerance: number): string[] {
     .map(([side, distance]) => `${side} by ${distance.toFixed(1)}px`);
 }
 
-function markProblems(block: BlockGeometry, text: PositionedText, width: number): string[] {
-  if (text.circle === null) {
-    return [
-      `#${block.id} at ${width}px: mark "${text.text}" has no visible paired circle.${text.mark}`,
-    ];
-  }
-  const edges = overshoots(text.rect, text.circle, EDGE_TOLERANCE);
-  if (edges.length === 0) return [];
-  return [
-    `#${block.id} at ${width}px: mark "${text.text}" leaves its circle.${text.mark} on ${edges.join(", ")}`,
-  ];
+function edgeProblems(inner: Rect, outer: Rect, message: string): string[] {
+  const edges = overshoots(inner, outer, EDGE_TOLERANCE);
+  return edges.length === 0 ? [] : [`${message} on ${edges.join(", ")}`];
 }
 
 function textProblems(block: BlockGeometry, text: PositionedText, width: number): string[] {
-  if (text.mark !== "") return markProblems(block, text, width);
-  const edges = overshoots(text.rect, block.box, EDGE_TOLERANCE);
-  if (edges.length === 0) return [];
-  return [`#${block.id} at ${width}px: text "${text.text}" leaves its box on ${edges.join(", ")}`];
+  const where = `#${block.id} at ${width}px:`;
+  if (text.mark === "")
+    return edgeProblems(text.rect, block.box, `${where} text "${text.text}" leaves its box`);
+  const label = `${where} mark "${text.text}"`;
+  if (text.circle === null) return [`${label} has no visible paired circle.${text.mark}`];
+  return edgeProblems(text.rect, text.circle, `${label} leaves its circle.${text.mark}`);
 }
 
 function layoutProblems(geometry: SchemeGeometry, width: number): string[] {
-  const boxes = geometry.blocks.flatMap((block) => {
-    const edges = overshoots(block.box, geometry.view, EDGE_TOLERANCE);
-    if (edges.length === 0) return [];
-    return [`#${block.id} at ${width}px: box leaves the SVG viewBox on ${edges.join(", ")}`];
-  });
+  const boxes = geometry.blocks.flatMap((block) =>
+    edgeProblems(
+      block.box,
+      geometry.view,
+      `#${block.id} at ${width}px: box leaves the SVG viewBox`,
+    ),
+  );
   const texts = geometry.blocks.flatMap((block) =>
     block.texts.flatMap((text) => textProblems(block, text, width)),
   );
-  return [...boxes, ...texts];
+  const drawing = geometry.texts.flatMap((text) =>
+    edgeProblems(
+      text.rect,
+      geometry.view,
+      `#${text.id} at ${width}px: text "${text.text}" leaves the SVG viewBox`,
+    ),
+  );
+  return [...boxes, ...texts, ...drawing];
 }
 
 async function problemsAt(page: Page, width: number): Promise<string[]> {
@@ -282,15 +281,15 @@ async function waitForTipEnd(page: Page): Promise<void> {
   });
 }
 
-/** Reproduce the right-edge probe in a nested group without leaving the drawing area. */
-async function proveRightNestedText(page: Page, width: number): Promise<void> {
+/** Nested right-edge probe within the viewBox. */
+async function proveRightText(page: Page, width: number): Promise<void> {
   const context = `#you at ${width}px`;
   const right = await page.locator("#you").evaluate((block) => {
     const box = block.querySelector<SVGRectElement>(":scope > rect.box");
     if (box === null) throw new Error("#you has no box");
-    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    group.setAttribute("id", "temporary-right-probe");
+    const group = document.createElementNS(block.namespaceURI, "g");
+    const text = document.createElementNS(block.namespaceURI, "text");
+    group.id = "right-probe";
     text.setAttribute("x", String(box.x.baseVal.value + 10));
     text.setAttribute("y", "360");
     text.textContent = "LabelProbe";
@@ -298,7 +297,7 @@ async function proveRightNestedText(page: Page, width: number): Promise<void> {
     block.append(group);
     return box.x.baseVal.value + box.width.baseVal.value + 5;
   });
-  const group = page.locator("#temporary-right-probe");
+  const group = page.locator("#right-probe");
   try {
     await assertClean(page, width, `${context}: probe must fit before movement`);
     await move(group.locator("text"), "x", right);
@@ -347,12 +346,23 @@ for (const width of WIDTHS) {
     );
     assert.deepEqual(overflow, [], "schedule labels must fit their blocks");
     await assertClean(page, width, `labels and boxes must fit at ${width}px`);
-    await proveRightNestedText(page, width);
+    await proveRightText(page, width);
+    await proveText(page, page.locator("#scheme"), {
+      text: "Standalone label",
+      x: "50",
+      y: "30",
+      owner: "probe-label",
+      axis: "x",
+      shift: "4000",
+      width,
+      extra: ["viewBox", "right by"],
+    });
     await page.screenshot({ path: join(PICTURES, `live-${width}.png`), fullPage: true });
     for (let step = 1; step <= count; step += 1) {
       assert.equal(await page.locator("#num").innerText(), `${step} of ${count}`);
       assert.equal(await sideways(page), 0, `step ${step} is wider than the window`);
       assert.deepEqual(await wrongColors(page), [], `step ${step}`);
+      await assertClean(page, width, `step ${step}`);
       if (await page.locator("#cloud.on").count()) {
         await page.screenshot({ path: join(PICTURES, `cloud-${width}.png`), fullPage: true });
       }
@@ -426,7 +436,7 @@ test("Enter and Space reopen a dismissed tip, allow keyboard scrolling, and Esca
   }
 });
 
-interface OrdinaryProbe {
+interface Probe {
   readonly text: string;
   readonly x: string;
   readonly y: string;
@@ -434,31 +444,38 @@ interface OrdinaryProbe {
   readonly axis: "x" | "y";
   readonly shift: string;
   readonly beforeMessage?: string;
+  readonly width?: number;
+  readonly extra?: readonly string[];
 }
 
-/** The same insert, shift and cleanup works for direct and nested ordinary text. */
-async function proveOrdinaryText(page: Page, parent: Locator, probe: OrdinaryProbe): Promise<void> {
+/** Insert, shift and remove a probe. */
+async function proveText(page: Page, parent: Locator, probe: Probe): Promise<void> {
+  const width = probe.width ?? 360;
   const fresh = await parent.evaluate((group, input) => {
-    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("id", "temporary-ordinary-label");
+    const text = document.createElementNS(group.namespaceURI, "text");
+    text.id = "probe-label";
     text.setAttribute("x", input.x);
     text.setAttribute("y", input.y);
     text.textContent = input.text;
     group.append(text);
     return text.textContent;
   }, probe);
-  const text = page.locator("#temporary-ordinary-label");
+  const text = page.locator("#probe-label");
   try {
     assert.equal(fresh, probe.text);
-    await assertClean(page, 360, probe.beforeMessage);
+    await assertClean(page, width, probe.beforeMessage);
     await move(text, probe.axis, probe.shift);
-    await expectProblem(page, 360, [`#${probe.owner} at 360px`, probe.text]);
+    await expectProblem(page, width, [
+      `#${probe.owner} at ${width}px`,
+      probe.text,
+      ...(probe.extra ?? ["leaves its box"]),
+    ]);
   } finally {
     await text.evaluate((element) => {
       element.remove();
     });
+    await assertClean(page, width);
   }
-  await assertClean(page, 360);
 }
 
 test("the checks above notice a wide page, wrong colors, displaced labels, an outside box and an error", async () => {
@@ -471,14 +488,14 @@ test("the checks above notice a wide page, wrong colors, displaced labels, an ou
     const boxX = await box.getAttribute("x");
     assert.ok(labelX !== null && boxX !== null);
     await move(label, "x", "4000");
-    await expectProblem(page, 360, ["#you at 360px", "text"]);
+    await expectProblem(page, 360, ["#you at 360px", "text", "leaves its box"]);
     await move(label, "x", labelX);
     await assertClean(page, 360);
     await move(box, "x", "-200");
-    await expectProblem(page, 360, ["#you at 360px", "viewBox"]);
+    await expectProblem(page, 360, ["#you at 360px", "box leaves the SVG viewBox"]);
     await move(box, "x", boxX);
     await assertClean(page, 360);
-    await proveOrdinaryText(page, page.locator("#you"), {
+    await proveText(page, page.locator("#you"), {
       text: "New ordinary label",
       x: "50",
       y: "360",
@@ -486,7 +503,7 @@ test("the checks above notice a wide page, wrong colors, displaced labels, an ou
       axis: "x",
       shift: "4000",
     });
-    await proveOrdinaryText(page, page.locator("#themes > g").first(), {
+    await proveText(page, page.locator("#themes > g").first(), {
       text: "Nested label",
       x: "10",
       y: "22",
