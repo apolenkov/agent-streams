@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { type Browser, chromium, type Page } from "playwright-core";
+import { type Browser, chromium, type Locator, type Page } from "playwright-core";
 
 import { ROOT } from "../files.ts";
 import { SCHEME } from "./page.ts";
@@ -129,27 +129,44 @@ async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
       right: rect.right,
       bottom: rect.bottom,
     });
+    const opaque = (element: Element | null): boolean =>
+      element === null ||
+      (Number(getComputedStyle(element).opacity) > 0 && opaque(element.parentElement));
     const visible = (element: Element): boolean =>
-      getComputedStyle(element).visibility !== "hidden" && element.getClientRects().length > 0;
+      getComputedStyle(element).visibility === "visible" &&
+      element.getClientRects().length > 0 &&
+      opaque(element);
     const markOf = (text: SVGTextElement): string => {
       const marks = ["check", "eye"];
       return marks.find((mark) => text.classList.contains(`${mark}-text`)) ?? "";
     };
-    return [...svg.querySelectorAll<SVGGElement>("g")].flatMap((block) => {
+    const owner = "g:has(> rect.box)";
+    const circleOf = (text: SVGTextElement, mark: string): SVGCircleElement | null => {
+      if (mark === "") return null;
+      const parent = text.parentElement;
+      const circles = (group: Element | null): SVGCircleElement[] => [
+        ...(group?.querySelectorAll<SVGCircleElement>(`:scope > circle.${mark}`) ?? []),
+      ];
+      const local = circles(parent);
+      // Never borrow a circle from another nested group or another block.
+      const candidates = (local.length > 0 ? local : circles(parent?.closest("g") ?? null)).filter(
+        visible,
+      );
+      return candidates.length === 1 ? (candidates[0] ?? null) : null;
+    };
+    return [...svg.querySelectorAll<SVGGElement>(owner)].flatMap((block) => {
       const box = block.querySelector<SVGRectElement>(":scope > rect.box");
       if (box === null || !visible(box)) return [];
-      const texts = [...block.querySelectorAll<SVGTextElement>(":scope > text")]
-        .filter(visible)
+      const texts = [...block.querySelectorAll<SVGTextElement>("text")]
+        .filter((text) => text.closest(owner) === block && visible(text))
         .map((text) => {
           const mark = markOf(text);
-          const circle =
-            mark === "" ? null : block.querySelector<SVGCircleElement>(`:scope > circle.${mark}`);
+          const circle = circleOf(text, mark);
           return {
             text: text.textContent,
             mark,
             rect: plain(text.getBoundingClientRect()),
-            circle:
-              circle !== null && visible(circle) ? plain(circle.getBoundingClientRect()) : null,
+            circle: circle === null ? null : plain(circle.getBoundingClientRect()),
           };
         });
       return [{ id: block.id, box: plain(box.getBoundingClientRect()), texts }];
@@ -203,8 +220,33 @@ function layoutProblems(geometry: SchemeGeometry, width: number): string[] {
   return [...boxes, ...texts];
 }
 
-async function layoutProblemsAt(page: Page, width: number): Promise<string[]> {
+async function problemsAt(page: Page, width: number): Promise<string[]> {
   return layoutProblems(await schemeGeometry(page), width);
+}
+
+async function assertClean(page: Page, width: number, message?: string): Promise<void> {
+  assert.deepEqual(await problemsAt(page, width), [], message);
+}
+
+async function move(element: Locator, axis: "x" | "y", value: string | number): Promise<void> {
+  await element.evaluate(
+    (node, position) => {
+      node.setAttribute(position.axis, String(position.value));
+    },
+    { axis, value },
+  );
+}
+
+async function expectProblem(
+  page: Page,
+  width: number,
+  fragments: readonly string[],
+): Promise<void> {
+  const errors = await problemsAt(page, width);
+  assert.ok(
+    errors.some((message) => fragments.every((part) => message.includes(part))),
+    errors.join("\n"),
+  );
 }
 
 /** Drawn elements whose color is not the one their variable names. */
@@ -240,6 +282,52 @@ async function waitForTipEnd(page: Page): Promise<void> {
   });
 }
 
+/** Reproduce the right-edge probe in a nested group without leaving the drawing area. */
+async function proveRightNestedText(page: Page, width: number): Promise<void> {
+  const context = `#you at ${width}px`;
+  const right = await page.locator("#you").evaluate((block) => {
+    const box = block.querySelector<SVGRectElement>(":scope > rect.box");
+    if (box === null) throw new Error("#you has no box");
+    const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    group.setAttribute("id", "temporary-right-probe");
+    text.setAttribute("x", String(box.x.baseVal.value + 10));
+    text.setAttribute("y", "360");
+    text.textContent = "LabelProbe";
+    group.append(text);
+    block.append(group);
+    return box.x.baseVal.value + box.width.baseVal.value + 5;
+  });
+  const group = page.locator("#temporary-right-probe");
+  try {
+    await assertClean(page, width, `${context}: probe must fit before movement`);
+    await move(group.locator("text"), "x", right);
+    const geometry = await schemeGeometry(page);
+    const matches = geometry.blocks.flatMap((block) =>
+      block.texts.filter((text) => text.text === "LabelProbe").map((text) => ({ block, text })),
+    );
+    assert.equal(matches.length, 1, `${context}: the nested probe must be counted exactly once`);
+    const [match] = matches;
+    assert.ok(match?.block.id === "you", `${context}: probe has the wrong owner`);
+    const edges = overshoots(match.text.rect, match.block.box, EDGE_TOLERANCE);
+    assert.equal(edges.length, 1, `${context}: ${edges.join(", ")}`);
+    assert.match(edges[0] ?? "", /^right by /u, `${context}: expected right-edge overflow`);
+    assert.deepEqual(
+      overshoots(match.text.rect, geometry.view, EDGE_TOLERANCE),
+      [],
+      `${context}: probe should stay inside the viewBox`,
+    );
+    assert.deepEqual(layoutProblems(geometry, width), [
+      `${context}: text "LabelProbe" leaves its box on ${edges.join(", ")}`,
+    ]);
+  } finally {
+    await group.evaluate((element) => {
+      element.remove();
+    });
+  }
+  await assertClean(page, width, `${context}: diagram must be clean after probe removal`);
+}
+
 for (const width of WIDTHS) {
   test(`at ${width} px every block and step fits the window, in its colors and with a clean console`, async () => {
     const { page, problems } = await openPage(width, "reduce");
@@ -258,11 +346,8 @@ for (const width of WIDTHS) {
       }),
     );
     assert.deepEqual(overflow, [], "schedule labels must fit their blocks");
-    assert.deepEqual(
-      await layoutProblemsAt(page, width),
-      [],
-      `labels and boxes must fit at ${width}px`,
-    );
+    await assertClean(page, width, `labels and boxes must fit at ${width}px`);
+    await proveRightNestedText(page, width);
     await page.screenshot({ path: join(PICTURES, `live-${width}.png`), fullPage: true });
     for (let step = 1; step <= count; step += 1) {
       assert.equal(await page.locator("#num").innerText(), `${step} of ${count}`);
@@ -341,61 +426,75 @@ test("Enter and Space reopen a dismissed tip, allow keyboard scrolling, and Esca
   }
 });
 
+interface OrdinaryProbe {
+  readonly text: string;
+  readonly x: string;
+  readonly y: string;
+  readonly owner: string;
+  readonly axis: "x" | "y";
+  readonly shift: string;
+  readonly beforeMessage?: string;
+}
+
+/** The same insert, shift and cleanup works for direct and nested ordinary text. */
+async function proveOrdinaryText(page: Page, parent: Locator, probe: OrdinaryProbe): Promise<void> {
+  const fresh = await parent.evaluate((group, input) => {
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("id", "temporary-ordinary-label");
+    text.setAttribute("x", input.x);
+    text.setAttribute("y", input.y);
+    text.textContent = input.text;
+    group.append(text);
+    return text.textContent;
+  }, probe);
+  const text = page.locator("#temporary-ordinary-label");
+  try {
+    assert.equal(fresh, probe.text);
+    await assertClean(page, 360, probe.beforeMessage);
+    await move(text, probe.axis, probe.shift);
+    await expectProblem(page, 360, [`#${probe.owner} at 360px`, probe.text]);
+  } finally {
+    await text.evaluate((element) => {
+      element.remove();
+    });
+  }
+  await assertClean(page, 360);
+}
+
 test("the checks above notice a wide page, wrong colors, displaced labels, an outside box and an error", async () => {
   const { page, problems } = await openPage(360, "reduce");
   try {
-    assert.deepEqual(await layoutProblemsAt(page, 360), []);
+    await assertClean(page, 360);
     const label = page.locator("#you text.t");
     const box = page.locator("#you rect.box");
     const labelX = await label.getAttribute("x");
     const boxX = await box.getAttribute("x");
     assert.ok(labelX !== null && boxX !== null);
-    await label.evaluate((element, x) => {
-      element.setAttribute("x", x);
-    }, "4000");
-    const displaced = await layoutProblemsAt(page, 360);
-    assert.ok(
-      displaced.some((message) => message.includes("#you at 360px") && message.includes("text")),
-    );
-    await label.evaluate((element, x) => {
-      element.setAttribute("x", x);
-    }, labelX);
-    assert.deepEqual(await layoutProblemsAt(page, 360), []);
-    await box.evaluate((element, x) => {
-      element.setAttribute("x", x);
-    }, "-200");
-    const outside = await layoutProblemsAt(page, 360);
-    assert.ok(
-      outside.some((message) => message.includes("#you at 360px") && message.includes("viewBox")),
-    );
-    await box.evaluate((element, x) => {
-      element.setAttribute("x", x);
-    }, boxX);
-    assert.deepEqual(await layoutProblemsAt(page, 360), []);
-    const fresh = await page.evaluate(() => {
-      const block = document.querySelector("#you");
-      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      text.setAttribute("x", "50");
-      text.setAttribute("y", "360");
-      text.textContent = "New ordinary label";
-      block?.append(text);
-      return text.textContent;
+    await move(label, "x", "4000");
+    await expectProblem(page, 360, ["#you at 360px", "text"]);
+    await move(label, "x", labelX);
+    await assertClean(page, 360);
+    await move(box, "x", "-200");
+    await expectProblem(page, 360, ["#you at 360px", "viewBox"]);
+    await move(box, "x", boxX);
+    await assertClean(page, 360);
+    await proveOrdinaryText(page, page.locator("#you"), {
+      text: "New ordinary label",
+      x: "50",
+      y: "360",
+      owner: "you",
+      axis: "x",
+      shift: "4000",
     });
-    assert.equal(fresh, "New ordinary label");
-    assert.deepEqual(await layoutProblemsAt(page, 360), []);
-    await page.locator("#you > text:not([class])").evaluate((element, x) => {
-      element.setAttribute("x", x);
-    }, "4000");
-    const shifted = await layoutProblemsAt(page, 360);
-    assert.ok(
-      shifted.some(
-        (message) => message.includes("#you at 360px") && message.includes("New ordinary label"),
-      ),
-    );
-    await page.evaluate(() => {
-      document.querySelector("#you > text:not([class])")?.remove();
+    await proveOrdinaryText(page, page.locator("#themes > g").first(), {
+      text: "Nested label",
+      x: "10",
+      y: "22",
+      owner: "themes",
+      axis: "y",
+      shift: "-2000",
+      beforeMessage: "nested text fits before movement",
     });
-    assert.deepEqual(await layoutProblemsAt(page, 360), []);
     await page.evaluate(() => {
       document.body.appendChild(document.createElement("div")).style.cssText =
         "width: 2000px; height: 1px";
