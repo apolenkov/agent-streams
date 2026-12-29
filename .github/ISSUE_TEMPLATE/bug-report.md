@@ -11,6 +11,14 @@ Describe what you expected and what actually happened.
 
 ## Steps to reproduce
 
-Use fictional data and a minimal example. For skill issues, include the installed skill version and Claude Code version; for diagram issues, include the browser version and viewport width.
+Use fictional data and a minimal example.
 
-Do not include private project details, conversation transcripts or credentials.
+1.
+2.
+3.
+
+## Environment
+
+Include the relevant operating system, Node.js, and terminal app or multiplexer versions (if relevant). For skill issues, include the installed skill version and Claude Code version; for diagram issues, include the browser version and viewport width.
+
+Do not include personal data, private project details, conversation transcripts or credentials.
