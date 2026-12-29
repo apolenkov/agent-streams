@@ -70,6 +70,100 @@ async function sideways(page: Page): Promise<number> {
   return taken - (page.viewportSize()?.width ?? 0);
 }
 
+/** CSS pixels allowed at an edge for subpixel rounding. */
+const EDGE_TOLERANCE = 1;
+
+interface Rect {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
+interface PositionedLabel {
+  readonly text: string;
+  readonly rect: Rect;
+}
+
+interface BlockGeometry {
+  readonly id: string;
+  readonly box: Rect;
+  readonly labels: readonly PositionedLabel[];
+}
+
+interface SchemeGeometry {
+  readonly view: Rect;
+  readonly blocks: readonly BlockGeometry[];
+}
+
+/** Visible blocks with a rect.box and their title and line labels, all in CSS pixels. */
+async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
+  return page.evaluate(() => {
+    const svg = document.querySelector<SVGSVGElement>("#scheme");
+    if (svg === null) throw new Error("#scheme is missing");
+    const plain = (rect: DOMRect): Rect => ({
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+    });
+    const visible = (element: Element): boolean => {
+      const style = getComputedStyle(element);
+      return (
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        Number(style.opacity) > 0 &&
+        element.getClientRects().length > 0
+      );
+    };
+    const blocks = [...svg.querySelectorAll<SVGGElement>("g")].flatMap((block) => {
+      const box = block.querySelector<SVGRectElement>(":scope > rect.box");
+      if (box === null || !visible(box)) return [];
+      const texts = block.querySelectorAll<SVGTextElement>(":scope > text.t, :scope > text.s");
+      const labels = [...texts]
+        .filter(visible)
+        .map((label) => ({ text: label.textContent, rect: plain(label.getBoundingClientRect()) }));
+      return [{ id: block.id, box: plain(box.getBoundingClientRect()), labels }];
+    });
+    return { view: plain(svg.getBoundingClientRect()), blocks };
+  });
+}
+
+/** Sides of inner that cross outer by more than the tolerance. */
+function overshoots(inner: Rect, outer: Rect, tolerance: number): string[] {
+  const distances = [
+    ["left", outer.left - inner.left],
+    ["top", outer.top - inner.top],
+    ["right", inner.right - outer.right],
+    ["bottom", inner.bottom - outer.bottom],
+  ] as const;
+  return distances
+    .filter(([, distance]) => distance > tolerance)
+    .map(([side, distance]) => `${side} by ${distance.toFixed(1)}px`);
+}
+
+function layoutProblems(geometry: SchemeGeometry, width: number): string[] {
+  const boxes = geometry.blocks.flatMap((block) => {
+    const edges = overshoots(block.box, geometry.view, EDGE_TOLERANCE);
+    if (edges.length === 0) return [];
+    return [`#${block.id} at ${width}px: box leaves the SVG viewBox on ${edges.join(", ")}`];
+  });
+  const labels = geometry.blocks.flatMap((block) =>
+    block.labels.flatMap((label) => {
+      const edges = overshoots(label.rect, block.box, EDGE_TOLERANCE);
+      if (edges.length === 0) return [];
+      return [
+        `#${block.id} at ${width}px: label "${label.text}" leaves its box on ${edges.join(", ")}`,
+      ];
+    }),
+  );
+  return [...boxes, ...labels];
+}
+
+async function layoutProblemsAt(page: Page, width: number): Promise<string[]> {
+  return layoutProblems(await schemeGeometry(page), width);
+}
+
 /** Drawn elements whose color is not the one their variable names. */
 const wrongColors = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
@@ -104,7 +198,7 @@ async function waitForTipEnd(page: Page): Promise<void> {
 }
 
 for (const width of WIDTHS) {
-  test(`at ${width} px every step fits the window, in its colors and with a clean console`, async () => {
+  test(`at ${width} px every block and step fits the window, in its colors and with a clean console`, async () => {
     const { page, problems } = await openPage(width, "reduce");
     const count = Number((await page.locator("#num").innerText()).split(" of ")[1]);
     assert.ok(count > 1, "the page shows no steps");
@@ -121,6 +215,11 @@ for (const width of WIDTHS) {
       }),
     );
     assert.deepEqual(overflow, [], "schedule labels must fit their blocks");
+    assert.deepEqual(
+      await layoutProblemsAt(page, width),
+      [],
+      `labels and boxes must fit at ${width}px`,
+    );
     await page.screenshot({ path: join(PICTURES, `live-${width}.png`), fullPage: true });
     for (let step = 1; step <= count; step += 1) {
       assert.equal(await page.locator("#num").innerText(), `${step} of ${count}`);
@@ -199,16 +298,47 @@ test("Enter and Space reopen a dismissed tip, allow keyboard scrolling, and Esca
   }
 });
 
-test("the checks above notice a wide page, a wrong color and an error", async () => {
+test("the checks above notice a wide page, wrong colors, displaced labels, an outside box and an error", async () => {
   const { page, problems } = await openPage(360, "reduce");
-  await page.evaluate(() => {
-    document.body.appendChild(document.createElement("div")).style.cssText =
-      "width: 2000px; height: 1px";
-    document.querySelector("#scheme [fill]")?.setAttribute("fill", "var(--no-such-color)");
-    console.error("spoiled on purpose");
-  });
-  assert.ok((await sideways(page)) > 0);
-  assert.equal((await wrongColors(page)).length, 1);
-  assert.deepEqual(problems, ["spoiled on purpose"]);
-  await page.close();
+  try {
+    assert.deepEqual(await layoutProblemsAt(page, 360), []);
+    const label = page.locator("#you text.t");
+    const box = page.locator("#you rect.box");
+    const labelX = await label.getAttribute("x");
+    const boxX = await box.getAttribute("x");
+    assert.ok(labelX !== null && boxX !== null);
+    await label.evaluate((element, x) => {
+      element.setAttribute("x", x);
+    }, "4000");
+    const displaced = await layoutProblemsAt(page, 360);
+    assert.ok(
+      displaced.some((message) => message.includes("#you at 360px") && message.includes("label")),
+    );
+    await label.evaluate((element, x) => {
+      element.setAttribute("x", x);
+    }, labelX);
+    assert.deepEqual(await layoutProblemsAt(page, 360), []);
+    await box.evaluate((element, x) => {
+      element.setAttribute("x", x);
+    }, "-200");
+    const outside = await layoutProblemsAt(page, 360);
+    assert.ok(
+      outside.some((message) => message.includes("#you at 360px") && message.includes("viewBox")),
+    );
+    await box.evaluate((element, x) => {
+      element.setAttribute("x", x);
+    }, boxX);
+    assert.deepEqual(await layoutProblemsAt(page, 360), []);
+    await page.evaluate(() => {
+      document.body.appendChild(document.createElement("div")).style.cssText =
+        "width: 2000px; height: 1px";
+      document.querySelector("#scheme [fill]")?.setAttribute("fill", "var(--no-such-color)");
+      console.error("spoiled on purpose");
+    });
+    assert.ok((await sideways(page)) > 0);
+    assert.equal((await wrongColors(page)).length, 1);
+    assert.deepEqual(problems, ["spoiled on purpose"]);
+  } finally {
+    await page.close();
+  }
 });
