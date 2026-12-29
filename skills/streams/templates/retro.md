@@ -1,6 +1,6 @@
 # Retro
 
-Set one review interval, one evidence snapshot and the weights before anyone scores. Use the same time zone throughout. For a full or shift review, the coordinator and two independent reviewers from different model families work separately. For an hourly check, use one independent reviewer within the available budget.
+Set one review interval, one evidence snapshot and the weights before anyone scores. Use the same time zone throughout. For every scheduled retrospective, including hourly and shift reviews, use three distinct model families. Assign one to the coordinator and one to each independent reviewer. All three work separately.
 
 Give everyone the same primary evidence without prior ratings, rankings or conclusions. Keep drafts private until every assigned reviewer submits. Only external reviewers rate the coordinator. Record disagreement with evidence. If a verdict is missing, label the review incomplete and withhold provisional scores.
 
@@ -36,4 +36,4 @@ Compare the previous correction with its baseline and target. Keep it if it help
 
 Choose one correction. Name its owner, current value, target, due time, the behavior to stop and the next task that will prove the change. Update the instructions and notify affected teams.
 
-Report the outcome, remaining work, next checkpoint and decisions that require the owner on one screen. Link the evidence. Publish only approved, sanitized results. Keep private evidence, internal identifiers and operational paths out of public copies.
+On one screen, show what improved, what was rolled back, what to try next, remaining work, the next checkpoint and decisions that require the owner. Link the evidence. Publish only approved, sanitized results. Keep private evidence, internal identifiers and operational paths out of public copies.
