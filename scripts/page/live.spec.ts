@@ -80,15 +80,17 @@ interface Rect {
   readonly bottom: number;
 }
 
-interface PositionedLabel {
+interface PositionedText {
   readonly text: string;
+  readonly mark: string;
   readonly rect: Rect;
+  readonly circle: Rect | null;
 }
 
 interface BlockGeometry {
   readonly id: string;
   readonly box: Rect;
-  readonly labels: readonly PositionedLabel[];
+  readonly texts: readonly PositionedText[];
 }
 
 interface SchemeGeometry {
@@ -96,9 +98,29 @@ interface SchemeGeometry {
   readonly blocks: readonly BlockGeometry[];
 }
 
-/** Visible blocks with a rect.box and their title and line labels, all in CSS pixels. */
-async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
+/** The viewBox area in CSS pixels, mapped into the root SVG viewport (default xMidYMid meet). */
+async function viewBoxRect(page: Page): Promise<Rect> {
   return page.evaluate(() => {
+    const svg = document.querySelector<SVGSVGElement>("#scheme");
+    if (svg === null) throw new Error("#scheme is missing");
+    const box = svg.viewBox.baseVal;
+    const area = svg.getBoundingClientRect();
+    const scale = Math.min(area.width / box.width, area.height / box.height);
+    const width = box.width * scale;
+    const height = box.height * scale;
+    return {
+      left: area.left + (area.width - width) / 2,
+      top: area.top + (area.height - height) / 2,
+      right: area.left + (area.width + width) / 2,
+      bottom: area.top + (area.height + height) / 2,
+    };
+  });
+}
+
+/** Visible blocks with a rect.box and all their visible texts, in CSS pixels. */
+async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
+  const view = await viewBoxRect(page);
+  const blocks = await page.evaluate(() => {
     const svg = document.querySelector<SVGSVGElement>("#scheme");
     if (svg === null) throw new Error("#scheme is missing");
     const plain = (rect: DOMRect): Rect => ({
@@ -107,26 +129,33 @@ async function schemeGeometry(page: Page): Promise<SchemeGeometry> {
       right: rect.right,
       bottom: rect.bottom,
     });
-    const visible = (element: Element): boolean => {
-      const style = getComputedStyle(element);
-      return (
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        Number(style.opacity) > 0 &&
-        element.getClientRects().length > 0
-      );
+    const visible = (element: Element): boolean =>
+      getComputedStyle(element).visibility !== "hidden" && element.getClientRects().length > 0;
+    const markOf = (text: SVGTextElement): string => {
+      const marks = ["check", "eye"];
+      return marks.find((mark) => text.classList.contains(`${mark}-text`)) ?? "";
     };
-    const blocks = [...svg.querySelectorAll<SVGGElement>("g")].flatMap((block) => {
+    return [...svg.querySelectorAll<SVGGElement>("g")].flatMap((block) => {
       const box = block.querySelector<SVGRectElement>(":scope > rect.box");
       if (box === null || !visible(box)) return [];
-      const texts = block.querySelectorAll<SVGTextElement>(":scope > text.t, :scope > text.s");
-      const labels = [...texts]
+      const texts = [...block.querySelectorAll<SVGTextElement>(":scope > text")]
         .filter(visible)
-        .map((label) => ({ text: label.textContent, rect: plain(label.getBoundingClientRect()) }));
-      return [{ id: block.id, box: plain(box.getBoundingClientRect()), labels }];
+        .map((text) => {
+          const mark = markOf(text);
+          const circle =
+            mark === "" ? null : block.querySelector<SVGCircleElement>(`:scope > circle.${mark}`);
+          return {
+            text: text.textContent,
+            mark,
+            rect: plain(text.getBoundingClientRect()),
+            circle:
+              circle !== null && visible(circle) ? plain(circle.getBoundingClientRect()) : null,
+          };
+        });
+      return [{ id: block.id, box: plain(box.getBoundingClientRect()), texts }];
     });
-    return { view: plain(svg.getBoundingClientRect()), blocks };
   });
+  return { view, blocks };
 }
 
 /** Sides of inner that cross outer by more than the tolerance. */
@@ -142,22 +171,36 @@ function overshoots(inner: Rect, outer: Rect, tolerance: number): string[] {
     .map(([side, distance]) => `${side} by ${distance.toFixed(1)}px`);
 }
 
+function markProblems(block: BlockGeometry, text: PositionedText, width: number): string[] {
+  if (text.circle === null) {
+    return [
+      `#${block.id} at ${width}px: mark "${text.text}" has no visible paired circle.${text.mark}`,
+    ];
+  }
+  const edges = overshoots(text.rect, text.circle, EDGE_TOLERANCE);
+  if (edges.length === 0) return [];
+  return [
+    `#${block.id} at ${width}px: mark "${text.text}" leaves its circle.${text.mark} on ${edges.join(", ")}`,
+  ];
+}
+
+function textProblems(block: BlockGeometry, text: PositionedText, width: number): string[] {
+  if (text.mark !== "") return markProblems(block, text, width);
+  const edges = overshoots(text.rect, block.box, EDGE_TOLERANCE);
+  if (edges.length === 0) return [];
+  return [`#${block.id} at ${width}px: text "${text.text}" leaves its box on ${edges.join(", ")}`];
+}
+
 function layoutProblems(geometry: SchemeGeometry, width: number): string[] {
   const boxes = geometry.blocks.flatMap((block) => {
     const edges = overshoots(block.box, geometry.view, EDGE_TOLERANCE);
     if (edges.length === 0) return [];
     return [`#${block.id} at ${width}px: box leaves the SVG viewBox on ${edges.join(", ")}`];
   });
-  const labels = geometry.blocks.flatMap((block) =>
-    block.labels.flatMap((label) => {
-      const edges = overshoots(label.rect, block.box, EDGE_TOLERANCE);
-      if (edges.length === 0) return [];
-      return [
-        `#${block.id} at ${width}px: label "${label.text}" leaves its box on ${edges.join(", ")}`,
-      ];
-    }),
+  const texts = geometry.blocks.flatMap((block) =>
+    block.texts.flatMap((text) => textProblems(block, text, width)),
   );
-  return [...boxes, ...labels];
+  return [...boxes, ...texts];
 }
 
 async function layoutProblemsAt(page: Page, width: number): Promise<string[]> {
@@ -312,7 +355,7 @@ test("the checks above notice a wide page, wrong colors, displaced labels, an ou
     }, "4000");
     const displaced = await layoutProblemsAt(page, 360);
     assert.ok(
-      displaced.some((message) => message.includes("#you at 360px") && message.includes("label")),
+      displaced.some((message) => message.includes("#you at 360px") && message.includes("text")),
     );
     await label.evaluate((element, x) => {
       element.setAttribute("x", x);
@@ -328,6 +371,30 @@ test("the checks above notice a wide page, wrong colors, displaced labels, an ou
     await box.evaluate((element, x) => {
       element.setAttribute("x", x);
     }, boxX);
+    assert.deepEqual(await layoutProblemsAt(page, 360), []);
+    const fresh = await page.evaluate(() => {
+      const block = document.querySelector("#you");
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", "50");
+      text.setAttribute("y", "360");
+      text.textContent = "New ordinary label";
+      block?.append(text);
+      return text.textContent;
+    });
+    assert.equal(fresh, "New ordinary label");
+    assert.deepEqual(await layoutProblemsAt(page, 360), []);
+    await page.locator("#you > text:not([class])").evaluate((element, x) => {
+      element.setAttribute("x", x);
+    }, "4000");
+    const shifted = await layoutProblemsAt(page, 360);
+    assert.ok(
+      shifted.some(
+        (message) => message.includes("#you at 360px") && message.includes("New ordinary label"),
+      ),
+    );
+    await page.evaluate(() => {
+      document.querySelector("#you > text:not([class])")?.remove();
+    });
     assert.deepEqual(await layoutProblemsAt(page, 360), []);
     await page.evaluate(() => {
       document.body.appendChild(document.createElement("div")).style.cssText =
