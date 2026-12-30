@@ -44,3 +44,7 @@ Release only when all required checks, including the full run, have passed on th
 Confirm the delivered content matches the reviewed change. Distinguish merged, installed and observed working. Have someone other than the author inspect the proof against the requested outcome. Keep the task open if a required step remains unverified.
 
 Before closing the task, preserve the evidence. Clean up only your own temporary work and only with permission. Check for unmerged changes, new commits and active users first. Prefer reversible cleanup. If ownership is uncertain, leave the resource intact and record the blocker. Close with the verified result and a durable reference.
+
+Treat branch names as untrusted data. Pass them as separate arguments or quoted variables. Never insert them into shell commands or templates. Encode each URL path segment when using an API.
+
+After a squash merge, confirm the merged pull request and its head commit. Never delete the default branch. Use automatic branch deletion at merge or an atomic operation that deletes the branch only if it still points to that exact commit. A separate check followed by an unconditional delete is unsafe. If neither option is available, leave the branch for its owner. Run every required push check.
