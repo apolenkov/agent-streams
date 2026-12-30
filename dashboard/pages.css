@@ -1,0 +1,295 @@
+/* Shared schematic KPI strip (matches index.html#board) */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.kpi-tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 11px 13px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+button.kpi-tile {
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+button.kpi-tile:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+button.kpi-tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--tint);
+}
+.kpi-tile b {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-tile b.ok {
+  color: var(--ok);
+}
+.kpi-tile b.accent {
+  color: var(--accent);
+}
+.kpi-tile b.warn {
+  color: var(--warn);
+}
+.kpi-tile b.red {
+  color: var(--red);
+}
+.kpi-tile span {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Clean semantic pill tags */
+.ui-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--chip);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-pill.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.ui-pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.ui-pill.red {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.ui-pill.accent {
+  background: var(--tint);
+  color: var(--accent);
+}
+.ui-pill.muted {
+  background: var(--chip);
+  color: var(--muted);
+}
+
+/* Score gauge bar (0..1000 with 950 goal tick) */
+.score {
+  grid-template-columns: minmax(0, 16rem) 10.5rem minmax(0, 20rem) auto auto;
+}
+@media (max-width: 1000px) {
+  .score {
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+  }
+}
+.score .score-gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.score .score-gauge b.ui-pill {
+  font-size: 0.85rem;
+  padding: 2px 8px;
+  min-width: 2.8rem;
+  text-align: center;
+}
+.score-track {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--chip);
+  overflow: visible;
+}
+.score-track > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--ok);
+}
+.score-track > i.warn {
+  background: var(--amber);
+}
+.score-track > i.red {
+  background: var(--red);
+}
+.score-track::after {
+  content: "";
+  position: absolute;
+  left: 95%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--ink);
+  opacity: 0.45;
+  border-radius: 1px;
+}
+
+/* The owner's view of the pages of the journal, the scores and the garbage: the line of the state and the line
+   of a project with its green mark, the plain name of a repository, and everything inside the width of a phone
+   at 160 % letters. */
+.projects {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.project {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #dfe4ec);
+  border-radius: var(--radius-lg, 12px);
+  /* The note button of the block stands at its top right corner, as everywhere on the console. */
+  padding: 10px calc(7.5rem + 14px) 12px 14px;
+  min-width: 0;
+}
+.project > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phead {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+}
+.pname {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.pname small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted, #5c687a);
+}
+/* The one big line of the state at the top of the page: green only while the data say there is nothing extra. */
+.verdict {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.verdict.ok {
+  color: var(--ok);
+}
+/* The green mark of a project that holds nothing extra; the words of its three groups stand under the name. */
+.phead .ok {
+  color: var(--ok);
+  font-size: 0.95rem;
+}
+.jcount {
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.jline {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted, #5c687a);
+}
+/* The name, the figures and the owner of an alert stand apart, and so does the English name. */
+.jline.alert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.jline.alert small {
+  margin-left: 8px;
+}
+.drift {
+  margin: 16px 0;
+}
+/* The English name under the Russian one must not widen the row on a phone. */
+.score .repo small {
+  display: block;
+  font-weight: 400;
+  color: var(--grey);
+  overflow-wrap: anywhere;
+}
+/* Two states side by side: the journal and the garbage page. */
+.switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+.switch button {
+  border-radius: 0;
+  border-right: 0;
+  min-height: 32px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.switch button:first-child {
+  border-radius: var(--radius-sm, 8px) 0 0 var(--radius-sm, 8px);
+}
+.switch button:last-child {
+  border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+  border-right: 1px solid var(--line, #dfe4ec);
+}
+.switch button[aria-pressed="true"] {
+  background: var(--accent, #1d64d8);
+  border-color: var(--accent, #1d64d8);
+  color: var(--surface);
+}
+.switch b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry:has(> button.note) .score {
+  padding-right: 9.5rem;
+}
+/* Below the width where pult.css drops that room, the button stands over the row instead. */
+@media (max-width: 1000px) and (hover: hover) {
+  .entry:has(> button.note) .score {
+    padding: 40px 12px 8px;
+  }
+}
+@media (max-width: 700px) {
+  .project {
+    padding: 44px 10px 10px;
+  }
+  .phead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .switch button,
+  .switch button:first-child,
+  .switch button:last-child {
+    flex: 1 1 7rem;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--line, #dfe4ec);
+    border-radius: var(--radius-sm, 8px);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .entry .time,
+  main .time {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

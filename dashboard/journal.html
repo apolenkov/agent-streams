@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Journal</title>
+    <link rel="stylesheet" href="pult.css" />
+    <link rel="stylesheet" href="pult-head.css" />
+    <link rel="stylesheet" href="journal.css" />
+    <link rel="stylesheet" href="pult-frame.css" />
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body data-store="journal-notes">
+    <main>
+      <header class="jhead">
+        <h1>Journal</h1>
+        <p class="fresh" id="fresh" role="status"></p>
+        <div class="jbar">
+          <div class="switch" role="group" aria-label="Filter records">
+            <button type="button" id="only-open" aria-pressed="true">
+              Open requests <b id="num-open">·</b>
+            </button>
+          </div>
+          <div class="jfind">
+            <label class="hide" for="find">Find a task or phrase</label>
+            <svg
+              class="lens"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5"></circle>
+              <path d="m15.5 15.5 5.5 5.5"></path>
+            </svg>
+            <input
+              id="find"
+              name="find"
+              type="search"
+              placeholder="Task or words…"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <p
+          class="jshare"
+          id="jshare"
+          role="progressbar"
+          aria-label="Share of completed tasks"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span id="jshare-fill"></span>
+        </p>
+      </header>
+      <div class="sent" id="sent-status" role="status" hidden></div>
+      <noscript><p>Enable JavaScript to view this tab.</p></noscript>
+      <div class="collector">
+        <h2>Feedback</h2>
+        <span id="collector-state" role="status">Loading…</span>
+      </div>
+      <section id="journal"></section>
+      <details id="journal-archive" class="day-topic">
+        <summary>Archive</summary>
+        <div class="jbar">
+          <div class="switch" role="group" aria-label="Browse history">
+            <button type="button" id="only-done" aria-pressed="false">
+              Done <b id="num-done">·</b>
+            </button>
+            <button type="button" id="only-all" aria-pressed="false">
+              All <b id="num-all">·</b>
+            </button>
+            <button type="button" id="only-session" aria-pressed="false">
+              This session <b id="num-session"></b>
+            </button>
+            <button type="button" id="only-day" aria-pressed="false">
+              Today <b id="num-day"></b>
+            </button>
+          </div>
+        </div>
+      </details>
+      <footer></footer>
+    </main>
+    <script src="data.js"></script>
+    <script src="shared.js"></script>
+    <script src="panels.js"></script>
+    <script src="pult-journal.js"></script>
+  </body>
+</html>
