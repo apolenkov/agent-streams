@@ -10,7 +10,7 @@ export default defineConfig([
   ...standardEslintConfig({ rootDir: import.meta.dirname, browserGlobals: globals.browser }),
   {
     // The page loads these files with a plain script tag, so that it opens from the disk.
-    files: ["scheme/*.js"],
+    files: ["scheme/*.js", "dashboard/**/*.js"],
     languageOptions: { sourceType: "script" },
   },
 ]);

@@ -1,0 +1,226 @@
+/* The corner of the page: where remarks are sent from. One dock at the bottom right; on a phone it is the bar
+   along the bottom. pult-sent.js draws the send button inside it, pult-notes.js builds the dock itself. */
+.ndock {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 40;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  max-height: 75vh;
+  overflow: auto;
+  padding: 10px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgb(35 54 69 / 35%);
+}
+.ndock > .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+.ndock [hidden] {
+  display: none !important;
+}
+.ndock button {
+  font: inherit;
+  font-weight: 600;
+  color: #1d5a88;
+  background: #fff;
+  border: 2px solid #9fb0bb;
+  border-radius: 9px;
+  padding: 4px 12px;
+  cursor: pointer;
+  box-shadow: none;
+  min-height: 44px;
+}
+.ndock button.main {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.ndock > p {
+  margin: 0;
+  padding: 6px 10px;
+  max-width: 22rem;
+  font-weight: 700;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+}
+.ndock .nf {
+  width: min(30rem, calc(100vw - 44px));
+  max-width: 100%;
+  margin: 0;
+}
+textarea,
+select {
+  scroll-margin-bottom: 7rem;
+}
+/* The box of the button that pult-sent.js draws stands in the row of the dock. */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.quick [hidden] {
+  display: none;
+}
+.quick > div {
+  flex-basis: 100%;
+  padding: 8px;
+  background: #fff;
+  border: 2px solid var(--red);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.quick textarea {
+  width: min(30rem, calc(100vw - 44px));
+  max-height: 35vh;
+  font: inherit;
+  font-size: 1rem;
+}
+.quick .loud {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--red);
+  background: #fff;
+  border: 2px solid var(--red);
+  border-radius: 9px;
+}
+.quick p {
+  margin: 0;
+  padding: 6px 10px;
+  color: #233645;
+  background: #fff;
+  border: 2px solid #233645;
+  border-radius: 9px;
+}
+/* Said to a screen reader only. */
+.quick .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* What the remarks are about, beside the button. The list of names lies over the dock and moves nothing. */
+.quick > .about-what {
+  position: relative;
+  padding: 0;
+  background: #fff3c9;
+  border: 0;
+  box-shadow: inset 0 0 0 2px var(--amber);
+  border-radius: 9px;
+  font-size: 0.9375rem;
+  max-width: 26rem;
+  overflow-wrap: anywhere;
+}
+.quick .about-what button,
+.quick .about-what summary {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.quick .about-what summary {
+  display: flex;
+  align-items: center;
+}
+/* The counter opens a list, and says so. */
+.quick .about-what summary::after {
+  content: " ▾";
+  padding-left: 4px;
+}
+.quick .about-what details > div {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 40px));
+  max-height: 50vh;
+  overflow: auto;
+  background: #fff3c9;
+  border: 2px solid var(--amber);
+  border-radius: 9px;
+}
+@media (max-width: 420px) {
+  .quick .about-what button {
+    padding-inline: 4px;
+    font-size: 0.85em;
+  }
+}
+@media (max-width: 760px) {
+  .ndock {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    max-width: none;
+    max-height: 60vh;
+  }
+  .ndock > .row {
+    justify-content: stretch;
+  }
+  .ndock > .row > button,
+  .ndock .quick > button.copy {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+}
+/* On a phone the bar leaves the screen while the owner types into the field of a block. It comes back a moment
+   later, so that it does not catch the tap on a button of that field. */
+@media (hover: none), (max-width: 760px) {
+  .ndock {
+    transition: visibility 0s 0.3s;
+  }
+  body:has([data-key] .nf:focus-within) .ndock {
+    visibility: hidden;
+    transition: none;
+  }
+}
+@media print {
+  .ndock {
+    display: none;
+  }
+}
+
+body.is-embed .ndock {
+  position: static;
+  max-height: none;
+  overflow: visible;
+  max-width: 100%;
+  margin: 1rem 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+body.is-embed .ndock :is(button, p) {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+body.is-embed .ndock button.main {
+  color: var(--surface);
+  background: var(--accent);
+}

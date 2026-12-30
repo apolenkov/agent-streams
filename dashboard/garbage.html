@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cleanup</title>
+    <link rel="stylesheet" href="pult.css" />
+    <link rel="stylesheet" href="pult-head.css" />
+    <link rel="stylesheet" href="pult-frame.css" />
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body data-store="garbage-notes">
+    <main>
+      <header>
+        <h1>Cleanup</h1>
+        <p class="fresh" id="fresh" role="status"></p>
+      </header>
+      <div class="sent" id="sent-status" role="status" hidden></div>
+      <noscript><p>Enable JavaScript to view this tab.</p></noscript>
+      <section id="garbage"></section>
+      <footer></footer>
+    </main>
+    <script src="data.js"></script>
+    <script src="shared.js"></script>
+    <script src="panels.js"></script>
+    <script src="pult-garbage.js"></script>
+  </body>
+</html>
