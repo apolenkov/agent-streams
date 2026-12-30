@@ -2,6 +2,6 @@
 
 This repository holds rules for agents and a static diagram page. No server, no data collection.
 
-Found a vulnerability (for example, a rule leads an agent to reveal secrets, or the page runs foreign code) — open an [issue](https://github.com/apolenkov/agent-streams/issues) without details and ask for a private channel. Don't put details or secrets in the public issue.
+Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/apolenkov/agent-streams/security/advisories): choose **Report a vulnerability**. If private reporting is unavailable, ask the maintainers to arrange a private channel without describing the vulnerability. Do not disclose vulnerability details or secrets in public issues or pull requests.
 
 Answer within two weeks. We fix only the latest version of the main branch.
