@@ -1,0 +1,339 @@
+main > header.jhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+main > .jhead h1 {
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+main > .jhead > .fresh {
+  font-size: 0.75rem;
+}
+main > .jhead > .fresh,
+main > .jhead > .jbar,
+main > .jhead > .jshare {
+  order: 1;
+}
+main > .jhead > .jbar {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 4px 0 0;
+}
+main > .jhead > .jshare {
+  flex: 1 1 100%;
+  height: 5px;
+  margin: 4px 0 0;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+}
+main > .jhead > .jshare > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ok);
+  border-radius: 99px;
+}
+.jfind {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 320px;
+  margin-left: auto;
+}
+.jfind input {
+  width: 100%;
+  min-height: 40px;
+  font: inherit;
+  font-size: 1rem;
+  padding: 4px 10px 4px 2.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
+}
+.jfind input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.jbar .switch button:only-child {
+  border-radius: var(--radius-sm);
+}
+.jbar .switch button {
+  min-height: 40px;
+  white-space: normal;
+}
+.jfind .lens {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+/* The label stays for the screen reader; the field itself says what it is. */
+.hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* — the phone: the switch across the screen, the search under it, the hour under the title — */
+@media (max-width: 1000px) {
+  /* Rows of the top band are neighbors: they keep 8 px between them, nothing glues. */
+  main > header.jhead {
+    row-gap: 8px;
+  }
+  /* The hour of the update wraps under the title, and the fold button, which pult-head.js brings here,
+     stands with the title: order 1 puts the hour behind it. */
+  main > .jhead h1 {
+    flex: none;
+    font-size: 1.5rem;
+  }
+  main > .jhead > .fresh {
+    order: 1;
+    flex: 1 1 100%;
+    min-height: 0;
+    font-size: 0.95rem;
+  }
+  main > .jhead > .jbar {
+    order: 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 0;
+  }
+  main > .jhead .switch {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  main > .jhead .switch button {
+    flex: 1 1 0;
+    min-width: min-content;
+    padding: 4px 6px;
+    font-size: 0.9375rem;
+  }
+  main > .jhead .jfind {
+    flex: none;
+    max-width: none;
+    margin-left: 0;
+  }
+  main > .jhead > .jshare {
+    order: 3;
+    min-height: 0;
+    margin-top: 0;
+  }
+  main > .jhead > .foldall {
+    flex: none;
+    width: auto;
+    margin: 0 0 0 auto;
+    padding: 4px 8px;
+    font-size: 0.875rem;
+  }
+}
+
+.collector {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 16px 0 4px;
+}
+.collector h2 {
+  margin: 0;
+  text-wrap: balance;
+}
+#collector-state {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A group is a block: it stands 16 px under the previous one, its own list — 8 px under the heading. */
+#journal h3.rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+#journal h3.rank::before {
+  content: "";
+  flex: none;
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background: var(--grey);
+}
+#journal h3.rank.high::before {
+  background: var(--red);
+}
+#journal h3.rank.middle::before {
+  background: var(--accent);
+}
+#journal h3.rank.low::before {
+  background: var(--muted);
+}
+#journal h3.rank.own::before {
+  background: var(--ink);
+}
+
+.remarks {
+  display: grid;
+  gap: 16px;
+  margin-top: 0;
+}
+.remark {
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+  min-width: 0;
+}
+.remark > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.remark.late {
+  background: var(--red-bg);
+}
+.remark .top small {
+  color: var(--muted);
+}
+.remark .ask {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  margin: 3px 0;
+}
+.remark .answer {
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.chips span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+.chips .due {
+  background: var(--ink);
+  color: var(--panel);
+}
+.chips .due.late {
+  background: var(--panel);
+  color: var(--red);
+}
+.st.go {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.st.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.st.red {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.st.grey {
+  background: var(--chip);
+  color: var(--muted);
+}
+/* On a screen with a pointer the remark button stands in the first line of the card — the line that
+   names the stream and the number — and takes room from that line alone: the request, the answer and
+   the chips keep the whole width of the card. On a phone the button does not exist at all, and the
+   card had the full width from the start: the room is left where the button can actually wake. */
+@media (hover: hover) and (min-width: 1000px) {
+  .remark[data-key] > button.note {
+    position: static;
+    float: right;
+    margin: 2px 0 4px 12px;
+  }
+}
+.remark details {
+  margin-top: 6px;
+}
+/* The bottom of the card is as thin as its top: the fold line takes no more than its own words. */
+.remark summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+/* — what changed, and the folds of the answered — */
+/* A fold is a block of its own: it does not sit under the list that comes before it. */
+#journal > .changes {
+  margin-top: 16px;
+}
+.changes .remarks {
+  margin-top: 8px;
+}
+.changes summary {
+  min-height: 34px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.jbar,
+.jbar .switch {
+  flex-wrap: wrap;
+}
+.day-topic {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.day-topic summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.day-item {
+  margin-top: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.day-item p {
+  margin: 4px 0;
+}
+.day-item small {
+  color: var(--muted);
+}
+.day-item .outcome {
+  color: var(--ok);
+}
+.day-item .remaining {
+  color: var(--warn);
+}
+.day-item b {
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .jbar .switch {
+    display: flex;
+    gap: 4px;
+  }
+  .jbar .switch button {
+    font-size: 0.8125rem;
+    padding: 5px 8px;
+  }
+}

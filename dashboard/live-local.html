@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Dashboard · Flow and roles</title>
+    <link rel="stylesheet" href="pult.css" />
+    <link rel="stylesheet" href="pult-head.css" />
+    <link rel="stylesheet" href="live-diagram/route.css" />
+    <link rel="stylesheet" href="cloud.css" />
+    <link rel="stylesheet" href="pult-frame.css" />
+  </head>
+  <body data-store="live-notes" data-about="Flow and roles" data-whole="Entire diagram">
+    <main>
+      <header>
+        <h1>Flow and roles</h1>
+        <p class="fresh" id="stamp" role="status"><span id="fresh"></span></p>
+        <button id="refresh">Refresh snapshot</button>
+      </header>
+      <div class="sent" id="sent-status" role="status" hidden></div>
+      <div id="capacity"></div>
+      <div class="map-title">
+        <h2>How work moves</h2>
+        <a href="#shift">Team roles</a>
+      </div>
+      <details class="services">
+        <summary>How to read the diagram</summary>
+        <dl>
+          <dt>Snapshot</dt>
+          <dd>Select a step to see the tasks and agents in the last local export.</dd>
+          <dt>Feedback</dt>
+          <dd>A requested change returns the task to its worker for a new revision.</dd>
+          <dt>Delivery</dt>
+          <dd>Check the delivery evidence and cleanup before marking a verified revision done.</dd>
+        </dl>
+      </details>
+      <nav aria-label="Diagram layer">
+        <button id="flow" aria-pressed="true">Roles and work</button>
+        <button id="data" aria-pressed="false">Checks and evidence</button>
+        <button id="dot" aria-pressed="false">Cloud and handoffs</button>
+      </nav>
+      <p id="intro"></p>
+      <div class="layout">
+        <div class="canvas">
+          <svg id="scheme" viewBox="0 0 360 530" role="group" aria-label="Steps and return paths">
+            <defs>
+              <marker
+                id="head"
+                markerWidth="10"
+                markerHeight="10"
+                refX="8"
+                refY="5"
+                orient="auto"
+                markerUnits="userSpaceOnUse"
+              >
+                <path d="M0 0L10 5L0 10Z" />
+              </marker>
+            </defs>
+            <g id="map"></g>
+          </svg>
+        </div>
+        <section aria-label="Selected step">
+          <div class="controls">
+            <button id="prev" aria-label="Previous step">Previous</button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next step">Next</button>
+          </div>
+          <div aria-live="polite">
+            <h2 id="stage" tabindex="-1"></h2>
+            <p id="note"></p>
+          </div>
+          <button id="locate">Locate step</button>
+          <button id="back"></button>
+          <h3 id="source"></h3>
+          <ul id="rows"></ul>
+        </section>
+      </div>
+      <section class="shift" id="shift">
+        <h2>Team roles</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Agent</th>
+              <th>Family</th>
+              <th>Work</th>
+            </tr>
+          </thead>
+          <tbody id="shift-rows"></tbody>
+        </table>
+      </section>
+      <div id="cloud"></div>
+      <footer></footer>
+    </main>
+    <script src="data.js"></script>
+    <script src="shared.js"></script>
+    <script src="panels.js"></script>
+    <script src="live-diagram/sources.js"></script>
+    <script src="cloud.js"></script>
+    <script src="live-diagram/route.js"></script>
+  </body>
+</html>
