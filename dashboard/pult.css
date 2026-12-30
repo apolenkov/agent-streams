@@ -1,0 +1,539 @@
+@import url("pult-base.css");
+
+/* The tables of scores and garbage. */
+.sum {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.pick select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  font: inherit;
+  margin: 0 0 12px 8px;
+  min-height: 40px;
+}
+.entry {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+}
+/* A long name of a file must not widen the card on a phone. */
+.entry .kids > p,
+.entry .kids > ol {
+  margin: 0;
+}
+.entry .kids {
+  grid-template-columns: minmax(0, 1fr);
+}
+.score {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) 4rem minmax(0, 22rem) auto auto;
+  justify-content: start;
+  gap: 4px 12px;
+  padding: 8px 8rem 8px 12px;
+  align-items: center;
+}
+.score b {
+  font-size: 1.375rem;
+}
+.seen {
+  color: var(--grey);
+}
+.seen.old {
+  color: var(--red);
+}
+/* The points one may get back and their cost: as calm words as the date of the score. */
+.score .back {
+  color: var(--grey);
+  overflow-wrap: anywhere;
+}
+.score::after {
+  content: "+ why";
+  color: #1d5a88;
+}
+[open] > .score::after {
+  content: "− collapse";
+}
+.entry .debts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.debts li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+}
+/* The time to mend a debt stands at the right edge of its line. */
+.debts .time {
+  color: var(--grey);
+  white-space: nowrap;
+}
+.debts small {
+  display: block;
+  color: var(--grey);
+}
+.scale {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.scale > div {
+  display: grid;
+  grid-template-columns: 15rem 12rem 3rem minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: center;
+}
+.sub {
+  font-weight: 700;
+}
+.scale .bar {
+  height: 12px;
+}
+.scale .bar i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 6px;
+}
+.heads {
+  font-weight: 700;
+  color: var(--grey);
+}
+.score .repo {
+  font-weight: 700;
+}
+.counts {
+  width: auto;
+  margin: 8px 0 16px;
+}
+.counts tbody tr:last-child {
+  font-weight: 700;
+}
+.junk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.4fr) 9rem 3rem;
+  gap: 4px 12px;
+  padding: 8px 8rem 8px 12px;
+  align-items: center;
+}
+.junk > span {
+  overflow-wrap: anywhere;
+}
+.junk small {
+  display: block;
+  font-weight: 400;
+  color: var(--grey);
+}
+.fold.remove > summary {
+  color: var(--red);
+}
+@media (max-width: 1000px) {
+  .score {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+    padding: 8px 12px;
+  }
+  .scale > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .scale .bar {
+    display: none;
+  }
+  .scale span {
+    grid-column: 1 / -1;
+  }
+  .junk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 12px;
+  }
+  .junk.heads {
+    display: none;
+  }
+  .junk .jn,
+  .junk .jl,
+  .junk .jw {
+    grid-column: 1 / -1;
+  }
+  .junk .jd:empty {
+    display: none;
+  }
+  .junk .jd::before {
+    content: "days: ";
+    color: var(--grey);
+  }
+  .counts th[scope="row"] {
+    display: block;
+  }
+  .counts td:empty {
+    display: none;
+  }
+  .score::after {
+    grid-row: 2;
+    line-height: 2.4rem;
+  }
+  .score .seen {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .score .back {
+    grid-row: 4;
+    grid-column: 1 / -1;
+  }
+}
+
+/* Finished streams: the same line as a working one, only calm in color. */
+.stream.calm > details {
+  background: #e7edf1;
+}
+.name.calm {
+  background: #7b8b96;
+}
+.srow > .count {
+  margin: 12px 0;
+  color: var(--grey);
+  font-weight: 700;
+}
+.donecard {
+  margin: 6px 0 6px 14px;
+}
+.donecard small {
+  color: var(--grey);
+}
+@media (max-width: 1000px) {
+  /* A finished stream has no state line, so its name opens the card and the rest follows. */
+  .srow.calm {
+    grid-template-rows: none;
+  }
+  .srow.calm > .name {
+    grid-row: 1;
+    padding: 10px 14px;
+  }
+  /* The number stands in the same margin as the phrase above it, not flush to the edge. */
+  .srow > .count {
+    margin: 8px 12px 0;
+  }
+}
+/* All the open cards of a stream stand under its line without a click. */
+.open-cards {
+  background: #fff;
+  border: 2px solid var(--panel);
+  border-radius: 14px;
+  margin-top: 6px;
+  padding: 6px 8px 8px;
+}
+.open-count {
+  margin: 2px 4px 6px;
+  font-weight: 700;
+}
+/* The proven part stands on a plate: ink on a pale ground, no new colors. */
+.proof {
+  display: inline-block;
+  font-weight: 700;
+  border-radius: 6px;
+  background: #23364514;
+  padding: 1px 6px;
+}
+/* The plate of the stream sum stands one line above its open cards. */
+.open-proof {
+  justify-self: start;
+  margin: 0;
+}
+.open-list {
+  display: grid;
+  gap: 4px;
+}
+.open-row {
+  display: grid;
+  /* The name of the card is never squeezed into a pillar: at least 40 % of the row, 220 px at worst. */
+  grid-template-columns: auto minmax(max(40%, 13.75rem), 1fr) auto;
+  align-items: baseline;
+  gap: 0 12px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--panel);
+}
+.open-gets {
+  min-width: 0;
+}
+.open-row .state {
+  justify-self: start;
+}
+/* The comment of the card steps under the name and wraps there whole, never cutting the name short. */
+.open-hour {
+  grid-column: 2 / -1;
+  color: var(--grey);
+  font-size: 1rem;
+}
+@media (max-width: 600px) {
+  /* On a phone the number and the state stand above, the whole name and the comment under them. */
+  .open-cards {
+    padding: 4px 4px 6px;
+    border-radius: 10px;
+  }
+  .open-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 6px;
+    padding: 4px 6px;
+  }
+  /* The name of the card stands whole. */
+  .open-gets {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .open-hour {
+    grid-column: 1 / -1;
+    font-size: 0.95rem;
+  }
+}
+
+/* Keep the closed head quiet after a pass. An open stream shows its checks before the cards. */
+.build-summary,
+.build {
+  display: block;
+  font-size: 1rem;
+  color: var(--grey);
+  overflow-wrap: anywhere;
+}
+.build-summary span,
+.build span {
+  font-weight: 700;
+}
+.build-summary .passed,
+.build .passed {
+  color: var(--ok);
+}
+.build-summary .failed,
+.build .failed {
+  color: var(--red);
+}
+.build-summary .running,
+.build .running {
+  color: var(--blue);
+}
+.build-list > .build {
+  margin: 5px 0 5px 12px;
+}
+.build-summary .build-more,
+.build-summary .build-less {
+  margin-left: 0.7em;
+  color: var(--blue);
+  text-decoration: underline;
+}
+.build-list[open] .build-more,
+.build-list:not([open]) .build-less {
+  display: none;
+}
+.sbody > .build-list,
+.sbody > .build {
+  margin: 6px 0;
+}
+.srow > .build {
+  grid-column: 2 / -1;
+  margin: 0 0 10px;
+}
+[open] > .srow > .build {
+  display: none;
+}
+.score > .build {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+@media (max-width: 1000px) {
+  .srow > .build {
+    grid-column: 1;
+    margin: 8px 12px 0;
+  }
+  .score > .build {
+    grid-row: 5;
+  }
+}
+
+/* === Unified schematic visual polish across all inner tabs === */
+body.is-embed {
+  background: var(--bg);
+}
+body.is-embed main {
+  max-width: 1280px;
+  padding: 12px 16px 24px;
+}
+body.is-embed main > header {
+  margin-bottom: 10px;
+  gap: 6px 10px;
+  align-items: center;
+}
+body.is-embed main > header h1 {
+  font-size: 1.25rem;
+}
+body.is-embed main > a[href="live-local.html"],
+body.is-embed .foldall.none {
+  display: none;
+}
+
+#asks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+#asks > .box.ask:not(.yes) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+#asks > .box.ask:not(.yes) h2 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0;
+}
+#asks > .box.ask:not(.yes) p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+#asks > .factory-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+#asks > .factory-mode details {
+  display: inline-block;
+}
+#asks > .factory-mode summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.8125rem;
+}
+
+/* Crisp card surfaces on garbage & scores */
+.project {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.project.is-check {
+  background: var(--warn-bg);
+}
+.project.is-remove {
+  background: var(--red-bg);
+}
+.alert-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.alert-card.is-serious {
+  background: var(--red-bg);
+}
+.alert-card-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.alert-card-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.map tr.group-row td {
+  background: var(--panel-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: 6px 10px;
+}
+.scores-summary-card {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+}
+.scores-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.scores-summary-head h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.is-embed .jhead h1,
+.is-embed main > header > h1,
+.is-embed #intro {
+  display: none;
+}
+@media (max-width: 600px) {
+  body.is-embed main {
+    padding: 10px 10px 20px;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--surface);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+:where(a, button, section, article, input, textarea, [id]) {
+  scroll-margin-top: 5rem;
+}
+a {
+  text-underline-offset: 0.18em;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Stream labels always use white lettering, including in the dark theme. */
+.name,
+.tag {
+  --ink: #18223a;
+  --red: #ac2828;
+  --blue: #414bc1;
+}

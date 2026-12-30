@@ -151,23 +151,30 @@ test("the diagram shows the current roles, approvals and checks", () => {
   checks.workflow(open());
 });
 
-test("the installed skill describes the optional hourly check and gives a sample schedule", () => {
-  const skill = read("skills/streams/SKILL.md");
-  const readme = read("README.md");
-  for (const guide of [readme, skill]) {
-    assert.match(guide, /The skill installs no scripts or timers/u);
-    assert.match(guide, /hourly check/u);
-    assert.match(guide, /An optional external script checks each stream hourly without a model/u);
-    assert.match(guide, /alerts the dispatcher only if work deviates from the plan/u);
+test("the sample schedule stays with the illustrated team, outside the installed skill", () => {
+  const sample = read("docs/orchestration.md");
+  assert.match(sample, /The skill installs no scripts or timers/u);
+  assert.match(sample, /The watchdog is an hourly check\.[^\n]*the dispatcher does it by hand/u);
+  assert.match(sample, /An optional external script checks each stream hourly without a model/u);
+  assert.match(sample, /alerts the dispatcher only if work deviates from the plan/u);
+  assert.match(sample, /two daily digests and a daily retrospective/u);
+  assert.match(sample, /\(\.\.\/scheme\/live\.html\)/u);
+  assert.doesNotMatch(sample, /\b\d{1,2}:\d{2}\b/u);
+  assert.doesNotMatch(sample, /one more on request/u);
+  assert.doesNotMatch(sample, oldSchedule);
+  for (const file of [
+    "SKILL.md",
+    "rules.md",
+    "roles.md",
+    "templates/stream.md",
+    "templates/retro.md",
+    "templates/brief.md",
+    "templates/receipt.md",
+  ]) {
+    const text = read("skills/streams/" + file);
+    assert.doesNotMatch(text, /\b\d{1,2}:\d{2}\b/u, file);
+    assert.doesNotMatch(text, oldSchedule, file);
   }
-  assert.match(readme, /The dispatcher does the hourly check/u);
-  assert.match(skill, /The watchdog is an hourly check\.[^\n]*the dispatcher does it by hand/u);
-  const rules = read("skills/streams/rules.md");
-
-  assert.ok(skill.includes("10:20 and 20:20 MSK"));
-  assert.ok(rules.includes("a day, for example at 21:00 MSK."));
-  assert.doesNotMatch(rules, /one more on request/u);
-  assert.doesNotMatch([readme, skill, rules].join(" "), oldSchedule);
 });
 
 test("buttons go back and forth round the steps", () => {

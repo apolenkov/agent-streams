@@ -1,0 +1,26 @@
+{
+  "updated": "2026-01-08T12:00:00Z",
+  "reviews": 1,
+  "agents": [
+    { "name": "Editor", "family": "north", "role": "worker" },
+    { "name": "Reader", "family": "south", "role": "reviewer" }
+  ],
+  "tasks": [
+    {
+      "id": "guide",
+      "title": "Prepare a print view",
+      "phase": "active",
+      "assignee": "Editor",
+      "stream": "Manual",
+      "updated": "2026-01-08T12:00:00Z"
+    }
+  ],
+  "archive": [
+    {
+      "name": "Reader",
+      "text": "Please keep the page numbers",
+      "task": "guide",
+      "updated": "2026-01-08T10:00:00Z"
+    }
+  ]
+}
