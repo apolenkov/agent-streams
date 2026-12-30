@@ -83,3 +83,13 @@ Use the weights for every repository in the same review. Deduct only for an obse
 | Required evidence missing | UNKNOWN: name the missing check; do not release on a score alone. |
 
 A failed required check, unresolved blocking defect or missing required approval prevents release regardless of the score. Do not add complexity to gain points; remove work that has no user or safety benefit.
+
+### Example: incomplete repository assessment
+
+For an illustrative reviewed commit `0123456789abcdef0123456789abcdef01234567`, the required full run has no recorded result.
+
+- Repository assessment: UNKNOWN. Total: unconfirmed. Release: blocked.
+- Missing evidence: the full-run command, exit status and executed test count on that exact SHA and current base.
+- Next action: after the required independent reviews and any required screen agreement, run the full gate and record its output against that SHA. If the base moved, integrate it and recheck before release.
+
+This assessment is not a completed [review receipt](../skills/streams/templates/receipt.md); PASS or FIX belongs to a completed review. Follow the [stream rules](../skills/streams/rules.md) before releasing.
