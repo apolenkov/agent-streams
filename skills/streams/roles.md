@@ -19,6 +19,7 @@ Replacement rules:
 
 - The dispatcher picks the replacement; without one, the lead session. Record it in the stream file.
 - A reviewer from another vendor can't be replaced by a model from the same vendor: one such review doesn't allow a merge.
+- For ordinary code, if the default cross-vendor reviewer hits a temporary quota limit, another permitted non-author vendor takes over immediately without waiting for the owner, preserving both independent reviews. Security, access and protected review scopes remain limited to explicitly approved reviewers.
 - Don't give security, access or deletion to a low-cost model.
 - Personal and private data — only to models the owner has allowed.
 - Someone a tier above checks a low-cost model's code by running it. Two failures in a row — take the task back.
