@@ -31,6 +31,11 @@ function readCss(): { root: string; rest: string } {
 
 afterEach(close);
 
+test("the page names a missing control in the error", () => {
+  open().find("next").setAttribute("id", "renamed");
+  assert.throws(() => globalThis.PAGE.byId("next"), { message: "no element next" });
+});
+
 test("the page asks only for files that exist", () => {
   for (const name of [...SCRIPTS, ...stylesheets()])
     assert.ok(existsSync(join(ROOT, SCHEME, name)), name);
