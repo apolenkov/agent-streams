@@ -77,6 +77,14 @@ Goal -> assigned scope -> change -> independent acceptance
 
 An author never accepts or reviews their own work. A reviewer who becomes an author hands acceptance to someone else. Check the exact head and current base before release; a reply, draft or green check alone is not proof of completion. See the [stream rules](../skills/streams/rules.md) for the full workflow.
 
+### Review receipt integrity
+
+- Record the exact 40-character HEAD SHA and tree SHA that passed all required checks, with the base SHA.
+- Use an independent reviewer from a different model family than every author of the diff; keep the required review count.
+- When main moves, the updated PR has a new SHA. Repeat the required checks; show the reviewer the zero delta on PR files, or request a new review of the change, before a new receipt.
+- Never hand-edit a generated receipt or reuse a verdict from an older head, even after a clean branch update.
+- In this repository, run `npm test` before opening a pull request.
+
 ## Repository quality rubric (1000 points)
 
 Use this checklist before taking on a repository and again before a release. Start with what a new user can see and run.
