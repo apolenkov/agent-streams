@@ -12,11 +12,11 @@ Priority: <high | medium | low>
 
 ## State
 
-<where you stopped, branch, tree, open windows>
+<where you stopped, branch, base SHA, head SHA, tree, open windows>
 
 ## Waiting for
 
-<what, from whom, until what hour, why it can't be sooner, event that ends the pause>
+<what, from whom, until what hour, why it can't be sooner, event that ends the pause, check or review link if applicable>
 
 ## Fallback
 
