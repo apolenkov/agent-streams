@@ -132,3 +132,5 @@ For an illustrative reviewed commit `0123456789abcdef0123456789abcdef01234567`, 
 - Next action: run the full gate and record its output against that SHA. If the base moved, integrate it and recheck before release.
 
 This assessment is not a completed [review receipt](../skills/streams/templates/receipt.md); PASS or FIX belongs to a completed review. Follow the [stream rules](../skills/streams/rules.md) before releasing.
+
+Report security vulnerabilities privately as described in [SECURITY.md](../SECURITY.md).
