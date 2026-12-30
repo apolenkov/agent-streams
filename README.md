@@ -131,6 +131,7 @@ The rest of the repository:
 - `scripts/` — checks for the skill and the diagram (see the setup below).
 - [standards/](standards/README.md) — a copy of the shared code standard; it is not edited here.
 - [SECURITY.md](SECURITY.md) — how to report a vulnerability.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community standards and private reporting.
 - [AGENTS.md](AGENTS.md) — for the agent that edits this repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — local checks and the required secret scanner.
 
