@@ -33,6 +33,25 @@ The deputies are optional ways to split the Dispatcher's coordination work, not 
 
 Before parallel work, record the base commit, owner, files and branch for each assignment. Use separate Git trees and disjoint file scopes. If scopes overlap, sequence the work. A cloud worker takes only its assigned issue; a waiting worker names the event that will unblock it.
 
+### Visible cloud runs
+
+- Keep one overview tab for cloud load: active runs, queued work, and waiting work.
+- Give each active cloud run a visible terminal tab in its own stream, named for the topic and run.
+- Use the tab to observe progress; the assignment and exact-version receipt remain the source of truth.
+- Close the run tab when it finishes and its result and evidence have been recorded.
+- On failure, leave the error visible until the receiving worker acknowledges the handoff and next action.
+- An overview entry or a closed tab alone is not proof of completion.
+
+### Analytical child-window cleanup
+
+- Check live worker state periodically (for example, every ten minutes) alongside the shared coordination log.
+- Auto-close only confirmed finished analytical child tabs whose live state is idle or done.
+- Require explicit parent acceptance or a saved cloud result with evidence; a quiet tab alone is not proof.
+- Immediately before closing, confirm the tab is unfocused and its input prompt is empty; leave it open if unsure.
+- Never auto-close stream leads, owner-owned discussion tabs, active workers, focused tabs, or tabs with unsent input.
+- If a finished child stays idle for ten minutes or more without acceptance, ping both the parent lead and the child instead of closing it.
+- Record the accepted result in the shared log before cleanup, and keep errors visible until handoff.
+
 ## How work is accepted
 
 ```text
@@ -57,6 +76,14 @@ Goal -> assigned scope -> change -> independent acceptance
 \* For a new screen, sign-in, permissions, data and sending are reviewed before the owner sees it. The full run follows agreement on the shown version.
 
 An author never accepts or reviews their own work. A reviewer who becomes an author hands acceptance to someone else. Check the exact head and current base before release; a reply, draft or green check alone is not proof of completion. See the [stream rules](../skills/streams/rules.md) for the full workflow.
+
+### Review receipt integrity
+
+- Record the exact 40-character HEAD SHA and tree SHA that passed all required checks, with the base SHA.
+- Use an independent reviewer from a different model family than every author of the diff; keep the required review count.
+- When main moves, the updated PR has a new SHA. Repeat the required checks; show the reviewer the zero delta on PR files, or request a new review of the change, before a new receipt.
+- Never hand-edit a generated receipt or reuse a verdict from an older head, even after a clean branch update.
+- In this repository, run `npm test` before opening a pull request.
 
 ## Repository quality rubric (1000 points)
 
@@ -83,3 +110,13 @@ Use the weights for every repository in the same review. Deduct only for an obse
 | Required evidence missing | UNKNOWN: name the missing check; do not release on a score alone. |
 
 A failed required check, unresolved blocking defect or missing required approval prevents release regardless of the score. Do not add complexity to gain points; remove work that has no user or safety benefit.
+
+### Example: incomplete repository assessment
+
+For an illustrative reviewed commit `0123456789abcdef0123456789abcdef01234567`, the required full run has no recorded result.
+
+- Repository assessment: UNKNOWN. Total: unconfirmed. Release: blocked.
+- Missing evidence: the full-run command, exit status and executed test count on that exact SHA and current base.
+- Next action: after the required independent reviews and any required screen agreement, run the full gate and record its output against that SHA. If the base moved, integrate it and recheck before release.
+
+This assessment is not a completed [review receipt](../skills/streams/templates/receipt.md); PASS or FIX belongs to a completed review. Follow the [stream rules](../skills/streams/rules.md) before releasing.
