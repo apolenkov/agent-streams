@@ -83,3 +83,5 @@ For answers to common questions about this code of conduct, see the FAQ at [http
 [Mozilla CoC]: https://github.com/mozilla/diversity
 [FAQ]: https://www.contributor-covenant.org/faq
 [translations]: https://www.contributor-covenant.org/translations
+
+For security reports, follow [SECURITY.md](SECURITY.md); for code and documentation contributions, follow [CONTRIBUTING.md](CONTRIBUTING.md).

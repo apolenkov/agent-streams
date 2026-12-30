@@ -1,5 +1,7 @@
 # Role architecture and repository quality
 
+The diagram illustrates one team. Its roles, limits and review schedule are examples. The [portable rules](../skills/streams/rules.md) apply independently of this setup.
+
 ## Who owns what
 
 ```text
@@ -52,30 +54,40 @@ Before parallel work, record the base commit, owner, files and branch for each a
 - If a finished child stays idle for ten minutes or more without acceptance, ping both the parent lead and the child instead of closing it.
 - Record the accepted result in the shared log before cleanup, and keep errors visible until handoff.
 
+## The example shown in the diagram
+
+These are settings for the illustrated team. Choose your own hours and review requirements.
+The watchdog is an hourly check. The skill installs no scripts or timers, so the dispatcher does it by hand.
+An optional external script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan.
+The [interactive diagram](../scheme/live.html) shows the sample hours for two daily digests and a daily retrospective. The team can also review a problem on request.
+
+## Two machines, one stream
+
+This is the routing policy of the illustrated team. Only use its merge assignments with explicit repository authority.
+
+The lead on this computer records the owner's request, goal, conditions and deadline on the card.
+For selected work, the lead writes a spec if behavior changes and opens a labeled issue for one assignee in one repository.
+The cloud agent takes only issues with its label, writes code and tracks ready → wip → review.
+If checks cannot run or another lead owns the repository, the cloud agent attaches a patch to the issue, sets review and opens no branch.
+The lead on this computer applies and tests each patch.
+Each repository has one lead. For product work, the cloud agent merges in repositories it leads. The lead on this computer merges other product work, including patches.
+Every product merge, including a patch, requires the usual independent acceptance, two reviews and passing checks.
+For rules, skills and scripts, one model writes, another reviews, and the Dispatcher merges after passing checks.
+After merge, the cloud agent closes the issue with the release, file or frame link and commit number.
+The lead on this computer ticks the condition and closes the card when all conditions pass and the proof link is checked.
+
 ## How work is accepted
 
 ```text
-Goal -> assigned scope -> change -> independent acceptance
-                                       |
-                         +-------------+-------------+
-                         |                           |
-                      Product                     Process
-                  two independent              another model
-                    reviews PASS                 reviews
-                         |                           |
-                  agreed new screen*           passing checks
-                         |                           |
-                    one full run                    |
-                         +-------------+-------------+
-                                       |
-                          authorized merge -> proof
-                                       |
-                              close -> cleanup
+Goal -> assignment -> revision -> independent review ---+
+                              |                        |
+                              +-> required checks -----+-> release -> verify delivery -> cleanup -> close
 ```
 
-\* For a new screen, sign-in, permissions, data and sending are reviewed before the owner sees it. The full run follows agreement on the shown version.
-
-An author never accepts or reviews their own work. A reviewer who becomes an author hands acceptance to someone else. Check the exact head and current base before release; a reply, draft or green check alone is not proof of completion. See the [stream rules](../skills/streams/rules.md) for the full workflow.
+Run checks and reviews on the same revision. They may run in parallel. Require any project approvals before release.
+For a new screen, review sign-in, permissions, data and sending before the owner sees it.
+An author cannot approve their own work. A reviewer who edits the work hands acceptance to someone else.
+Use the [stream rules](../skills/streams/rules.md) for the portable workflow and the [local CLI](runtime.md) to record evidence.
 
 ### Review receipt integrity
 
@@ -117,7 +129,7 @@ For an illustrative reviewed commit `0123456789abcdef0123456789abcdef01234567`, 
 
 - Repository assessment: UNKNOWN. Total: unconfirmed. Release: blocked.
 - Missing evidence: the full-run command, exit status and executed test count on that exact SHA and current base.
-- Next action: after the required independent reviews and any required screen agreement, run the full gate and record its output against that SHA. If the base moved, integrate it and recheck before release.
+- Next action: run the full gate and record its output against that SHA. If the base moved, integrate it and recheck before release.
 
 This assessment is not a completed [review receipt](../skills/streams/templates/receipt.md); PASS or FIX belongs to a completed review. Follow the [stream rules](../skills/streams/rules.md) before releasing.
 

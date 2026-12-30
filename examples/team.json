@@ -1,0 +1,7 @@
+{
+  "reviews": 1,
+  "agents": [
+    { "name": "builder", "family": "north", "role": "worker", "client": "text" },
+    { "name": "reader", "family": "south", "role": "reviewer", "client": "text" }
+  ]
+}

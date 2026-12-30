@@ -1,0 +1,111 @@
+.cloud-view {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.cloud-view h2,
+.cloud-view summary,
+.cloud-pulse h2 {
+  font-size: 1rem;
+  font-weight: 650;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.cloud-view p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  padding-block: 6px;
+  font-size: 0.875rem;
+}
+.cloud-view span {
+  background: var(--panel-soft);
+  color: var(--ink);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.cloud-span {
+  grid-column: 1 / -1;
+}
+.cloud-heading {
+  font-weight: 650;
+  color: var(--ink);
+}
+.cloud-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 0.8rem;
+}
+.cloud-table th,
+.cloud-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 6px 6px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.cloud-table th {
+  color: var(--muted);
+  font-weight: 600;
+  border-top: 0;
+}
+.cloud-table tr.is-active td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+.cloud-table tr.is-draft td {
+  color: var(--muted);
+}
+.cloud-pulse {
+  padding-block: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.pulse-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pulse-chip {
+  background: var(--panel-soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+}
+.pulse-chip[data-state="ok"] {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.pulse-chip[data-state="warn"] {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.pulse-chip[data-state="idle"],
+.pulse-chip[data-state="unknown"] {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .cloud-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#factory .capacity,
+#factory .cloud-view {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.capacity small {
+  color: var(--muted);
+}
+.capacity .pool-warning,
+.cloud-view .pool-warning {
+  color: var(--warn);
+}

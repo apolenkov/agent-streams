@@ -1,0 +1,170 @@
+/* One system of remarks: a remark goes to the whole page, a stream or a card. The button stands inside its block,
+   in its title row, and wakes when the owner points at the block or reaches the button with the keyboard. */
+[data-key] {
+  position: relative;
+  border-radius: var(--radius-lg, 12px);
+}
+
+/* 1. a block that takes a remark is a plate */
+.part[data-key]:has(> button.note):not(:has([data-key])) {
+  border: 1px solid var(--line, #dfe4ec);
+  background: var(--surface, #ffffff);
+  padding: 12px 14px 14px;
+}
+.part[data-key]:has(> button.note) {
+  margin-top: 16px;
+}
+.part[data-key]:has(> button.note) > h2,
+.part[data-key]:has(> button.note) > h3 {
+  margin-top: 0;
+  padding-right: 8.5rem;
+  min-height: 28px;
+}
+
+/* the button: inside the block, at the right of its title row */
+[data-key] > button.note {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  margin: 0;
+  z-index: 2;
+  height: auto;
+  min-height: 28px;
+  background: var(--surface, #ffffff);
+  color: var(--accent, #1d64d8);
+  border: 1px solid var(--line, #dfe4ec);
+  border-radius: var(--radius-sm, 8px);
+  white-space: nowrap;
+  display: block;
+  padding: 3px 9px;
+}
+[data-key] > button.note.has {
+  background: var(--warn-bg, #fff5e0);
+  color: var(--warn, #9a5b00);
+  border: 1px solid #f0d39a;
+}
+.stream > button.note {
+  top: 14px;
+}
+.node > button.note {
+  top: 4px;
+  right: 6px;
+}
+
+/* 2. the block wakes under the pointer or by the keyboard; till then its button waits out of sight */
+@media (hover: hover) {
+  [data-key] > button.note {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-key].hover > button.note,
+  [data-key] > button.note:focus-visible,
+  [data-key] > button.note.has,
+  [data-key] > button.note.reply,
+  [data-key]:has(> .nf) > button.note,
+  [data-key]:has(> details > .nf) > button.note {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* On a phone the owner points at a block in the pick mode; the answer to a request stays in sight. */
+@media (hover: none) {
+  [data-key] > button.note:not(.reply) {
+    display: none !important;
+  }
+}
+[data-key].hover,
+[data-key]:has(> button.note:hover),
+[data-key]:has(> button.note:focus-visible) {
+  outline: 2px solid var(--accent, #1d64d8);
+  outline-offset: 1px;
+  background-color: #edf4ff;
+}
+.stream.hover > details,
+.node.hover > details,
+.stream:has(> button.note:is(:hover, :focus-visible)) > details,
+.node:has(> button.note:is(:hover, :focus-visible)) > details {
+  background: #edf4ff;
+}
+body.picking main,
+body.picking main * {
+  cursor: crosshair;
+}
+
+/* 3. what is written is seen on its block; the open field belongs to it */
+[data-key].noted:not(.hover):not(:has(> button.note:is(:hover, :focus-visible))) {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+[data-key]:has(> .nf, > details > .nf):not(.hover):not(
+    :has(> button.note:is(:hover, :focus-visible))
+  ) {
+  outline: 2px solid var(--accent, #1d64d8);
+  outline-offset: -2px;
+}
+[data-key] > .nf,
+[data-key] > details > .nf {
+  position: static;
+  grid-column: 1 / -1;
+  width: auto;
+  margin: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line, #dfe4ec);
+  border-radius: 0 0 var(--radius-md, 10px) var(--radius-md, 10px);
+}
+.stream:has(> .nf),
+.node:has(> .nf) {
+  background: var(--surface, #ffffff);
+  padding-bottom: 10px;
+}
+.stream > .nf,
+.stream > details > .nf,
+.node > .nf {
+  margin: 8px 10px 0;
+}
+
+/* 4. the mark lies on the top edge: nothing in the block moves when it appears */
+[data-key] > .mark {
+  position: absolute;
+  top: -0.7em;
+  left: 12px;
+  z-index: 3;
+  padding: 0 8px;
+  line-height: 1.4;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--warn, #9a5b00);
+  background: var(--warn-bg, #fff5e0);
+  border: 1px solid #f0d39a;
+  border-radius: 6px;
+}
+
+@media (max-width: 900px) {
+  .part[data-key]:has(> button.note):not(:has([data-key])) {
+    padding: 12px 10px;
+  }
+  .part[data-key]:has(> button.note) > h2,
+  .part[data-key]:has(> button.note) > h3 {
+    padding-right: 8rem;
+    font-size: 1.375rem;
+  }
+}
+
+/* A long name of a card does not push its field off a phone: the whole of it is in the gathered text. */
+@media (max-width: 760px) {
+  [data-key] .nf > label {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+/* A field on top of a long block leaves the line of the button free. */
+[data-key]:has(> .nf:first-child),
+.part[data-key]:has(> button.note):has(> .nf:first-child):not(:has([data-key])) {
+  padding-top: 3rem;
+}
+[data-key] > .nf:first-child {
+  margin-top: 0;
+}
