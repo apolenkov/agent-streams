@@ -1,5 +1,7 @@
 # Changelog
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) for vulnerability reporting.
+
 ## 1.1.0
 
 - Review process changes as tasks; the Dispatcher merges them.
