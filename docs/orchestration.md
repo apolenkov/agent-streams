@@ -42,6 +42,16 @@ Before parallel work, record the base commit, owner, files and branch for each a
 - On failure, leave the error visible until the receiving worker acknowledges the handoff and next action.
 - An overview entry or a closed tab alone is not proof of completion.
 
+### Analytical child-window cleanup
+
+- Check live worker state periodically (for example, every ten minutes) alongside the shared coordination log.
+- Auto-close only confirmed finished analytical child tabs whose live state is idle or done.
+- Require explicit parent acceptance or a saved cloud result with evidence; a quiet tab alone is not proof.
+- Immediately before closing, confirm the tab is unfocused and its input prompt is empty; leave it open if unsure.
+- Never auto-close stream leads, owner-owned discussion tabs, active workers, focused tabs, or tabs with unsent input.
+- If a finished child stays idle for ten minutes or more without acceptance, ping both the parent lead and the child instead of closing it.
+- Record the accepted result in the shared log before cleanup, and keep errors visible until handoff.
+
 ## How work is accepted
 
 ```text
