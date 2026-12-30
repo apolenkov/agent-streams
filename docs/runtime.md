@@ -51,6 +51,29 @@ The five tabs are **Overview**, **Diagram and roles**, **Scores**, **Cleanup** a
 
 A local collector can supply display-only reports. Run `node "$cli" board --reports < examples/reports.json` with the [sample format](../examples/reports.json). Each list is optional. Quota usage is a percentage. Repository assessments use a 1000-point scale. Entries are plain text. Restrict input to authorized, sanitized fields. A refresh without reports removes the previous report values. No collector or agent is started by this command.
 
+### Connect an existing tracker
+
+Keep the current tracker as the only place to claim and accept work. With a private directory and a prepared, display-only export, you can skip queue setup entirely.
+
+```sh
+export STREAMS_HOME="$(mktemp -d)"
+node orchestrator/cli.ts board --source < examples/tracker.json
+```
+
+The [tracker export](../examples/tracker.json) includes the observation time in UTC, a required review count, tasks with unique IDs and optional agent roles. It accepts the same optional lists as the [reports example](../examples/reports.json). Task phases describe the source's status. They cannot create a local approval, command or release. The two export modes use separate directories and never share task records. Use a dedicated private directory for each independent deployment.
+
+| List                  | What the collector can include                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `sessions`            | State, observation time, task and shared resource. Only active assignments to the same resource count as overlaps.        |
+| `inventory`           | Project, linked task, warning and status. The view flags missing links and task discrepancies. It cannot remove anything. |
+| `ratings`             | Dated assessments, build result, remaining work and archive flag. Undated entries have no trend.                          |
+| `archive`             | Dated requests, answers, deadlines, task references and evidence as plain text.                                           |
+| `quotas` and `alerts` | Usage percentages and display messages.                                                                                   |
+
+Feed the same command again from your existing collector to update the file. The idle overview checks the local file once per minute. A draft, a focused control or a detail tab defers automatic reload. The displayed time comes from the source. After ten minutes the view marks it stale. Keep local exports off public servers. This command starts no listener and runs no commands from the input.
+
+### Delivery and updates
+
 The standalone export has no receiver. An existing local host can expose its own trusted `DOOR.ready()` and asynchronous `DOOR.send(text)` before each page loads. Only then does that page offer **Send**. The receiver confirms delivery with true or a nonempty receipt ID. A failed or missing acknowledgement leaves the draft intact. The offline pages allow no external connections. Do not put connection settings in the repository or in an exported snapshot.
 
 Keep the generated folder private. A snapshot includes task descriptions and evidence. It has no model credentials, network service or automatic connection to a workstation. Regenerating a snapshot replaces only its data file. A change to the UI creates a separate versioned folder. Tampered UI files block the refresh.

@@ -50,16 +50,89 @@
     wrap.title = String(score) + " / " + max;
   };
 
-  const ratings = globalThis.STREAMS.ratings ?? [];
+  const change = ({ score, prior }, label) => {
+    if (prior === undefined || score === undefined) return "";
+    const delta = score - prior;
+    return label + " · " + prior + " → " + score + " (" + (delta > 0 ? "+" : "") + delta + ")";
+  };
+
+  const assessments = (source) => {
+    const latest = new Map();
+    const dated = source
+      .filter((row) => row.updated)
+      .toSorted((a, b) => Date.parse(a.updated) - Date.parse(b.updated));
+    const items = dated.map((item) => {
+      const before = latest.get(item.name);
+      const prior = before?.updated === item.updated ? before.prior : before?.score;
+      const row = { ...item, prior, date: day(item.updated) };
+      latest.set(item.name, row);
+      return row;
+    });
+    // An undated report is valid but never supplies a baseline for a dated measurement.
+    const undated = source
+      .filter((row) => !row.updated)
+      .map((row) => ({ ...row, date: "Undated" }));
+    return [...items.toReversed(), ...undated].map((row) => ({
+      ...row,
+      latest: !row.updated || latest.get(row.name) === row,
+    }));
+  };
+  const ratingDetails = (body, item) => {
+    el(body, "p", item.text);
+    if (!item.debts?.length) return;
+    el(body, "strong", "Outstanding work");
+    const debts = el(body, "ul.debts");
+    for (const debt of item.debts) el(debts, "li", debt);
+  };
+  const ratingRow = (parent, item) => {
+    const row = el(parent, "div.entry");
+    const details = el(row, "details");
+    const summary = el(details, "summary.score");
+    el(summary, "span.repo", item.name);
+    gauge(summary, item.score);
+    el(summary, "span.seen", item.updated ? stamp(item.updated) : item.date);
+    const trend = change(item, "Previous score");
+    if (trend) el(summary, "span.back", trend);
+    if (item.build) el(summary, "span.build", "Build · " + item.build);
+    ratingDetails(el(details, "div.kids"), item);
+  };
+  const ratingList = (parent, entries) => {
+    const table = el(parent, "div.table");
+    for (const item of entries) ratingRow(table, item);
+  };
+  const showRatings = (parent, rows, selected) => {
+    parent.replaceChildren();
+    const matching = rows.filter(
+      (row) => selected === "all" || (selected === "latest" && row.latest) || row.date === selected,
+    );
+    ratingList(
+      parent,
+      matching.filter((row) => !row.archived),
+    );
+    const archived = matching.filter((row) => row.archived);
+    if (!archived.length) return;
+    const fold = el(parent, "details.fold");
+    fold.id = "sc-archive";
+    el(fold, "summary", "Archived assessments · " + archived.length);
+    ratingList(fold, archived);
+  };
+  const ratings = assessments(globalThis.STREAMS.ratings ?? []);
   if (ratings.length) {
     const box = el(root, "section");
+    box.id = "assessments";
     el(box, "h2", "Repository assessments");
-    for (const entry of ratings) {
-      const panel = el(box, "details.entry");
-      const summary = el(panel, "summary.score", entry.name + " ");
-      gauge(summary, entry.score);
-      el(panel, "p", entry.text);
-    }
+    const dates = Array.from(new Set(ratings.map((row) => row.date)));
+    const choices = [
+      ["latest", "Latest by project"],
+      ["all", "All dates"],
+      ...dates.map((d) => [d, d]),
+    ];
+    const picker = split(box, ["Assessment date", choices], (value) =>
+      showRatings(area, ratings, value),
+    );
+    picker.id = "assessment-date";
+    const area = el(box, "div");
+    showRatings(area, ratings, picker.value);
   }
 
   const roles = (rows) => {
@@ -90,20 +163,6 @@
     }
     if (score !== undefined) el(body, "p.grey", String(max - score) + " points below the maximum");
   };
-  const change = ({ score, prior }) => {
-    if (prior === undefined || score === undefined) return "";
-    const delta = score - prior;
-    return (
-      "Previous score by this reviewer · " +
-      prior +
-      " → " +
-      score +
-      " (" +
-      (delta > 0 ? "+" : "") +
-      delta +
-      ")"
-    );
-  };
   const entry = (parent, review) => {
     const row = el(parent, "div.entry");
     const { title, by, score, verdict, current, updated } = review;
@@ -115,7 +174,7 @@
     const when = stamp(updated);
     el(summary, "span.seen", when);
     if (!current) el(summary, "span.back", "Superseded revision");
-    const trend = change(review);
+    const trend = change(review, "Previous score by this reviewer");
     if (trend) el(summary, "span.build", trend);
     breakdown(el(details, "div.kids"), review);
     noteButton(row, "Review of " + review.id + " by " + by + " · " + updated);

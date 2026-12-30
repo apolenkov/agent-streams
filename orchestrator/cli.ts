@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 
 import { handoff, runLocal } from "../integrations/handoff.ts";
-import { publishBoard } from "./board.ts";
+import { publishBoard, queueData } from "./board.ts";
 import { snapshot, suite } from "./git.ts";
 import { assignment, field, lookup } from "./queue.ts";
-import { reports } from "./reports.ts";
+import { reports, tracker } from "./reports.ts";
 import { initialize, readQueue, record } from "./store.ts";
 import { requireThat } from "./team.ts";
 
@@ -23,7 +23,7 @@ Set STREAMS_HOME to a private directory outside Git.
   check ID REV pass|fail PROOF
   review ID REVIEWER REV pass|fix PROOF
   finish ID REVIEWER REV DELIVERY CLEANUP
-  list | show ID | board [--reports < FILE]`;
+  list | show ID | board [--reports < FILE] | board --source < FILE`;
 
 const json = (data: unknown): string => JSON.stringify(data, null, 2);
 
@@ -43,7 +43,6 @@ const HANDOFF_LENGTH = 3;
 const OWNER_ONLY = 0o077;
 const LENGTHS = new Map([
   ["list", 1],
-
   ["show", 2],
   ["brief", HANDOFF_LENGTH],
   ["run", HANDOFF_LENGTH],
@@ -74,12 +73,14 @@ function verify(id: string, base: string): string {
 
 function board(args: readonly string[]): string {
   const [, base] = args;
+  if (base === "--source" && args.length === 2)
+    return publishBoard(tracker(readFileSync(0, "utf8")), "tracker");
   requireThat(
     args.length === 1 || (base === "--reports" && args.length === 2),
     "Expected board [--reports]",
   );
   const state = readQueue();
-  return publishBoard(state, base ? reports(readFileSync(0, "utf8")) : {});
+  return publishBoard(queueData(state, base ? reports(readFileSync(0, "utf8")) : {}), "queue");
 }
 
 function main(args: readonly string[]): string {

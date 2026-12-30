@@ -19,17 +19,16 @@ export function privateFolder(): string {
     info.isDirectory() && !(info.mode & PRIVATE_BITS) && info.uid === process.getuid?.(),
     "Use a private directory owned by you (mode 700)",
   );
-  return folder;
-}
-
-function databasePath(initial: boolean): string {
-  const folder = privateFolder();
   let path = folder;
   while (dirname(path) !== path) {
     requireThat(!existsSync(join(path, ".git")), "Keep the queue outside Git");
     path = dirname(path);
   }
-  const file = join(folder, FILE);
+  return folder;
+}
+
+function databasePath(initial: boolean): string {
+  const file = join(privateFolder(), FILE);
   const found = lstatSync(file, { throwIfNoEntry: false });
   if (initial) requireThat(!found, "Queue already exists");
   else

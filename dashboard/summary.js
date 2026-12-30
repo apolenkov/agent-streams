@@ -309,6 +309,32 @@
     frame.title = label;
     if (frame.getAttribute("src") !== url) frame.src = url;
   };
+  // Re-read only the local export. Let an editor, a detail tab or a pending reply finish first.
+  const minute = 60_000;
+  const idle = () =>
+    !document.hidden &&
+    !board.hidden &&
+    !reply.value &&
+    !reply.readOnly &&
+    document.activeElement === document.body;
+  const probe = "snapshot-refresh";
+  const refresh = () => {
+    if (!idle() || $(probe)) return;
+    const file = document.createElement("script");
+    file.src = "data.js?refresh=" + Date.now();
+    file.id = probe;
+    const finish = () => file.remove();
+    file.onerror = finish;
+    file.onload = () => {
+      finish();
+      const next = globalThis.STREAMS;
+      globalThis.STREAMS = data;
+      if (idle() && next?.updated && JSON.stringify(next) !== JSON.stringify(data))
+        location.reload();
+    };
+    document.head.append(file);
+  };
+  if (location.protocol === "file:" && data?.updated) globalThis.setInterval(refresh, minute);
   globalThis.watchTime($("fresh"), data?.updated);
   $("reload").onclick = () => location.reload();
   globalThis.addEventListener("hashchange", activate);

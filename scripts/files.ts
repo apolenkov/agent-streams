@@ -8,6 +8,13 @@ export const ROOT = join(import.meta.dirname, "..");
 /** The text of a file by its path from the root. */
 export const read = (file: string): string => readFileSync(join(ROOT, file), "utf8");
 
+export function readObject(file: string): Record<string, unknown> {
+  const value: unknown = JSON.parse(read(file));
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("Expected an object");
+  return Object.fromEntries(Object.entries(value));
+}
+
 /** Every file of a folder, as paths from the root, but the checkout itself and the installed packages. */
 const walk = (folder: string): string[] =>
   readdirSync(folder, { withFileTypes: true })

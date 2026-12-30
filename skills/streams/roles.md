@@ -1,6 +1,6 @@
 # Roles and independence
 
-Assign responsibility by capability and permission. A role describes a job. It grants no access. Use the project's actual policy for reviewer eligibility, protected changes, budgets and release rights.
+Assign responsibility by capability and permission. Address a handoff to a role. Keep the current assignee, client and model family in the task record. Check availability, limits and data access before assigning work. Use the project's actual policy for reviewer eligibility, protected changes, budgets and release rights.
 
 | Responsibility | Selection check                                                                           |
 | -------------- | ----------------------------------------------------------------------------------------- |

@@ -42,8 +42,11 @@ const shareAgent = ({ name, family, role }: State["team"]["agents"][number]) => 
   role,
 });
 
-function snapshot({ team, queue, events }: State, reports: Record<string, unknown>): string {
-  const data = {
+export function queueData(
+  { team, queue, events }: State,
+  reports: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
     updated: new Date().toISOString(),
     reviews: team.reviews,
     agents: team.agents.map(shareAgent),
@@ -51,6 +54,9 @@ function snapshot({ team, queue, events }: State, reports: Record<string, unknow
     events,
     ...reports,
   };
+}
+
+function snapshot(data: Record<string, unknown>): string {
   // The file is loaded as a script. A task is always text, including closing tags and line separators.
   const json = JSON.stringify(data)
     .replaceAll("<", "\\u003c")
@@ -78,9 +84,10 @@ function build(folder: string, assets: readonly { file: string; bytes: Buffer }[
   renameSync(temp, folder);
 }
 
-function prepare(): string {
+function prepare(source: string): string {
   const assets = ASSETS.map((file) => ({ file, bytes: readAsset(file) }));
   const digest = createHash("sha256");
+  digest.update(source);
   for (const { file, bytes } of assets) digest.update(file).update(bytes);
   const folder = join(privateFolder(), "board-" + digest.digest("hex").slice(0, SHORT));
   if (!lstatSync(folder, { throwIfNoEntry: false })) {
@@ -96,13 +103,13 @@ function prepare(): string {
 }
 
 /** Replace only the data file. Older UI versions keep separate folders for rollback. */
-export function publishBoard(state: State, reports: Record<string, unknown> = {}): string {
-  const folder = prepare();
+export function publishBoard(data: Record<string, unknown>, source: "tracker" | "queue"): string {
+  const folder = prepare(source);
   const file = join(folder, "data.js");
   const previous = lstatSync(file, { throwIfNoEntry: false });
   requireThat(!previous || previous.isFile(), "Unsafe snapshot file");
   const temp = join(folder, randomUUID());
-  writeFileSync(temp, snapshot(state, reports), { flag: "wx" });
+  writeFileSync(temp, snapshot(data), { flag: "wx" });
   renameSync(temp, file);
   return pathToFileURL(join(folder, "index.html")).href + "#board";
 }

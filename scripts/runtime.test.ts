@@ -176,3 +176,31 @@ test("refuse a queue whose file permissions were broadened", () => {
   chmodSync(file, 0o600);
   assert.equal(cli("list"), "[]");
 });
+
+test("display an existing tracker without creating, claiming or rewriting queue work", () => {
+  const { dir, options, cli } = fixture();
+  const source = read("examples/tracker.json");
+  const render = (input: string) =>
+    execFileSync(process.execPath, [script, "board", "--source"], {
+      ...options,
+      input,
+      encoding: "utf8",
+      stdio: "pipe",
+    }).trim();
+  const url = render(source);
+  const file = new URL("data.js", url);
+  const original = readFileSync(file, "utf8");
+  assert.match(original, /Prepare a print view/u);
+  assert.equal(existsSync(join(dir, "queue.sqlite")), false);
+  assert.throws(() => render("[]"));
+  assert.equal(readFileSync(file, "utf8"), original);
+  cli("init");
+  const other = cli("board");
+  assert.notEqual(other, url);
+  assert.equal(render(source.replace("Prepare", "Check")), url);
+  assert.match(readFileSync(file, "utf8"), /Check a print view/u);
+  assert.equal(cli("list"), "[]");
+  assert.doesNotMatch(readFileSync(new URL("data.js", other), "utf8"), /print view/u);
+  mkdirSync(join(dir, ".git"));
+  assert.throws(() => render(source));
+});

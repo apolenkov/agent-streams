@@ -7,16 +7,22 @@ import { after, before, test } from "node:test";
 
 import { type Browser, chromium, type Locator, type Page } from "playwright-core";
 
-import { read, ROOT } from "../files.ts";
+import { read, readObject, ROOT } from "../files.ts";
 
 const home = mkdtempSync(join(tmpdir(), "dashboard-"));
 const literal = 'Example <em id="injected">label</em> ' + "x".repeat(84);
 const shared: { browser?: Browser; address: string } = { address: "" };
+function trackerExample(): string {
+  const basic = readObject("examples/tracker.json");
+  const reports = readObject("examples/reports.json");
+  return JSON.stringify({ ...basic, ...reports });
+}
+
 const cli = (...args: string[]): string =>
   execFileSync(process.execPath, [join(ROOT, "orchestrator/cli.ts"), ...args], {
     cwd: home,
     env: { PATH: process.env.PATH, HOME: home, STREAMS_HOME: home },
-    input: read("examples/team.json"),
+    input: args.includes("--source") ? trackerExample() : read("examples/team.json"),
     encoding: "utf8",
   }).trim();
 
@@ -141,10 +147,10 @@ async function search(page: Page): Promise<void> {
   await selectTab(page, "board");
   await page.locator("#tasks .task-title").waitFor();
 }
-async function offline(page: Page, errors: string[]): Promise<void> {
+async function offline(page: Page, errors: string[], address = shared.address): Promise<void> {
   const timeout = 5_000;
   page.setDefaultTimeout(timeout);
-  const folder = new URL(".", shared.address).href;
+  const folder = new URL(".", address).href;
   assert.ok(folder.startsWith("file:"));
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("requestfailed", (request) => errors.push(request.url()));
@@ -152,31 +158,29 @@ async function offline(page: Page, errors: string[]): Promise<void> {
     route.request().url().startsWith(folder) ? route.continue() : route.abort(),
   );
 }
-for (const width of [1440, 360]) {
-  test(`Exported dashboard at ${width}`, async () => {
-    assert.ok(shared.browser);
-    const phone = width === 360;
-    const page = await shared.browser.newPage({
-      viewport: { width, height: 900 },
-      hasTouch: phone,
-      isMobile: phone,
-      colorScheme: "light",
-      reducedMotion: "reduce",
-    });
-    const errors: string[] = [];
-    try {
-      await offline(page, errors);
-      await page.goto(shared.address);
-      await overview(page);
-      await enlarged(page);
-      await controls(page);
-      await results(page);
-      await search(page);
-      assert.deepEqual(errors, []);
-    } finally {
-      await page.close();
-    }
+async function visit(
+  width: number,
+  address: string,
+  check: (page: Page) => Promise<void>,
+): Promise<void> {
+  assert.ok(shared.browser);
+  const phone = width === 360;
+  const page = await shared.browser.newPage({
+    viewport: { width, height: 900 },
+    hasTouch: phone,
+    isMobile: phone,
+    colorScheme: "light",
+    reducedMotion: "reduce",
   });
+  const errors: string[] = [];
+  try {
+    await offline(page, errors, address);
+    await page.goto(address);
+    await check(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
 }
 
 test("A configured receiver must acknowledge each delivery before clearing the draft", async () => {
@@ -227,6 +231,104 @@ test("A configured receiver must acknowledge each delivery before clearing the d
       await panel.locator("body").getAttribute("data-message"),
       "Flow and roles · " + note,
     );
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
+async function reportScores(page: Page): Promise<void> {
+  await selectTab(page, "scores");
+  const frame = page.frameLocator("#view");
+  const scores = frame.locator("#assessments");
+  await scores.locator(".back").filter({ hasText: "940 → 970 (+30)" }).waitFor();
+  await scores.locator("summary.score").first().click();
+  await scores.locator(".debts li").filter({ hasText: "Check print margins" }).waitFor();
+  await scores.locator(".build").filter({ hasText: "Passed" }).waitFor();
+  await scores.locator("#assessment-date").selectOption("all");
+  await scores.locator("#sc-archive summary").first().click();
+  await scores.locator("#sc-archive .repo").filter({ hasText: "Old manual" }).waitFor();
+  await scores.getByText("Keyboard checks passed").waitFor({ state: "attached" });
+  await fits(frame.locator("html"));
+}
+
+async function inventory(page: Page): Promise<void> {
+  await selectTab(page, "garbage");
+  const frame = page.frameLocator("#view");
+  await frame.getByText("No linked task").waitFor();
+  await frame.getByText("Task still open").waitFor();
+  await frame.locator("#inventory-project").selectOption("Handbook");
+  await frame.locator("#inventory-state").selectOption("warning");
+  await frame.getByText("Missing task · missing").waitFor();
+  assert.equal(await frame.locator(".inventory-item").count(), 1);
+  await frame.locator("#inventory-state").selectOption("keep");
+  assert.equal(await frame.locator(".inventory-item").count(), 0);
+  await fits(frame.locator("html"));
+}
+
+async function requests(page: Page): Promise<void> {
+  await selectTab(page, "journal");
+  const frame = page.frameLocator("#view");
+  await frame.locator("#journal-archive > summary").click();
+  await frame.locator("#only-archive").click();
+  const row = frame.locator("#journal .remark.archived");
+  await frame.locator("#find").fill("page preview");
+  await row.locator(".answer").filter({ hasText: "Print view added" }).waitFor();
+  await row.locator(".due").waitFor();
+  await fits(frame.locator("html"));
+  await row.locator(".top a").click();
+  await page.locator('#tasks [data-card="card-guide"]').waitFor();
+}
+
+async function verifyTracker(page: Page): Promise<void> {
+  await page.locator("#fresh.stale").waitFor();
+  await page.getByText("Stale report").first().waitFor();
+  assert.equal(await page.getByText("Resource overlap", { exact: false }).count(), 2);
+  assert.equal(await page.locator('#sessions [data-state="idle"] .pool-warning').count(), 0);
+  await fits(page.locator("html"));
+  await selectTab(page, "live");
+  await page.frameLocator("#view").locator("#sessions").waitFor();
+  await reportScores(page);
+  await inventory(page);
+  await requests(page);
+}
+
+for (const width of [1440, 360]) {
+  test(`Exported dashboard at ${width}`, async () => {
+    await visit(width, shared.address, async (page) => {
+      await overview(page);
+      await enlarged(page);
+      await controls(page);
+      await results(page);
+      await search(page);
+    });
+  });
+  test(`Tracker reports, archived requests and cleanup at ${width}`, async () => {
+    await visit(width, cli("board", "--source"), verifyTracker);
+  });
+}
+
+test("an idle overview refreshes from the same local file and preserves a live draft", async () => {
+  assert.ok(shared.browser);
+  const page = await shared.browser.newPage();
+  const errors: string[] = [];
+  const minute = 60_000;
+  try {
+    await offline(page, errors);
+    await page.clock.install();
+    await page.goto(shared.address);
+    const input = page.locator("#response");
+    await input.fill("Unsaved reply");
+    cli("add", "inserted", "New assignment", "Refresh");
+    assert.equal(cli("board"), shared.address);
+    await page.clock.fastForward(minute);
+    assert.equal(await input.inputValue(), "Unsaved reply");
+    assert.equal(await page.getByText("New assignment").count(), 0);
+    await input.clear();
+    await input.blur();
+    await page.clock.fastForward(minute);
+    await page.getByText("New assignment").waitFor();
+    assert.equal(page.url(), shared.address);
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

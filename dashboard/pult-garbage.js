@@ -1,6 +1,6 @@
 {
   const { tasks, updated } = globalThis.STREAMS;
-  const { byId, el, stamp, split, taskLink, noteButton, history } = globalThis.PANELS;
+  const { byId, el, stamp, split, taskLink, noteButton, cardMap, history } = globalThis.PANELS;
   const detailId = "junk-detail";
   const dayMs = 86_400_000;
   const root = byId("garbage");
@@ -36,13 +36,99 @@
   const waiting = count(items, "check");
   el(bar, "p.verdict", waiting + " awaiting a delivery and cleanup check");
   const { inventory = [], alerts = [] } = globalThis.STREAMS;
-  for (const [label, rows] of [
-    ["File inventory", inventory],
-    ["Alerts", alerts],
-  ]) {
-    const section = el(bar, "details");
-    el(section, "summary", label + " · " + (rows.length || "No entries supplied"));
-    for (const row of rows) el(section, "p", row.name + " · " + row.text);
+  const notices = el(bar, "details");
+  el(notices, "summary", "Alerts · " + (alerts.length || "No entries supplied"));
+  for (const row of alerts) el(notices, "p", row.name + " · " + row.text);
+
+  // An inventory item and the related task have independent lifetimes.
+  const states = new Map([
+    ["keep", "Keep"],
+    ["pending", "Pending"],
+    ["done", "Done"],
+    ["unknown", "Not reported"],
+  ]);
+  const mismatch = (item, card) => {
+    if (item.state === "done" && card.phase !== "done") return "Task still open";
+    if (item.state === "pending" && card.phase === "done") return "Cleanup still pending";
+    return "";
+  };
+  const checkLink = (item, card) => {
+    if (!item.task) return "No linked task";
+    if (!card) return "Missing task · " + item.task;
+    return mismatch(item, card);
+  };
+  const inspect = (item) => {
+    const card = cardMap.get(item.task);
+    const warnings = [item.warning, checkLink(item, card)].filter(Boolean);
+    return { ...item, state: item.state ?? "unknown", warnings, card };
+  };
+  const showItem = (box, item) => {
+    const row = el(box, "div.inventory-item");
+    const line = el(row, "p.jline");
+    el(line, "strong", item.name);
+    line.append(" · " + states.get(item.state));
+    if (item.updated) line.append(" · " + stamp(item.updated));
+    el(row, "p.jline", item.text);
+    if (item.card) {
+      const link = el(row, "p.jline");
+      taskLink(link, item.card.id);
+      link.append(" · " + item.card.phase);
+    }
+    for (const warning of item.warnings) el(row, "p.jline.alert", warning);
+  };
+  const showProject = (parent, [name, rows]) => {
+    const box = el(parent, "div.project");
+    if (rows.some((row) => row.warnings.length)) box.classList.add("is-check");
+    const head = el(box, "div.phead");
+    el(head, "b.pname", name ?? "No project");
+    el(head, "b", String(rows.length));
+    noteButton(box, "Inventory · " + (name ?? "No project"));
+    for (const item of rows) showItem(box, item);
+  };
+  const projectChoices = (rows) => {
+    const names = new Set(rows.map((item) => item.project).filter(Boolean));
+    return [...names].toSorted().map((name) => [name, name]);
+  };
+  const inventoryFilters = (panel, rows, refresh) => {
+    const projectPick = split(panel, ["Project", [["", "All"], ...projectChoices(rows)]], refresh);
+    projectPick.id = "inventory-project";
+    projectPick.style.maxWidth = "calc(100% - 8px)";
+    const status = split(
+      panel,
+      ["State", [["", "All"], ["warning", "Warnings"], ...states]],
+      refresh,
+    );
+    status.id = "inventory-state";
+    return { projectPick, status };
+  };
+  const inventoryPanel = () => {
+    const panel = el(root, "section");
+    panel.id = "inventory";
+    el(panel, "h2", "File inventory");
+    if (!inventory.length) {
+      el(panel, "p.grey", "No entries supplied");
+      return;
+    }
+    const rows = inventory.map(inspect);
+    const { projectPick, status } = inventoryFilters(panel, rows, refresh);
+    const summary = el(panel, "p.grey");
+    summary.setAttribute("role", "status");
+    const list = el(panel, "div.projects");
+    function refresh() {
+      const selected = rows.filter(
+        (item) => !projectPick.value || projectPick.value === item.project,
+      );
+      const current = selected.filter((item) => matches(item, status.value));
+      const warned = current.filter((row) => row.warnings.length).length;
+      summary.textContent = `${current.length} of ${rows.length} items · ${warned} with warnings`;
+      list.replaceChildren();
+      for (const group of Map.groupBy(current, (item) => item.project)) showProject(list, group);
+    }
+    refresh();
+  };
+  function matches(item, value) {
+    if (value === "warning") return item.warnings.length > 0;
+    return !value || value === item.state;
   }
   const strip = el(bar, "div.kpi-strip");
   const controls = el(bar, "div.switch");
@@ -156,4 +242,5 @@
   }
   for (const [key, title] of options) filter(key, title);
   draw();
+  inventoryPanel();
 }

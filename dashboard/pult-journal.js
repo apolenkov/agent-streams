@@ -1,5 +1,5 @@
 {
-  const { tasks, events } = globalThis.STREAMS;
+  const { tasks, events, archive: requests = [] } = globalThis.STREAMS;
   const { byId, el, stamp, day, taskLink, noteButton, cardMap, history } = globalThis.PANELS;
   const root = byId("journal");
   const archive = byId("journal-archive");
@@ -18,14 +18,16 @@
     }
   }
   const since = sessionStart();
-  const byTime = (a, b) => b.updated.localeCompare(a.updated);
+  const byTime = (a, b) => Date.parse(b.updated) - Date.parse(a.updated);
+  const inSession = (row) => Date.parse(row.updated) >= Date.parse(since);
+  const today = (row) => day(row.updated) === day(Date.now());
   const records = events.toSorted(byTime);
   const slices = {
     open: tasks.filter((t) => t.phase !== "done"),
     all: tasks,
     done: tasks.filter((t) => t.phase === "done"),
-    session: records.filter((e) => e.updated >= since),
-    day: records.filter((e) => day(e.updated) === day(Date.now())),
+    session: records.filter(inSession),
+    day: records.filter(today),
   };
   const phrase = () => search.value.trim().toLocaleLowerCase();
   const includes = (parts) => parts.join(" ").toLocaleLowerCase().includes(phrase());
@@ -41,6 +43,56 @@
     ]);
   const matchesEvent = (event) =>
     includes([event.id, cardMap.get(event.id)?.title, ...event.input]);
+  const archived = requests.toSorted(byTime);
+  const past = {
+    open: [],
+    done: archived.filter((item) => cardMap.get(item.task)?.phase === "done"),
+    all: archived,
+    day: archived.filter(today),
+    session: archived.filter(inSession),
+    archive: archived,
+  };
+  if (archived.length) {
+    const button = el(archive.querySelector(".switch"), "button", "Archived requests ");
+    button.type = "button";
+    button.id = "only-archive";
+    el(button, "b").id = "num-archive";
+    views.push("archive");
+    slices.archive = [];
+  }
+  const matchesRequest = ({ name, text, updated, reply, proof, deadline, task }) =>
+    includes([
+      name,
+      text,
+      updated,
+      stamp(updated),
+      reply,
+      proof,
+      deadline,
+      deadline && stamp(deadline),
+      task,
+      cardMap.get(task)?.title,
+    ]);
+  const request = (parent, item) => {
+    const row = el(parent, "div.remark.p-own.archived");
+    const meta = el(el(row, "div.top"), "small", stamp(item.updated) + " · " + item.name);
+    if (cardMap.has(item.task)) {
+      meta.append(" · ");
+      taskLink(meta, item.task);
+    } else if (item.task) meta.append(" · " + item.task);
+    el(row, "b.ask", item.text);
+    if (item.reply) el(row, "div.answer", item.reply);
+    if (item.proof) el(row, "div.proof", "Evidence · " + item.proof);
+    if (item.deadline) el(el(row, "div.chips"), "span.due", "Due · " + stamp(item.deadline));
+  };
+  const requestView = () => {
+    const rows = state.view === "open" && phrase() ? archived : past[state.view];
+    const matching = rows.filter(matchesRequest);
+    if (!matching.length && state.view !== "archive") return;
+    el(root, "h3.rank.own", "Archived requests · " + matching.length);
+    const list = el(root, "div.remarks");
+    for (const item of matching) request(list, item);
+  };
   const phase = (task) => (task.hold ? "paused" : task.phase);
 
   const palette = new Map([
@@ -125,12 +177,12 @@
   }
   const progress = () => {
     const share = byId("jshare");
-    share.hidden = !tasks.length || ["day", "session"].includes(state.view);
+    share.hidden = !tasks.length || ["day", "session", "archive"].includes(state.view);
     const value = tasks.length ? Math.round((slices.done.length * percent) / tasks.length) : 0;
     share.setAttribute("aria-valuenow", String(value));
     byId("jshare-fill").style.width = value + "%";
     for (const view of views) {
-      byId("num-" + view).textContent = slices[view].length;
+      byId("num-" + view).textContent = slices[view].length + past[view].length;
       byId("only-" + view).setAttribute("aria-pressed", String(state.view === view));
     }
   };
@@ -138,7 +190,8 @@
     root.replaceChildren();
     progress();
     if (["day", "session"].includes(state.view)) eventView();
-    else taskView();
+    else if (state.view !== "archive") taskView();
+    requestView();
     notes();
   }
   function choose(view) {
@@ -155,6 +208,7 @@
   for (const view of views) byId("only-" + view).onclick = () => choose(view);
   archive.ontoggle = () => {
     if (!archive.open && state.view !== "open") choose("open");
+    if (archive.open && state.view === "open" && archived.length) choose("archive");
   };
   search.oninput = draw;
   globalThis.addEventListener("hashchange", fromHash);
