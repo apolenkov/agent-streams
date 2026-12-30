@@ -170,7 +170,15 @@ npm ci && npm test
 npm run test:browser
 ```
 
-The first command pair runs the static checks and unit tests; the last checks the live page in Chrome.
+Local verification scripts (run after `npm ci`):
+
+- `npm test` — all static checks and unit tests; run this before opening a PR.
+- `npm run typecheck` — TypeScript checks.
+- `npm run lint` — ESLint checks.
+- `npm run format` — Prettier formatting check (does not edit files).
+- `npm run standards:verify` — verify the shared standards checksum.
+
+`npm run test:browser` checks the live page in Chrome.
 For a different Chromium executable, run `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/to/chromium npm run test:browser`.
 Both test commands require a complete passing result.
 
