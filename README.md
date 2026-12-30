@@ -73,6 +73,7 @@ The rest of the repository:
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community standards and private reporting.
 - [AGENTS.md](AGENTS.md) — for the agent that edits this repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — local checks and the required secret scanner.
+- Contributors: see [orchestration](docs/orchestration.md) for cross-family review and exact-version receipts; run `npm test` before opening a PR.
 
 ### Run the checks
 
