@@ -1,27 +1,30 @@
-# Stream: <topic>
+# Stream record
 
-STATUS · <hh:mm> · closed <N> of <M> · now: <what> · next: <what> · due <when>
+Fill in the applicable fields for the topic in a private record. Reuse an existing tracker if it already holds this information. Keep one entry per task.
 
-Goal: <what the owner gets>
-Repository: <where>
-Priority: <high | medium | low>
+## Goal
 
-## Tasks
+- Requested outcome and audience
+- Lead and scope
+- Limits, exclusions and any agreed deadline
 
-- [ ] <task> — state: <replied | working | done> — criterion: <what proves it> — proof link: <release, file or frame> — due <when>
+## Task
 
-## State
+- Task reference, phase and last update
+- Observable criteria and how to check them
+- Assignee, permitted work area and active handoffs
+- Starting revision, current candidate and content identity
+- Completed checks, review receipts and missing evidence
+- Next action and who will take it
 
-<where you stopped, branch, base SHA, head SHA, tree, open windows>
+## Pause or handoff
 
-## Waiting for
+- Reason for waiting and work that must stay stopped
+- Resume event, who will confirm it and where to check
+- Preserved changes, unresolved conflicts and decisions still needed
 
-<what, from whom, until what hour, why it can't be sooner, event that ends the pause, check or review link if applicable>
+## Completion
 
-## Fallback
-
-- <something to do while waiting>
-
-## Not doing now
-
-- <what and why>
+- Delivered revision, destination and proof of the requested outcome
+- Independent confirmation and any limits on what was observed
+- Cleanup completed, evidence retained and agreed follow-up

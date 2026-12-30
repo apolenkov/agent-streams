@@ -1,6 +1,6 @@
 {
   "name": "agent-streams",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -9,8 +9,8 @@
   },
   "scripts": {
     "test": "npm run standards:verify && npm run typecheck && npm run lint && npm run format && npm run spell && npm run ls-lint && npm run layers && npm run unused && npm run copies && npm run test:unit",
-    "test:unit": "node scripts/test-gate.ts 142 --experimental-test-coverage --test-coverage-include=scripts/scan-secrets.ts \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"scripts/*.test.ts\" \"scripts/page/*.test.ts\" \"scripts/push/*.test.ts\"",
-    "test:browser": "node scripts/test-gate.ts 8 \"scripts/page/*.spec.ts\"",
+    "test:unit": "node scripts/test-gate.ts 162 --experimental-test-coverage --test-coverage-include=scripts/scan-secrets.ts --test-coverage-include=orchestrator/queue.ts --test-coverage-include=orchestrator/team.ts --test-coverage-include=orchestrator/reports.ts --test-coverage-include=integrations/handoff.ts \"--test-coverage-include=scheme/*.js\" --test-coverage-lines=95 --test-coverage-functions=95 --test-coverage-branches=85 \"scripts/*.test.ts\" \"scripts/page/*.test.ts\" \"scripts/push/*.test.ts\"",
+    "test:browser": "node scripts/test-gate.ts 11 \"scripts/page/*.spec.ts\"",
     "standards:verify": "node standards/verify-hash.ts",
     "typecheck": "tsc -p tsconfig.json --pretty false && tsc -p tsconfig.scheme.json --pretty false",
     "lint": "eslint --max-warnings 0 .",

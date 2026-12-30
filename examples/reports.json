@@ -1,0 +1,7 @@
+{
+  "quotas": [{ "name": "Example account", "used": 36, "text": "Sample allowance" }],
+  "sessions": [{ "name": "Documentation", "text": "Review pending" }],
+  "alerts": [{ "name": "Example alert", "text": "Confirm the release target" }],
+  "inventory": [{ "name": "Draft preview", "text": "Keep until reviewed" }],
+  "ratings": [{ "name": "Guide", "score": 970, "text": "Keyboard and mobile checks passed" }]
+}

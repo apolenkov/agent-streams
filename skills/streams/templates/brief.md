@@ -1,33 +1,25 @@
-# Assignment: <name>
+# Assignment
 
-Role: <worker | acceptance | review>
-Owner's words: “<verbatim>”
-Goal and recipient: <why, and for whom>
-Repository and tree: <where>
-Commit of the main branch: <full SHA>
+Share only the fields the recipient needs. Keep private records at the source.
 
-## Criteria (1000 in total)
+## Outcome
 
-- <criterion> — <points> — check: <command, file or screenshot>
+- Task reference and assigned role
+- Requested result and acceptance criteria
+- Inputs, starting revision and workspace
 
-## What to do
+## Boundaries
 
-<scope>
+- Permitted actions, files and data
+- Exclusions, other active assignments and required approvals
+- Applicable project instructions and safety restrictions
+- Time or resource limits, stop conditions and contact for blockers
 
-## Never
+## Return
 
-- widen the scope or merge;
-- read or print secrets;
-- delete anything;
-- bypass hooks or permission denials;
-- <specific to this task>
+- Exact candidate revision and change summary
+- Checks performed, observed results and evidence references
+- Unchecked cases, blockers and remaining work
+- Who receives the result and through which authorized channel
 
-Unclear or contradictory — answer with a question.
-
-Spend limit: <time or limit>. At the limit, save what you have and return it.
-
-## What to return
-
-What changed, which checks you ran and their output, what is not done and why.
-
-For a review: commit <SHA>, answer with a receipt, attach the receipt template to this brief. The author doesn't write their own findings into the brief.
+For a review, include the base, candidate, content identity and authors. Ask the reviewer to reproduce the relevant behavior and return a [receipt](receipt.md). Leave the verdict to them.
