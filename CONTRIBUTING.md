@@ -2,6 +2,8 @@
 
 This repository is in English: tests fail on Cyrillic in any file outside the allow list in `scripts/language.test.ts`. If a file really needs Russian (a translation next to the original, Russian data or examples), add its path to that list with a one-line reason.
 
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
 ## Local checks
 
 Install [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) before testing or committing. On macOS run `brew install gitleaks` and check `gitleaks version`. If the version differs, download the matching release archive. Run `shasum -a 256 FILE` (replace `FILE` with the downloaded archive), then compare the result with the checksum file from that same release before using it.
