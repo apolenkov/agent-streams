@@ -219,7 +219,7 @@ const workflow: Check = ({ story, steps }) => {
   assert.match(step("goal"), /night plan and available capacity/u);
 };
 
-export const GUIDE = "skills/streams/rules.md";
+export const GUIDE = "docs/orchestration.md";
 
 function checkOrder(text: string, scope: "Every" | "On this computer, every"): void {
   assert.match(text, /lead on this computer records .*goal, conditions and deadline on the card/u);

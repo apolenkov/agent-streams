@@ -1,5 +1,13 @@
 # Changelog
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) for vulnerability reporting.
+
+## 1.2.0
+
+- Run the standalone skill in a client of your choice.
+- Optionally coordinate a local queue with revision checks, independent reviews, client handoffs and a private status page.
+- Keep team policy, schedules and runtime state separate from the installed instructions.
+
 ## 1.1.0
 
 - Review process changes as tasks; the Dispatcher merges them.

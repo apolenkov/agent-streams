@@ -1,0 +1,74 @@
+{
+  "quotas": [{ "name": "Sample account", "used": 36, "text": "Sample allowance" }],
+  "sessions": [
+    {
+      "name": "Writer",
+      "text": "Editing",
+      "state": "active",
+      "task": "guide",
+      "resource": "preview",
+      "updated": "2026-01-08T10:00:00Z"
+    },
+    { "name": "Builder", "text": "Rendering", "state": "active", "resource": "preview" },
+    { "name": "Reader", "text": "Available", "state": "idle", "resource": "preview" }
+  ],
+  "alerts": [{ "name": "Sample alert", "text": "Confirm the release target" }],
+  "inventory": [
+    {
+      "name": "Draft preview",
+      "text": "Keep until reviewed",
+      "project": "Manual",
+      "state": "keep"
+    },
+    {
+      "name": "Old export",
+      "text": "Archive after review",
+      "project": "Handbook",
+      "task": "missing",
+      "state": "pending",
+      "warning": "Check ownership",
+      "updated": "2026-01-08T12:00:00Z"
+    },
+    {
+      "name": "Guide branch",
+      "text": "Removed",
+      "project": "Manual",
+      "state": "done",
+      "task": "guide"
+    }
+  ],
+  "ratings": [
+    {
+      "name": "Manual",
+      "score": 970,
+      "text": "Mobile checks passed",
+      "updated": "2026-01-08T12:00:00Z",
+      "build": "Passed",
+      "debts": ["Check print margins"]
+    },
+    {
+      "name": "Manual",
+      "score": 940,
+      "text": "Keyboard checks passed",
+      "updated": "2026-01-06T10:00:00Z"
+    },
+    {
+      "name": "Old manual",
+      "score": 960,
+      "text": "Archived edition",
+      "archived": true,
+      "updated": "2026-01-01T12:00:00Z"
+    }
+  ],
+  "archive": [
+    {
+      "name": "Layout",
+      "text": "Can the guide be printed?",
+      "reply": "Print view added",
+      "proof": "Page preview checked",
+      "task": "guide",
+      "updated": "2026-01-06T12:00:00Z",
+      "deadline": "2026-01-08T10:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+/* The first screen of every page of the console, in one place, so that nothing moves when the page is changed: the bar
+   with the tabs, the title with its hour and the field for the whole page. */
+html {
+  scroll-padding-top: 5rem;
+}
+.pagebar,
+.pagebar ~ main {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.pagebar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 28px;
+  background: var(--surface, #ffffff);
+  border-bottom: 1px solid var(--line, #dfe4ec);
+}
+.pagebar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pagebar nav a {
+  padding: 5px 11px;
+  color: var(--muted, #5c687a);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  border-radius: var(--radius-sm, 8px);
+}
+.pagebar nav a:hover {
+  background: var(--chip, #eef2f7);
+}
+.pagebar nav a[aria-current] {
+  color: #fff;
+  background: var(--accent, #1d64d8);
+}
+#does {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+#does button {
+  margin: 0;
+  min-height: 32px;
+  white-space: nowrap;
+}
+/* Its place is kept on a page with nothing to fold. */
+.pagebar .foldall {
+  min-width: 8.5rem;
+}
+.foldall.none {
+  visibility: hidden;
+}
+#does [hidden] {
+  display: none;
+}
+.pagebar ~ main {
+  padding: 24px 28px 48px;
+}
+.pagebar ~ main > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+
+  margin-bottom: 16px;
+}
+.pagebar ~ main h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.pagebar ~ main > header > :not(h1) {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+@media (max-width: 1250px) {
+  .pagebar {
+    column-gap: 8px;
+  }
+  .pagebar nav a {
+    padding: 8px;
+    font-size: 1rem;
+  }
+}
+/* All six tabs are seen at once, also with the large letters of a phone. */
+@media (max-width: 1000px) {
+  .pagebar {
+    flex-wrap: nowrap;
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 6px 8px;
+  }
+  .pagebar nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* Three in a row; a phone that enlarges the letters gets two, and the page stays as wide as the screen. */
+  .pagebar nav a {
+    flex: 1 1 calc((100% - 16px) / 3);
+    padding: 10px 0;
+    font-size: min(1rem, 3.9vw);
+  }
+  .pagebar ~ main {
+    padding: 12px 8px 40px;
+  }
+  .pagebar ~ main h1 {
+    font-size: min(1.5rem, 7vw);
+    flex-basis: 100%;
+    white-space: normal;
+    hyphens: auto;
+  }
+  .pagebar ~ main > header {
+    align-items: center;
+  }
+  .pagebar ~ main > header > :not(h1) {
+    flex: 0 1 auto;
+    font-size: 0.8125rem;
+  }
+  .pagebar ~ main > header > details:not([open]) {
+    height: 40px;
+  }
+  .pagebar ~ main > header > details > summary {
+    white-space: nowrap;
+    line-height: 40px;
+  }
+  .pagebar ~ main > header > .foldall {
+    flex: none;
+    width: 8.6em;
+    margin: 0;
+    padding: 0;
+    font-size: min(1rem, 3.9vw);
+  }
+}
+/* The line of the last remark sent to the dispatcher, under the frame «Your input» or the heading of a page:
+   it stands on every page of the console, so its look lives here, where every page reaches. */
+.sent {
+  margin: 10px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sent > p.sent-line {
+  display: inline;
+  margin: 0;
+}
+.sent .taken {
+  color: var(--ok);
+}
+.sent .grey {
+  color: var(--grey);
+  font-weight: 400;
+}
+.sent .said {
+  font-weight: 400;
+}
+.sent .sent-more {
+  margin-left: 8px;
+  min-height: 40px;
+}
+.sent .sent-older p {
+  margin: 4px 0 0;
+  font-weight: 400;
+}
+
+/* Only the dashboard already exposes open cards and folds completed ones separately. */
+body:has(#streams) .pagebar .foldall,
+body:has(#streams) main > header .foldall {
+  display: none;
+}
+@media (max-width: 780px) {
+  body:has(#streams) .pagebar nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(96px, 6.1rem)), 1fr));
+    gap: 2px;
+    width: 100%;
+  }
+  body:has(#streams) .pagebar nav a {
+    font-size: 0.82rem;
+    padding: 6px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+    min-width: 0;
+    text-align: center;
+  }
+}
+@media print {
+  .pagebar {
+    display: none;
+  }
+}
+
+.is-embed .pagebar {
+  display: none;
+}
+body.is-embed main > header {
+  position: static;
+  top: auto;
+}

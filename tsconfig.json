@@ -7,5 +7,13 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["*.ts", ".dependency-cruiser.ts", "scripts/**/*.ts", "standards/**/*.ts"]
+  "include": [
+    "orchestrator/**/*.ts",
+    "integrations/**/*.ts",
+    "dashboard/**/*.ts",
+    "*.ts",
+    ".dependency-cruiser.ts",
+    "scripts/**/*.ts",
+    "standards/**/*.ts"
+  ]
 }

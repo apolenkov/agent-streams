@@ -1,57 +1,29 @@
 ---
 name: streams
-description: "Work in streams: one topic — one window — one lead session that drives its tasks to the end. Use when the user says “stream”, “streams”, “lead session”, “dispatcher”, “watchdog”, “retro”; when you need to run several jobs in parallel, resume them after a break, hand assignments out to agents, send work for review, close a task, or find out what was dropped."
+description: "Coordinate parallel work, resume a paused task, delegate a bounded change, or verify a release with independent review and evidence. Use when ownership or a handoff matters."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Working in streams
 
-A stream is one topic: its own window, its own lead session, its own state file. The rules are in [rules.md](rules.md). The picture is the [diagram](https://apolenkov.github.io/agent-streams/scheme/live.html).
+A stream keeps related tasks under one accountable lead. Start with the existing task record. If there is none, copy the [stream template](templates/stream.md) into a private workspace outside this skill. A tracker with the same fields works too.
 
-## Roles
+## Start or resume
 
-| Role                             | What it does                                                                         | What it doesn't do                        |
-| -------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------- |
-| Owner, the human the work is for | sets the goal and priorities, does what an agent physically cannot                   | doesn't relay messages between windows    |
-| Dispatcher, one                  | takes the owner's thoughts, hands them to streams, watches deadlines, runs the retro | writes no code; merges process tasks only |
-| Lead session of a stream         | drives a topic to the end: plan, work, merge, cleanup                                | doesn't take on someone else's work       |
-| Worker                           | one assignment from a brief                                                          | doesn't widen the scope, doesn't merge    |
-| Product reviewers, two           | check and score; both are required                                                   | don't edit someone else's work            |
-| Watchdog                         | notices when someone is stuck                                                        | makes no decisions                        |
+1. Read the [rules](rules.md), the current request, project instructions and relevant task record. Check for a pause, a changed goal or work already in progress. Respect the latest authorized scope.
+2. Confirm the result the requester should be able to observe and how to test it. Record the next action and who owns it. Separate unrelated work.
+3. On resuming, compare the recorded revision, live changes and outstanding assignments with the actual workspace. Preserve other people's changes. Reconcile differences before writing or starting a duplicate job.
 
-With several streams, use a Dispatcher and a Watchdog. With one stream, the owner plays both roles.
-A rule, skill or script change is a task: one model writes it, another reviews it, and the Dispatcher merges it after the checks.
+## Run the task
 
-The watchdog is an hourly check. The skill installs no scripts or timers, so the dispatcher does it by hand. Look for stalled work, unanswered questions, missed deadlines, compacted context and low quotas. You can automate this check yourself. An optional external script checks each stream hourly without a model. It alerts the dispatcher only if work deviates from the plan.
+- **Lead** — follow the task through verification and delivery. Use the [roles guide](roles.md) to split work only where it helps. Give each worker a [brief](templates/brief.md) with an explicit boundary.
+- **Worker** — stay within the brief. Return the change, its exact revision, checks and any missing evidence. Return control when the assignment ends.
+- **Reviewer** — inspect the candidate independently against the criteria. Fill in a [receipt](templates/receipt.md) for that version.
+- **Coordinator** — when streams share resources, resolve competing claims before work starts. Check blocked tasks at their recorded resume events.
 
-Which model to take for a role — [roles.md](roles.md).
+Update the record when ownership, scope or evidence changes. Report the observed result first, then the evidence and anything still open. If a problem recurs, use the [retro template](templates/retro.md) to test a correction before changing shared instructions.
 
-## Startup
+## Optional automation
 
-1. Assign a repository to each topic. A repository belongs to one stream.
-2. Create a stream file from the [template](templates/stream.md). All stream files live in one folder outside the repository. Record temporary prohibitions in the stream file, under “Not doing now”.
-3. Open a window with a strong model.
-4. Set the [window goal](rules.md). First message: “You are the lead session of this stream. Read the streams skill and your file, and see the stream through to the end.”
-5. Topic finished — close the window.
-
-## Dispatcher
-
-An owner's thought:
-
-1. Write it down verbatim.
-2. Find the topic. No suitable one — ask whether a new stream is needed.
-3. Add what went unsaid: why it's needed, what the result will be, how to check it, what we don't take.
-4. Hand it to the stream that has this topic and record it in the task.
-5. Answer the owner in three lines: understood this way, added on my own, not taking.
-
-Each task needs a responsible stream, a next step and a deadline. Record every request in a task. Every pause records the event that ends it. A reply is not done; done requires a release, file or frame link. Send the owner a digest twice a day, for example at 10:20 and 20:20 MSK (UTC+3). Set your own hours.
-
-## What to read
-
-| Who                                                    | What                                                  |
-| ------------------------------------------------------ | ----------------------------------------------------- |
-| Lead session — at startup and after context compaction | [rules.md](rules.md), its stream file                 |
-| Worker                                                 | only their own [brief](templates/brief.md)            |
-| Reviewer                                               | the brief and the [receipt](templates/receipt.md)     |
-| Dispatcher                                             | this file, the rules, the [retro](templates/retro.md) |
+The skill installs no scripts or timers. You can run the entire workflow with a task record and the templates. If you also have the full repository, see `docs/runtime.md` there for the local CLI. Use one source of task state. Keep personal settings, live records and review evidence outside the installed skill.
