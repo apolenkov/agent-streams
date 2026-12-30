@@ -10,6 +10,10 @@ The commit hook scans staged changes. The push hook scans outgoing commit diffs 
 
 If a scan reports a finding, revoke the credential, remove it from the staged changes and every affected outgoing commit or tag, then retry.
 
+In a Git worktree, prefer a clean `npm ci` for its own `node_modules`.
+On the same APFS volume, a copy-on-write clone of a clean dependency directory from the same lockfile and Node.js version is an alternative.
+Do not symlink `node_modules` to another worktree: ESLint and untracked-directory checks expect a local dependency directory.
+
 ## Running tests
 
 Use Node.js 24.2 or newer and Gitleaks as described above. In a clean clone, follow the [check setup in the README](README.md#run-the-checks): `npm ci` installs the check packages and Git hooks, and `npm test` runs the static checks and unit tests. For live diagram changes, also run `npm run test:browser`. Report the commands and results, including any checks you could not run.
