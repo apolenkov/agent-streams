@@ -444,7 +444,7 @@ h1 {
 }
 .task-row {
   display: grid;
-  grid-template-columns: 4rem 1fr auto;
+  grid-template-columns: 5.25rem 1fr auto;
   gap: 12px;
   align-items: start;
   padding: 9px var(--pad);
@@ -653,12 +653,12 @@ progress.high::-webkit-progress-value {
   #tabs {
     order: 3;
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    flex-wrap: wrap;
     gap: 2px;
     margin-block: 4px 7px;
   }
   .tab {
+    flex: 1 1 3.85rem;
     flex-direction: column;
     justify-content: center;
     padding: 5px 0;
@@ -693,7 +693,7 @@ progress.high::-webkit-progress-value {
   }
   #statuses {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.8rem, 30%)), 1fr));
   }
 }
 @media (max-width: 620px) {

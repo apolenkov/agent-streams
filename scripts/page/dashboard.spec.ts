@@ -55,6 +55,21 @@ async function fits(root: Locator): Promise<void> {
     "No horizontal page overflow",
   );
 }
+async function enlarged(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "160%";
+  });
+  await fits(page.locator("html"));
+  const tabs = page.locator("#tabs a.tab");
+  const clipped = await tabs.evaluateAll((links) =>
+    links.filter((link) => link.scrollWidth > link.clientWidth + 1).map((link) => link.id),
+  );
+  assert.deepEqual(clipped, []);
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+}
+
 async function selectTab(page: Page, name: string): Promise<void> {
   await page.locator("#tab-" + name).click();
   await page.locator("#tab-" + name + '[aria-current="page"]').waitFor();
@@ -153,6 +168,7 @@ for (const width of [1440, 360]) {
       await offline(page, errors);
       await page.goto(shared.address);
       await overview(page);
+      await enlarged(page);
       await controls(page);
       await results(page);
       await search(page);
