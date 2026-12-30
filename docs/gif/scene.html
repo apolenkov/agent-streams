@@ -67,7 +67,7 @@
         display: flex;
       }
       h2 {
-        font-size: 64px;
+        font-size: 58px;
         line-height: 1.12;
         font-weight: 800;
       }
@@ -82,7 +82,7 @@
         border-radius: 14px;
         background: var(--panel);
         text-align: center;
-        font-size: 40px;
+        font-size: 38px;
         font-weight: 700;
       }
       .green {
@@ -91,23 +91,15 @@
       .amber {
         color: var(--amber);
       }
-      .review {
-        display: flex;
-        align-items: center;
-        gap: 24px;
+      .card small {
+        display: block;
+        margin-top: 8px;
+        font-size: 34px;
+        font-weight: 500;
       }
-      .number {
-        color: var(--green);
-        font-size: 164px;
-        font-weight: 800;
-        line-height: 1;
-      }
-      .review strong {
-        font-size: 66px;
-        line-height: 1.1;
-      }
-      .review p {
-        font-size: 44px;
+      .collision {
+        border-color: var(--amber);
+        color: var(--amber);
       }
       .done {
         display: grid;
@@ -117,14 +109,16 @@
         font-weight: 650;
       }
       .done li {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
         background: var(--panel);
-        border-left: 6px solid var(--green);
+        border-left: 6px solid var(--line);
         padding: 10px 18px;
         border-radius: 10px;
       }
-      .done li::before {
-        content: "✓ ";
-        color: var(--green);
+      .done li:first-child {
+        border-color: var(--green);
       }
       footer {
         display: flex;
@@ -149,41 +143,41 @@
     </header>
     <main>
       <section data-beat="0">
-        <h2>Many jobs at once,<br /><span class="accent">none lost</span></h2>
-        <p>See the status of every job.</p>
+        <h2>Two sessions, <span class="amber">one file</span></h2>
         <div class="cards">
-          <div class="card green">Done</div>
-          <div class="card accent">In progress</div>
-          <div class="card amber">Needs you</div>
+          <div class="card">AI session A<small>Edits file</small></div>
+          <div class="card">AI session B<small>Edits file</small></div>
         </div>
+        <div class="card collision">↓ Same file and branch ↓</div>
+        <p>Edits collide. Work gets lost.</p>
       </section>
       <section data-beat="1">
-        <h2>One topic, one window,<br /><span class="accent">one lead session</span></h2>
+        <h2>One topic, <span class="accent">one stream</span></h2>
+        <p>Three separate models</p>
         <div class="cards">
-          <div class="card">Topic A<br /><span class="accent">Lead</span></div>
-          <div class="card">Topic B<br /><span class="accent">Lead</span></div>
-          <div class="card">Topic C<br /><span class="accent">Lead</span></div>
+          <div class="card">Writer<small class="accent">Builds</small></div>
+          <div class="card">Review A<small>Strong model</small></div>
+          <div class="card">Review B<small>Other vendor</small></div>
         </div>
+        <p>Two independent reviews.</p>
       </section>
       <section data-beat="2">
-        <h2>Before every merge</h2>
-        <div class="review">
-          <span class="number">2</span>
-          <div>
-            <strong>Independent reviews</strong>
-            <p>Models from different vendors</p>
-          </div>
+        <h2>Evidence before merge</h2>
+        <div class="cards">
+          <div class="card">Queue<small>One job</small></div>
+          <div class="card">Receipts<small>Exact commit</small></div>
+          <div class="card">Merge gate<small class="green">Both PASS</small></div>
         </div>
-        <p>Acceptance by another agent.</p>
+        <p>Checks green → merge allowed.</p>
       </section>
       <section data-beat="3">
-        <h2><span class="accent">All done.</span> And visible.</h2>
+        <h2>Live <span class="accent">dashboard</span></h2>
         <ul class="done">
-          <li>Task card closed</li>
-          <li>Branches cleaned up</li>
-          <li>Review receipts filed</li>
-          <li>Stream retro recorded</li>
+          <li><span>Topic A</span><span class="green">✓ Verified merge</span></li>
+          <li><span>Topic B</span><span class="accent">In review</span></li>
+          <li><span>Topic C</span><span class="amber">Queued</span></li>
         </ul>
+        <p>Done means proof, not a reply.</p>
       </section>
     </main>
     <footer id="dots"><i></i><i></i><i></i><i></i></footer>
