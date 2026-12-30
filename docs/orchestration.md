@@ -33,6 +33,15 @@ The deputies are optional ways to split the Dispatcher's coordination work, not 
 
 Before parallel work, record the base commit, owner, files and branch for each assignment. Use separate Git trees and disjoint file scopes. If scopes overlap, sequence the work. A cloud worker takes only its assigned issue; a waiting worker names the event that will unblock it.
 
+### Visible cloud runs
+
+- Keep one overview tab for cloud load: active runs, queued work, and waiting work.
+- Give each active cloud run a visible terminal tab in its own stream, named for the topic and run.
+- Use the tab to observe progress; the assignment and exact-version receipt remain the source of truth.
+- Close the run tab when it finishes and its result and evidence have been recorded.
+- On failure, leave the error visible until the receiving worker acknowledges the handoff and next action.
+- An overview entry or a closed tab alone is not proof of completion.
+
 ## How work is accepted
 
 ```text
