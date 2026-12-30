@@ -38,6 +38,8 @@ Daily retro: facts → up to three mistakes → fix → lesson in skill or instr
 
 [Two machines, one stream](skills/streams/rules.md#two-machines-one-stream) explains how this computer and a cloud agent share work through a labeled issue.
 
+[Role architecture and repository quality](docs/orchestration.md) shows the coordination roles, independent reviews and a 1000-point readiness rubric.
+
 The [live diagram](https://apolenkov.github.io/agent-streams/scheme/live.html) shows the path of a task step by step and opens on a phone too. On it the lead session is called Lead, the workers Agent swarm and Worker, the scheduled check Scheduler.
 
 ## What you need

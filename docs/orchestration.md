@@ -1,0 +1,85 @@
+# Role architecture and repository quality
+
+## Who owns what
+
+```text
+                         Owner
+                           |
+                       Dispatcher
+                           |
+         +-----------------+-----------------+
+         |                 |                 |
+     Operations       Architecture      Stream leads
+       deputy            deputy          (one/topic)
+         |                 |                 |
+     queue, cleanup   design, review     local/cloud
+     feedback, score  acceptance         workers
+         |                 |                 |
+         +---- evidence ---+------ proof ----+
+                           |
+                   Dispatcher / owner
+```
+
+The deputies are optional ways to split the Dispatcher's coordination work, not extra approval gates.
+
+| Role                      | Owns                                        | Hands off                                           |
+| ------------------------- | ------------------------------------------- | --------------------------------------------------- |
+| Owner                     | Goals, priorities, irreversible decisions   | Measurable acceptance criteria                      |
+| Dispatcher (orchestrator) | Assignments, conflicts, release decisions   | One lead per repository; confirmed results          |
+| Operations deputy         | Queue, blockers, cleanup, feedback, scoring | Evidence and next action; never a self-awarded PASS |
+| Architecture deputy       | Design boundaries, independent acceptance   | Findings and exact-version receipts; not own work   |
+| Stream lead               | One topic, scope, file ownership            | Checkable assignments and proof                     |
+| Local or cloud worker     | An assigned change and its tests            | Diff, exact commit, commands and results            |
+
+Before parallel work, record the base commit, owner, files and branch for each assignment. Use separate Git trees and disjoint file scopes. If scopes overlap, sequence the work. A cloud worker takes only its assigned issue; a waiting worker names the event that will unblock it.
+
+## How work is accepted
+
+```text
+Goal -> assigned scope -> change -> independent acceptance
+                                       |
+                         +-------------+-------------+
+                         |                           |
+                      Product                     Process
+                  two independent              another model
+                    reviews PASS                 reviews
+                         |                           |
+                  agreed new screen*           passing checks
+                         |                           |
+                    one full run                    |
+                         +-------------+-------------+
+                                       |
+                          authorized merge -> proof
+                                       |
+                              close -> cleanup
+```
+
+\* For a new screen, sign-in, permissions, data and sending are reviewed before the owner sees it. The full run follows agreement on the shown version.
+
+An author never accepts or reviews their own work. A reviewer who becomes an author hands acceptance to someone else. Check the exact head and current base before release; a reply, draft or green check alone is not proof of completion. See the [stream rules](../skills/streams/rules.md) for the full workflow.
+
+## Repository quality rubric (1000 points)
+
+Use this checklist before taking on a repository and again before a release. Start with what a new user can see and run.
+
+| Area                        |   Points | Evidence                                                                                                                         |
+| --------------------------- | -------: | -------------------------------------------------------------------------------------------------------------------------------- |
+| Docs and diagrams           |      200 | README quick start works from a clean clone; links resolve; diagrams match the code; concise instructions explain the next step. |
+| User behavior and design    |      150 | Main workflows work; empty and error states are truthful; layout and keyboard navigation fit supported screens.                  |
+| Tests                       |      200 | Behavior and negative cases cover important rules; full required suites pass; counts and commands are recorded.                  |
+| CI and build                |      150 | Reproducible install/build; required gates green on the exact head; no skipped checks or weakened rules.                         |
+| Security and public hygiene |      150 | Secret protections, security reporting, access boundaries, relevant scans and community files are appropriate and verified.      |
+| Dependencies                |      100 | Supported versions; documented exceptions; scheduled maintenance, cooldown and security updates are consistent.                  |
+| Repository order            |       50 | Focused diffs, current base, clean branches and trees, resolved tasks with proof.                                                |
+| **Total**                   | **1000** |                                                                                                                                  |
+
+Use the weights for every repository in the same review. Deduct only for an observed defect and cite its evidence, impact and fix; mark an unverified criterion unknown rather than awarding or deducting arbitrary points. Do not rate a blocked or incomplete review as a confirmed total.
+
+| Result                    | Decision                                                          |
+| ------------------------- | ----------------------------------------------------------------- |
+| 950–1000                  | PASS if every required gate and independent review passes.        |
+| 900–949                   | FIX: refine and recheck.                                          |
+| Below 900                 | FIX: reconsider the scope or plan.                                |
+| Required evidence missing | UNKNOWN: name the missing check; do not release on a score alone. |
+
+A failed required check, unresolved blocking defect or missing required approval prevents release regardless of the score. Do not add complexity to gain points; remove work that has no user or safety benefit.
